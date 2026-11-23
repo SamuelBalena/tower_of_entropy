@@ -21,6 +21,7 @@ public final class ClientCombatState {
     }
     public static boolean heavyAir(){return heavyAir&&!clip().isEmpty();}
     public static long started(){return started;}
+    public static int durationTicks(){return duration;}
     public static void canceledIntoRoll(){clip="";ClientAttackMotion.clear();}
     public static float time(float partial){var l=Minecraft.getInstance().level;return l==null?0:Math.max(0,l.getGameTime()-started+partial)/20f;}
     public static String clip(){return !clip.isEmpty()&&time(0)<duration/20f?clip:"";}

@@ -65,6 +65,8 @@ public final class PlayerRendererR3 {
     private record Wrist(float x, float y, float z, Quaternionf rotation) {}
     private record WristFrame(Wrist right, Wrist left) {}
     public static long pipelineNanos,poseNanos,armorNanos,armorDraws;
+    public static long skinNanos;
+    private static final boolean STUDIO_PROFILE = Boolean.getBoolean("toe.studio.qa");
     public static R3VisualPose visualPose(){return visualPose;}
     public static Matrix4f[] displayed(){return displayed;}
     private static final class SkinRenderer extends GltfModelRenderer {
@@ -102,8 +104,8 @@ public final class PlayerRendererR3 {
         if(!event.getEntity().getUUID().equals(selected)){++otherPre;return;}
         if(!enabled||!(event.getEntity() instanceof AbstractClientPlayer player)||(!player.isAlive()&&(PREVIOUS||VisualContext.PREVIOUS||!player.isDeadOrDying()))||player.isSpectator()||player.isInvisible())return;
         boolean slim=player.getModelName().equals("slim");
-        if(slim&&slimUnavailable){fallbackReason="Slim render error: vanilla/CPM";return;}
-        if(!player.getModelName().equals("default")&&(!slim||PREVIOUS||VisualContext.PREVIOUS)){fallbackReason="unsupported skin variant: vanilla/CPM";return;}
+        if(slim&&slimUnavailable){com.towerofentropy.client.studio.StudioWorld.unavailable();fallbackReason="Slim render error: vanilla/CPM";return;}
+        if(!player.getModelName().equals("default")&&(!slim||PREVIOUS||VisualContext.PREVIOUS)){com.towerofentropy.client.studio.StudioWorld.unavailable();fallbackReason="unsupported skin variant: vanilla/CPM";return;}
         fallbackReason=equipmentReason(player);
         if(!fallbackReason.isEmpty()){
             ++equipmentFallbackFrames;
@@ -131,7 +133,7 @@ public final class PlayerRendererR3 {
                 &&!ClientRollMotion.busy()&&ClientCombatState.clip().isEmpty()&&ClientSwingPose.swordBlock(local);
         var resource=slim?SLIM_MODEL:MODEL;
         var model=PolymeshApi.loadModel(resource);
-        if(model==null){fallbackReason="missing model "+resource+": vanilla/CPM";return;}
+        if(model==null){com.towerofentropy.client.studio.StudioWorld.unavailable();fallbackReason="missing model "+resource+": vanilla/CPM";return;}
         var profiler=mc.getProfiler();
         profiler.push("toeR3");
         boolean profilingPose=false;
@@ -184,6 +186,14 @@ public final class PlayerRendererR3 {
             if(!PREVIOUS&&!VisualContext.PREVIOUS&&(airSword||swordBlock||VisualContext.upper(wanted))&&!wanted.startsWith("bow_")){String lower=player.isCrouching()?(HorizontalLocomotion.MOTION.speed()>.012?"crouch_move":"crouch_idle"):!player.onGround()?(airSword?VisualContext.airbornePose():"jump_loop"):HorizontalLocomotion.gait();globals=upperBody.compose(globals,lower,(float)cyclePhase,0,event.getPartialTick());}
             Matrix4f anchorTransform=null;
             if(!R3VisualPose.LEGACY){anchorTransform=sampleAnchor(wanted,c.getAnimationTime());globals=visualPose.apply(globals,wanted,ClientCombatState.started(),c.getAnimationTime(),now/20,anchorTransform,player.onGround());anchorTransform=visualPose.anchor();}
+            boolean studioPose = false;
+            if (!R3VisualPose.LEGACY && forcedClip == null) {
+                var replacement = com.towerofentropy.client.studio.StudioWorld.pose(local, model, slim, wanted,
+                        event.getPartialTick(), cyclePhase, globals);
+                studioPose = replacement != globals;
+                if (studioPose) anchorTransform = sampleAnchor("idle", 0);
+                globals = replacement;
+            }
             profiler.pop();profilingPose=false;
             displayed=globals;poseNanos+=System.nanoTime()-pipelineStart;
             skin=player.getSkinTextureLocation();lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
@@ -202,7 +212,9 @@ public final class PlayerRendererR3 {
                     var torso = new Matrix4f(ps.last().pose()).mul(globals[c.getNodeIndex("1")]);
                     EquippedLightSources.captureBody(player, lightRoot, torso);
                 }
+                long skinStart = STUDIO_PROFILE ? System.nanoTime() : 0;
                 renderer.renderModel(model,globals,ps.last(),event.getMultiBufferSource(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,0xffffffff);
+                if (STUDIO_PROFILE) skinNanos += System.nanoTime() - skinStart;
                 if (hasArmor(player)) {
                     long armorStarted = System.nanoTime();
                     if (renderer.armorParent != event.getRenderer()) {
@@ -214,10 +226,10 @@ public final class PlayerRendererR3 {
                     armorDraws++;
                 }
                 String clip=c.getAnimationName();
-                boolean bow=!VisualContext.PREVIOUS&&clip.startsWith("UAL_bow_");
+                boolean bow=!studioPose&&!VisualContext.PREVIOUS&&clip.startsWith("UAL_bow_");
                 var actionHand=(clip.equals("UAL_consume")||bow)&&player.isUsingItem()?player.getUsedItemHand()
                     :bow&&!clip.equals("UAL_bow_idle")?VisualContext.bowHand:InteractionHand.MAIN_HAND;
-                boolean dedicatedLeft=bow||clip.equals("UAL_consume")||clip.equals("UAL_torch");
+                boolean dedicatedLeft=bow||!studioPose&&(clip.equals("UAL_consume")||clip.equals("UAL_torch"));
                 for(var hand:InteractionHand.values()){
                     var stack=hand==InteractionHand.MAIN_HAND ? com.towerofentropy.combat.EffectiveEquipment.selected(player) : player.getOffhandItem();
                     if(stack.isEmpty())continue;
@@ -228,14 +240,14 @@ public final class PlayerRendererR3 {
                     }
                     boolean left=dedicatedLeft?hand==actionHand
                         :(hand==InteractionHand.MAIN_HAND)==(player.getMainArm()==HumanoidArm.LEFT);
-                    attachment(player,stack,left,bow&&hand==actionHand,dedicatedLeft,ps,event,c,globals,anchorTransform,hand,lightRoot);
+                    attachment(player,stack,left,bow&&hand==actionHand,dedicatedLeft,ps,event,c,globals,anchorTransform,hand,lightRoot,studioPose);
                 }
             }finally{ps.popPose();}
             long elapsed=System.nanoTime()-start;renderNanos+=elapsed;maxNanos=Math.max(maxNanos,elapsed);++drawCalls;
             pipelineNanos+=System.nanoTime()-pipelineStart;
             // Cancel only after a complete successful draw; suppresses vanilla and CPM layers/items once.
             event.setCanceled(true);
-        }catch(Exception ex){++errors;if(slim)slimUnavailable=true;else enabled=false;LogUtils.getLogger().error("TOE_R3 RENDER_DISABLED_FALLBACK",ex);}
+        }catch(Exception ex){com.towerofentropy.client.studio.StudioWorld.unavailable();++errors;if(slim)slimUnavailable=true;else enabled=false;LogUtils.getLogger().error("TOE_R3 RENDER_DISABLED_FALLBACK",ex);}
         finally{if(profilingPose)profiler.pop();profiler.pop();}
     }
     private static JsonObject anchor(String clip,float time){
@@ -306,10 +318,10 @@ public final class PlayerRendererR3 {
         }finally{pose.popPose();}
     }
 
-    private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot){
+    private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot,boolean studioPose){
         String hand=leftItem?"102":"103";
         Matrix4f forearm=R3VisualPose.LEGACY?c.getNodeGlobalTransform(hand,0):globals[c.getNodeIndex(hand)];if(forearm==null)return;
-        if(leftItem)blendedAnchor=sampleAnchor(c.getAnimationName().replace("UAL_",""),c.getAnimationTime(),302);
+        if(leftItem)blendedAnchor=sampleAnchor(studioPose?"idle":c.getAnimationName().replace("UAL_",""),studioPose?0:c.getAnimationTime(),302);
         ps.pushPose();try{
             if(bow){
                 // Vanilla bow quad: keep its grip on the source hand and align its arrow with real aim.
@@ -321,7 +333,7 @@ public final class PlayerRendererR3 {
             if(player.getModelName().equals("slim"))ps.translate((leftItem?-.5f:.5f)/16f,0,0);
             ps.scale(1,1,-1); // glTF bone axes -> original CPM forearm axes
             if(blendedAnchor!=null)ps.mulPoseMatrix(blendedAnchor);
-            else{String name=c.getAnimationName().replace("UAL_","");var a=anchor(name,c.getAnimationTime());var p=a.getAsJsonObject("pos");var r=a.getAsJsonObject("rotation");ps.translate(p.get("x").getAsFloat()/16,p.get("y").getAsFloat()/16,p.get("z").getAsFloat()/16);var q=new Quaternionf().rotationZYX(rad(r,"z"),rad(r,"y"),rad(r,"x"));ps.mulPose(q);}
+            else{String name=studioPose?"idle":c.getAnimationName().replace("UAL_","");var a=anchor(name,studioPose?0:c.getAnimationTime());var p=a.getAsJsonObject("pos");var r=a.getAsJsonObject("rotation");ps.translate(p.get("x").getAsFloat()/16,p.get("y").getAsFloat()/16,p.get("z").getAsFloat()/16);var q=new Quaternionf().rotationZYX(rad(r,"z"),rad(r,"y"),rad(r,"x"));ps.mulPose(q);}
             ps.mulPose(Axis.XP.rotationDegrees(-90));ps.mulPose(Axis.YP.rotationDegrees(180));ps.translate((leftItem&&!dedicatedLeft?-1:1)/16f,.125,-.625);
             EquippedLightSources.captureHand(player, logicalHand, logicalHand == InteractionHand.MAIN_HAND
                     ? player.getMainArm() : player.getMainArm().getOpposite(), lightRoot, ps.last().pose());

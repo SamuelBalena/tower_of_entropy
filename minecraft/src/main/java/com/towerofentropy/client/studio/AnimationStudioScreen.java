@@ -695,7 +695,8 @@ final class AnimationStudioScreen extends Screen {
                 new Command("Curva suave", () -> applyCurve(StudioProject.Curve.SMOOTH)),
                 new Command("Grade: " + timeSnap + " q", () -> timeSnap = timeSnap == 1 ? 5 : timeSnap == 5 ? 10 : 1),
                 new Command(viewport.ghosts ? "Ocultar extremos" : "Mostrar extremos", () -> viewport.ghosts = !viewport.ghosts),
-                new Command("Duplicar projeto", () -> saveCopy(true)), new Command("Clipes do R3", this::clipMenu));
+                new Command("Duplicar projeto", () -> saveCopy(true)), new Command("Clipes do R3", this::clipMenu),
+                new Command("Jogo", this::gameMenu));
         minecraft.setScreen(new Screen(Component.literal("Edição de animação")) {
             @Override protected void init() {
                 for (int i = 0; i < commands.size(); i++) {
@@ -708,6 +709,96 @@ final class AnimationStudioScreen extends Screen {
             @Override public void render(GuiGraphics gui, int x, int y, float partial) {
                 gui.fill(0, 0, width, height, 0xff18181b);
                 gui.drawCenteredString(font, title, width / 2, height / 2 - 82, GOLD);
+                super.render(gui, x, y, partial);
+            }
+        });
+    }
+
+    private void gameMenu() {
+        var labels = List.of("Exportar para o jogo", "Testar no mundo", "Animações do jogo", "Recarregar animações", "Restaurar todas as originais");
+        var actions = List.<Runnable>of(() -> runtimeExport(false), () -> runtimeExport(true), this::bindingsMenu,
+                () -> { StudioWorld.reload(); status = "Cache de animações recarregado"; },
+                () -> confirm("Restaurar animações originais?", "As associações locais serão limpas.", () -> {
+                    try { StudioWorld.restore(); status = "Animações originais restauradas"; }
+                    catch (IOException error) { status = error.getMessage(); }
+                }));
+        chooseGameOption("Jogo", labels, actions);
+    }
+
+    private void runtimeExport(boolean test) {
+        String suggestion = currentFile == null ? "" : currentFile;
+        minecraft.setScreen(new StudioDialog(this, test ? "Testar no mundo" : "Exportar para o jogo",
+                List.of("Identificador para o jogo"), List.of(suggestion), values -> {
+            var snapshot = session.recoverySnapshot();
+            var named = snapshot.settings(values.get(0), snapshot.frames(), snapshot.fps(), snapshot.loop(), snapshot.idle());
+            var source = rig;
+            async(() -> { StudioWorld.export(named, source); return named.name(); }, id -> {
+                StudioWorld.reload();
+                status = "Exportado · " + id;
+                if (test) {
+                    try { StudioWorld.play(id); StudioAccess.testing(this); }
+                    catch (IOException | RuntimeException error) { status = error.getMessage(); }
+                }
+            });
+        }));
+    }
+
+    private void bindingsMenu() {
+        var labels = new ArrayList<String>();
+        var actions = new ArrayList<Runnable>();
+        var names = List.of("Idle", "Walk", "Jog", "Sprint", "Light Attack A", "Light Attack B", "Light Attack C", "Heavy Attack", "Roll");
+        try {
+            for (int i = 0; i < StudioWorld.ACTIONS.length; i++) {
+                String action = StudioWorld.ACTIONS[i];
+                String name = names.get(i);
+                String binding = StudioWorld.binding(action);
+                boolean enabled = StudioWorld.enabled(action);
+                labels.add(name + " · " + (binding.isEmpty() ? "Original" : (enabled ? "" : "Inativo · ") + binding));
+                actions.add(() -> bindingAction(action, name, binding, enabled));
+            }
+            chooseGameOption("Animações do jogo", labels, actions);
+        } catch (IOException | RuntimeException error) { status = error.getMessage(); }
+    }
+
+    private void bindingAction(String action, String name, String binding, boolean enabled) {
+        chooseGameOption(name, List.of("Associar e ativar", "Testar associação", enabled ? "Desativar" : "Ativar", "Restaurar original"), List.of(
+                () -> minecraft.setScreen(new StudioDialog(this, name, List.of("Identificador exportado"), List.of(binding), fields -> {
+                    try { StudioWorld.bind(action, fields.get(0)); status = name + " · associação atualizada"; }
+                    catch (IOException error) { status = error.getMessage(); }
+                })),
+                () -> {
+                    try { StudioWorld.play(binding); StudioAccess.testing(this); }
+                    catch (IOException | RuntimeException error) { status = error.getMessage(); }
+                },
+                () -> {
+                    try {
+                        StudioWorld.enable(action, !enabled);
+                        status = binding.isEmpty() ? "Associe uma animação primeiro" : name + " · " + (enabled ? "desativado" : "ativado");
+                    } catch (IOException error) { status = error.getMessage(); }
+                },
+                () -> {
+                    try { StudioWorld.bind(action, ""); status = name + " · animação original"; }
+                    catch (IOException error) { status = error.getMessage(); }
+                }));
+    }
+
+    private void chooseGameOption(String title, List<String> labels, List<Runnable> actions) {
+        minecraft.setScreen(new Screen(Component.literal(title)) {
+            @Override protected void init() {
+                int top = (height - labels.size() * 17) / 2;
+                for (int i = 0; i < labels.size(); i++) {
+                    int option = i;
+                    addRenderableWidget(new StudioButton(width / 2 - 115, top + i * 17, 230, 15,
+                            font.plainSubstrByWidth(labels.get(i), 224), b -> {
+                                onClose();
+                                actions.get(option).run();
+                            }));
+                }
+            }
+            @Override public void onClose() { minecraft.setScreen(AnimationStudioScreen.this); }
+            @Override public void render(GuiGraphics gui, int x, int y, float partial) {
+                gui.fill(0, 0, width, height, 0xff18181b);
+                gui.drawCenteredString(font, this.title, width / 2, (height - labels.size() * 17) / 2 - 14, GOLD);
                 super.render(gui, x, y, partial);
             }
         });
