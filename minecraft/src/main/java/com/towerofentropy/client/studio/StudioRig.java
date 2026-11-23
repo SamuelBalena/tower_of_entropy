@@ -180,6 +180,8 @@ final class StudioRig extends GltfModelRenderer {
         return getModel().getAnimations().stream().map(dev.phe.polymesh.model.RuntimeAnimation::getName).sorted().toList();
     }
 
+    boolean matches(dev.phe.polymesh.model.RuntimeModel model) { return getModel() == model; }
+
     StudioProject editableClip(String name) {
         var clip = getModel().getAnimation(name);
         if (clip == null || !Float.isFinite(clip.getDuration()) || clip.getDuration() <= 0)

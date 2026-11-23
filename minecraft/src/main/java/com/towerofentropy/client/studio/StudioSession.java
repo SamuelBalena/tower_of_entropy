@@ -16,6 +16,8 @@ final class StudioSession {
     private long time;
     private final ArrayDeque<State> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private StudioProject saved;
+    private StudioProject indexed;
+    private final Map<String, List<StudioProject.Key>> tracks = new HashMap<>();
 
     StudioSession(StudioProject project) { this.project = saved = project; }
     boolean dirty() { return !project.equals(saved) || !edits.isEmpty(); }
@@ -37,7 +39,21 @@ final class StudioSession {
     }
     StudioProject.Transform transform(String bone) {
         var edited = edits.get(bone);
-        return edited == null ? project.sample(bone, frame) : edited;
+        if (edited != null) return edited;
+        if (indexed != project) {
+            tracks.clear();
+            for (var key : project.keys()) tracks.computeIfAbsent(key.bone(), ignored -> new java.util.ArrayList<>()).add(key);
+            indexed = project;
+        }
+        var keys = tracks.get(bone);
+        if (keys == null) return StudioProject.Transform.IDENTITY;
+        int low = 0, high = keys.size();
+        while (low < high) {
+            int middle = (low + high) >>> 1;
+            if (keys.get(middle).frame() <= frame) low = middle + 1;
+            else high = middle;
+        }
+        return StudioProject.interpolate(low == 0 ? null : keys.get(low - 1), low == keys.size() ? null : keys.get(low), frame);
     }
     private State snapshot() { return new State(project, Map.copyOf(edits)); }
     void checkpoint() {

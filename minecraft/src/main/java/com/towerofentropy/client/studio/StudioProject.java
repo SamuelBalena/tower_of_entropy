@@ -89,6 +89,10 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
             if (key.frame <= frame && (left == null || key.frame > left.frame)) left = key;
             if (key.frame > frame && (right == null || key.frame < right.frame)) right = key;
         }
+        return interpolate(left, right, frame);
+    }
+
+    static Transform interpolate(Key left, Key right, double frame) {
         if (left == null && right == null) return Transform.IDENTITY;
         if (left == null) return right.transform;
         if (right == null || left.curve == Curve.STEP) return left.transform;

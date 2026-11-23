@@ -47,7 +47,10 @@ final class StudioFiles {
     record Summary(String model, int frames, int fps, StudioProject.Origin origin, java.time.Instant modified) {}
 
     StudioFiles(Path game) {
-        directory = game.resolve("config/towerofentropy/animation_studio/projects").toAbsolutePath().normalize();
+        this(game, "projects");
+    }
+    StudioFiles(Path game, String section) {
+        directory = game.resolve("config/towerofentropy/animation_studio").resolve(section).toAbsolutePath().normalize();
     }
 
     private Path file(String name) throws IOException {
@@ -115,7 +118,7 @@ final class StudioFiles {
         return Files.readAllBytes(path);
     }
 
-    private static void writeBytes(Path target, byte[] data, boolean replace) throws IOException {
+    static void writeBytes(Path target, byte[] data, boolean replace) throws IOException {
         if (Files.isSymbolicLink(target)) throw new IOException("Caminho de projeto inválido");
         if (!replace && Files.exists(target, LinkOption.NOFOLLOW_LINKS)) throw new FileAlreadyExistsException(target.toString());
         var temp = Files.createTempFile(target.getParent(), "studio-", ".tmp");
