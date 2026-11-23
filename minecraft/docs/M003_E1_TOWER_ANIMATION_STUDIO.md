@@ -1,5 +1,7 @@
 # M003.E1 — Tower Animation Studio
 
+Para preparar uma animação, testar no Steve em terceira pessoa ou associar um clipe a uma ação existente, siga o [guia de runtime da M003.E3](M003_E3_ANIMATION_STUDIO_RUNTIME.md).
+
 No mundo, pressione **F8** ou execute **`/toe_animstudio`**. O atalho é configurável na categoria Tower of Entropy. O comando é registrado no cliente.
 
 Para experimentar a sequência de 2 segundos pronta, copie o exemplo validado para o diretório de projetos da instância e abra-o pela biblioteca. [Projeto Classic teste_aceno](../validation/m003e1/examples/teste_aceno.json)
