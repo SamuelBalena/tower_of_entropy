@@ -34,6 +34,14 @@ public final class StudioRuntimeQa {
     private static int selectedSlot;
     private static String forced;
     private static long started, gizmoNanos;
+    private static long drawsStart, skinStart;
+    private static long customSampleAt;
+    private static double customSkinMs;
+    private static int customFps, customHeap;
+    private static final String RUNTIME_ATTACK = "studio_ataque_teste";
+    private static com.towerofentropy.client.lighting.DynamicLightAttachments.Registration backLight;
+    private static List<Vec3> sockets;
+    private static long pausedWorldTick;
     private static boolean pausedForCapture;
     private static final String[] STRESS_BONES = {"2", "2", "2", "3", "3", "1", "0", "5", "103", "105"};
     private static final String[] STRESS_VIEWS = {"Frente", "Esquerda", "Livre", "Frente", "Direita", "Frente", "Superior", "Costas", "Livre", "Direita"};
@@ -45,6 +53,7 @@ public final class StudioRuntimeQa {
             require(++ticks < 1600, "tempo limite, etapa " + step);
             if (!opening && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
                 opening = true;
+                mc.options.pauseOnLostFocus = false;
                 mc.createWorldOpenFlows().loadLevel(mc.screen, "Global Survival one");
                 return;
             }
@@ -55,8 +64,10 @@ public final class StudioRuntimeQa {
                     position = mc.player.position();
                     selectedSlot = mc.player.getInventory().selected;
                     forced = com.towerofentropy.client.PlayerRendererR3.forcedClip;
+                    installSkin(mc);
                     mc.getWindow().setWindowed(854, 480);
                     open();
+                    if (Boolean.getBoolean("toe.studio.qa.runtimeOnly")) step = 67;
                 }
                 case 1 -> {
                     var screen = studio(mc);
@@ -690,6 +701,245 @@ public final class StudioRuntimeQa {
                 }
                 case 68 -> {
                     var s = studio(mc);
+                    if (s == null || (boolean) field(s, "loading")) return;
+                    click(s, "Novo");
+                    click(s, "Ajustes");
+                    fields(mc.screen, "1", "30", "neutra", SLIM ? "slim" : "classic");
+                    select(s, "3");
+                    for (int i = 0; i <= 5; i++) pose(s, i * 6, "0", "0", Integer.toString(new int[]{0, 20, 85, 60, 30, 0}[i]));
+                    select(s, "1");
+                    pose(s, 0, "0", "0", "0");
+                    pose(s, 12, "20", "0", "0");
+                    pose(s, 30, "0", "0", "0");
+                    select(s, "0");
+                    pose(s, 0, "0", "0", "0");
+                    pose(s, 12, "12", "8", "0");
+                    pose(s, 30, "0", "0", "0");
+                    select(s, "5");
+                    pose(s, 0, "0", "0", "0");
+                    pose(s, 12, "0", "0", "15");
+                    pose(s, 30, "0", "0", "0");
+                    click(s, "Loop");
+                    click(s, "Salvar");
+                    fields(mc.screen, "studio_ataque_teste");
+                }
+                case 69 -> {
+                    var s = studio(mc);
+                    if ((boolean) field(s, "loading")) return;
+                    saved = session(s).project;
+                    mc.player.getInventory().setItem(mc.player.getInventory().selected,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                    mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                    drawsStart = com.towerofentropy.client.PlayerRendererR3.drawCalls;
+                    skinStart = com.towerofentropy.client.PlayerRendererR3.skinNanos;
+                    mc.getSingleplayerServer().execute(() -> {
+                        var local = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                        local.getInventory().setItem(local.getInventory().selected,
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                        local.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                        local.inventoryMenu.broadcastFullState();
+                        com.towerofentropy.combat.WeaponReadiness.toggle(local);
+                    });
+                    edit(mc, s, "Jogo");
+                    click(mc.screen, "Testar no mundo");
+                    fields(mc.screen, "studio_ataque_teste");
+                }
+                case 70 -> {
+                    if (wait == 60 && customSampleAt == 0) {
+                        StudioSession measured = field(StudioWorld.class, null, "sample");
+                        throw new AssertionError("Prévia não avançou: tela=" + (mc.screen == null ? "-" : mc.screen.getClass().getSimpleName())
+                                + " frame=" + (measured == null ? "-" : measured.frame) + " pose=" + mc.player.getPose()
+                                + " status=" + (mc.screen instanceof AnimationStudioScreen s ? field(s, "status") : "-")
+                                + " fallback=" + com.towerofentropy.client.PlayerRendererR3.fallbackReason
+                                + " preview=" + (field(StudioWorld.class, null, "preview") != null));
+                    }
+                    if (mc.screen != null) return;
+                    require(mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_BACK, "prévia em terceira pessoa");
+                    if (customSampleAt != 0) {
+                        if (System.nanoTime() - customSampleAt < 1_200_000_000L) return;
+                        customSkinMs = (com.towerofentropy.client.PlayerRendererR3.skinNanos - skinStart)
+                                / (1e6 * Math.max(1, com.towerofentropy.client.PlayerRendererR3.drawCalls - drawsStart));
+                        customFps = mc.getFps();
+                        customHeap = heapMiB();
+                        open();
+                        break;
+                    }
+                    StudioSession world = field(StudioWorld.class, null, "sample");
+                    if (wait == 24) require(world != null, "R3 ativo; desenhos=" + com.towerofentropy.client.PlayerRendererR3.drawCalls
+                            + "; fallback=" + com.towerofentropy.client.PlayerRendererR3.fallbackReason + "; forced="
+                            + com.towerofentropy.client.PlayerRendererR3.forcedClip + "; preview=" + (field(StudioWorld.class, null, "preview") != null));
+                    if (world == null || world.frame < 6 || world.frame > 19) return;
+                    var rendered = com.towerofentropy.client.PlayerRendererR3.displayed();
+                    StudioRig source = field(StudioWorld.class, null, "rig");
+                    int hand = source.bone("103").index();
+                    require(rendered[hand].equals(source.evaluate(world)[hand], .0001f), "matriz da mão enviada ao R3");
+                    for (String bone : List.of("0", "1", "105")) {
+                        int node = source.bone(bone).index();
+                        require(rendered[node].equals(source.evaluate(world)[node], .0001f), "pose combinada no osso " + bone);
+                    }
+                    if (com.towerofentropy.client.PlayerRendererR3.attachmentDraws == 0
+                            || com.towerofentropy.client.PlayerRendererR3.armorDraws == 0
+                            || !com.towerofentropy.client.ClientWeaponState.canUse(net.minecraft.world.InteractionHand.MAIN_HAND)) return;
+                    mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+                    shot(mc, "runtime-espada");
+                    drawsStart = com.towerofentropy.client.PlayerRendererR3.drawCalls;
+                    skinStart = com.towerofentropy.client.PlayerRendererR3.skinNanos;
+                    customSampleAt = System.nanoTime();
+                    return;
+                }
+                case 71 -> {
+                    var s = studio(mc);
+                    if (s == null) return;
+                    require(session(s).project.equals(saved), "retorno ao mesmo projeto");
+                    select(s, "3");
+                    pose(s, 12, "0", "45", "0");
+                    edit(mc, s, "Jogo");
+                    click(mc.screen, "Testar no mundo");
+                    fields(mc.screen, "studio_ataque_teste");
+                }
+                case 72 -> {
+                    if (mc.screen != null) return;
+                    StudioSession world = field(StudioWorld.class, null, "sample");
+                    if (world == null || world.project.equals(saved)) return;
+                    require(!world.project.sample("3", 12).equals(saved.sample("3", 12)), "reexportação atualiza sem reiniciar");
+                    shot(mc, "runtime-reexportado");
+                    StudioWorld.stop();
+                    mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    StudioWorld.bind("idle", "studio_ataque_teste");
+                }
+                case 73 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (!"idle/studio_ataque_teste".equals(active)) return;
+                    StudioWorld.enable("idle", false);
+                    StudioWorld.bind("sword", "studio_ataque_teste");
+                    StudioWorld.bind("heavy", "studio_ataque_teste");
+                    StudioWorld.bind("roll", "studio_ataque_teste");
+                    com.towerofentropy.animation.ActionNetwork.requestAttack(false);
+                }
+                case 74 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (!"sword/studio_ataque_teste".equals(active)) return;
+                    require(com.towerofentropy.client.ClientCombatState.clip().equals("sword")
+                            && com.towerofentropy.client.ClientCombatState.durationTicks() == com.towerofentropy.combat.CombatMove.LIGHT_ATTACK_A.durationTicks,
+                            "ataque A segue relógio autorizado");
+                    shot(mc, "runtime-ataque-a");
+                }
+                case 75 -> {
+                    if (!com.towerofentropy.client.ClientCombatState.clip().isEmpty() || wait < 20) return;
+                    com.towerofentropy.animation.ActionNetwork.requestAttack(true);
+                }
+                case 76 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (!"heavy/studio_ataque_teste".equals(active)) return;
+                    require(com.towerofentropy.client.ClientCombatState.clip().equals("heavy")
+                            && com.towerofentropy.client.ClientCombatState.durationTicks() == com.towerofentropy.combat.CombatMove.HEAVY_ATTACK.durationTicks,
+                            "ataque pesado segue relógio autorizado");
+                }
+                case 77 -> {
+                    if (!com.towerofentropy.client.ClientCombatState.clip().isEmpty() || wait < 20) return;
+                    com.towerofentropy.animation.ActionNetwork.requestRoll(0, 1);
+                }
+                case 78 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (!"roll/studio_ataque_teste".equals(active)) return;
+                    require(com.towerofentropy.client.ClientRollMotion.visual(), "roll visual acompanha resposta do servidor");
+                    shot(mc, "runtime-roll");
+                }
+                case 79 -> {
+                    if (com.towerofentropy.client.ClientRollMotion.visual()) return;
+                    StudioWorld.restore();
+                    drawsStart = com.towerofentropy.client.PlayerRendererR3.drawCalls;
+                    skinStart = com.towerofentropy.client.PlayerRendererR3.skinNanos;
+                }
+                case 80 -> {
+                    if (wait < 24) return;
+                    require(field(StudioWorld.class, null, "active") == null, "clipes originais restaurados");
+                    long originalDraws = com.towerofentropy.client.PlayerRendererR3.drawCalls - drawsStart;
+                    long count = field(StudioWorld.class, null, "samples");
+                    long nanos = field(StudioWorld.class, null, "sampleNanos");
+                    LogUtils.getLogger().info("TOE_STUDIO_WORLD_PROFILE slim={} samples={} sampleMs={} originalDraws={} originalSkinMs={} originalFps={} customSkinMs={} customFps={} originalHeapMiB={} customHeapMiB={}",
+                            SLIM, count, nanos / (1e6 * Math.max(1, count)), originalDraws,
+                            (com.towerofentropy.client.PlayerRendererR3.skinNanos - skinStart) / (1e6 * Math.max(1, originalDraws)),
+                            mc.getFps(), customSkinMs, customFps, heapMiB(), customHeap);
+                    shot(mc, "runtime-original");
+                    StudioWorld.bind("walk", RUNTIME_ATTACK);
+                    StudioWorld.bind("sprint", RUNTIME_ATTACK);
+                    mc.options.keyUp.setDown(true);
+                }
+                case 81 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (wait == 100) require(("walk/" + RUNTIME_ATTACK).equals(active), "walk autorizado em movimento: " + active);
+                    if (!("walk/" + RUNTIME_ATTACK).equals(active)) return;
+                    mc.options.keySprint.setDown(true);
+                }
+                case 82 -> {
+                    String active = field(StudioWorld.class, null, "active");
+                    if (wait == 100) require(("sprint/" + RUNTIME_ATTACK).equals(active), "sprint autorizado em movimento: " + active);
+                    if (!("sprint/" + RUNTIME_ATTACK).equals(active)) return;
+                    mc.options.keyUp.setDown(false);
+                    mc.options.keySprint.setDown(false);
+                    StudioWorld.restore();
+                    var torch = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH);
+                    var lantern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LANTERN);
+                    mc.player.getInventory().setItem(mc.player.getInventory().selected, torch.copy());
+                    mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, lantern.copy());
+                    mc.getSingleplayerServer().execute(() -> {
+                        var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                        p.getInventory().setItem(p.getInventory().selected, torch.copy());
+                        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, lantern.copy());
+                        p.inventoryMenu.broadcastFullState();
+                    });
+                    var id = new net.minecraft.resources.ResourceLocation("towerofentropy", "studio_e3_qa_back");
+                    backLight = com.towerofentropy.client.lighting.DynamicLightAttachments.register(id,
+                            (owner, partial) -> List.of(new com.towerofentropy.client.lighting.DynamicLightAttachments.Attachment(id,
+                                    com.towerofentropy.client.lighting.DynamicLightAttachments.Socket.BACK_CENTER,
+                                    lantern, null, null, true)));
+                    StudioWorld.play(RUNTIME_ATTACK);
+                    previewFrame(0);
+                }
+                case 83 -> {
+                    if (wait < 16 || !mc.player.onGround()) return;
+                    sockets = lightSockets(mc);
+                    previewFrame(12);
+                    StudioWorld.speed(2);
+                    pausedWorldTick = mc.level.getGameTime();
+                }
+                case 84 -> {
+                    StudioSession world = field(StudioWorld.class, null, "sample");
+                    require(mc.level.getGameTime() > pausedWorldTick && Math.abs(world.frame - 12) < .001,
+                            "mundo avança enquanto prévia em 2x permanece pausada");
+                    var after = lightSockets(mc);
+                    require(after.get(0).distanceTo(sockets.get(0)) > .06 && after.get(2).distanceTo(sockets.get(2)) > .02,
+                            "mão e costas seguem as matrizes personalizadas");
+                    require(after.get(0).distanceTo(after.get(1)) > .15, "duas fontes em mãos distintas");
+                    shot(mc, "runtime-luzes");
+                    backLight.close();
+                    StudioWorld.stop();
+                    mc.player.getInventory().setItem(mc.player.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
+                    mc.getSingleplayerServer().execute(() -> {
+                        var p = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                        p.getInventory().setItem(p.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
+                        p.inventoryMenu.broadcastFullState();
+                    });
+                    StudioRig target = field(StudioWorld.class, null, "rig");
+                    var corrupt = saved.settings("studio_recurso_invalido_qa", saved.frames(), saved.fps(), saved.loop(), saved.idle());
+                    StudioWorld.export(corrupt, target);
+                    StudioWorld.bind("idle", corrupt.name());
+                    Files.writeString(StudioWorld.runtime().directory().resolve(corrupt.name() + ".json"), "{ projeto inválido");
+                    StudioWorld.reload();
+                }
+                case 85 -> {
+                    if (wait == 100) require(!StudioWorld.enabled("idle"), "recurso inválido desativa a associação local");
+                    if (StudioWorld.enabled("idle")) return;
+                    require(com.towerofentropy.client.PlayerRendererR3.enabled, "R3 continua renderizando após JSON inválido");
+                    StudioWorld.restore();
+                    open();
+                }
+                case 86 -> {
+                    var s = studio(mc);
+                    if (s == null) return;
                     var rig = rig(s);
                     LogUtils.getLogger().info("TOE_STUDIO PASS slim={} oculus={} draws={} evalMs={} renderMs={} heapMiB={} fps={}",
                             SLIM, ModList.get().isLoaded("oculus"), rig.draws, rig.evaluationNanos / 1e6, rig.renderNanos / 1e6,
@@ -707,6 +957,47 @@ public final class StudioRuntimeQa {
             finished = true;
             mc.stop();
         }
+    }
+
+    private static int heapMiB() {
+        return (int) ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576);
+    }
+
+    private static void previewFrame(int frame) throws Exception {
+        long now = System.nanoTime();
+        var start = StudioWorld.class.getDeclaredField("start");
+        var paused = StudioWorld.class.getDeclaredField("paused");
+        start.setAccessible(true);
+        paused.setAccessible(true);
+        start.setLong(null, now - Math.round(frame * 1e9 / 30));
+        paused.setLong(null, now);
+    }
+
+    private static List<Vec3> lightSockets(Minecraft mc) {
+        return java.util.stream.Stream.of(
+                com.towerofentropy.client.lighting.DynamicLightAttachments.Socket.MAIN_HAND,
+                com.towerofentropy.client.lighting.DynamicLightAttachments.Socket.OFF_HAND,
+                com.towerofentropy.client.lighting.DynamicLightAttachments.Socket.BACK_CENTER).map(which ->
+                com.towerofentropy.client.lighting.EquippedLightSources.socketPosition(mc.player, which, 0)
+                        .subtract(mc.player.position())).toList();
+    }
+
+    private static void installSkin(Minecraft mc) throws Exception {
+        var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.ResourceLocation> textures =
+                field(info, "textureLocations");
+        textures.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, new net.minecraft.resources.ResourceLocation(
+                "minecraft", SLIM ? "textures/entity/player/slim/steve.png" : "textures/entity/player/wide/steve.png"));
+        setField(info, "skinModel", SLIM ? "slim" : "default");
+        setField(info, "pendingTextures", true);
+        require(mc.player.getModelName().equals(SLIM ? "slim" : "default"), "modelo real da fixture");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T field(Class<?> owner, Object instance, String name) throws Exception {
+        var field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        return (T) field.get(instance);
     }
 
     private static void edit(Minecraft mc, AnimationStudioScreen s, String command) {

@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][string]$Template,
     [string]$RunRoot = '.logs/m003e1-studio',
-    [ValidateSet('classic','slim')][string[]]$Variant = @('classic','slim')
+    [ValidateSet('classic','slim')][string[]]$Variant = @('classic','slim'),
+    [switch]$RuntimeOnly
 )
 $ErrorActionPreference = 'Stop'
 $templatePath = (Resolve-Path -LiteralPath $Template).Path
@@ -22,6 +23,7 @@ try {
         Copy-Item -LiteralPath 'validation/m003e1/examples/teste_aceno.json' -Destination "$instance/teste_aceno_m003e1.json"
         $args = @('--offline','-I','validation/s001/forge.init.gradle','-I','validation/m003e1/forge.init.gradle','runClient',
             "-PtoeStudioQa=$instance")
+        if ($RuntimeOnly) { $args += '-PtoeStudioRuntimeOnly' }
         if ($skin -eq 'classic') {
             $args += '-PtoeS001Loader'
             Copy-Item -LiteralPath "shaderpacks/$pack" -Destination "$instance/shaderpacks"

@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "name": "studio_ataque_teste",
+  "model": "towerofentropy:steve_a3_wall_prototypes",
+  "skeleton": "e846924e-b06f-3aae-b6e5-267b2c90f9f2",
+  "idle": false,
+  "frames": 30,
+  "fps": 30,
+  "loop": true,
+  "tracks": [
+    {
+      "bone": "0",
+      "keyframes": [
+        {
+          "frame": 0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 12,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0072915545,
+            "qy": -0.10427383,
+            "qz": 0.06937434,
+            "qw": 0.99209934
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "1",
+      "keyframes": [
+        {
+          "frame": 0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 12,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.1736482,
+            "qz": 0.0,
+            "qw": 0.9848078
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "3",
+      "keyframes": [
+        {
+          "frame": 0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 6,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.17364821,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 0.98480785
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 12,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.67559016,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 0.7372774
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 18,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.5,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 0.8660254
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 24,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.25881907,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 0.9659258
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "5",
+      "keyframes": [
+        {
+          "frame": 0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 12,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.13052616,
+            "qy": -3.5527137E-15,
+            "qz": -1.1410963E-8,
+            "qw": 0.99144495
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    }
+  ]
+}

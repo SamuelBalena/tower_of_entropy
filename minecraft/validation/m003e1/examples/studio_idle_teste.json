@@ -1,0 +1,145 @@
+{
+    "schema":  1,
+    "name":  "studio_idle_teste",
+    "model":  "towerofentropy:steve_a3_wall_prototypes",
+    "skeleton":  "e846924e-b06f-3aae-b6e5-267b2c90f9f2",
+    "idle":  false,
+    "frames":  60,
+    "fps":  30,
+    "loop":  true,
+    "tracks":  [
+                   {
+                       "bone":  "0",
+                       "keyframes":  [
+                                         {
+                                             "frame":  0,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  0.014950969,
+                                                               "qy":  0.09581138,
+                                                               "qz":  0.0011751417,
+                                                               "qw":  0.9952865
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  30,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  0.03129016,
+                                                               "qy":  0.09577907,
+                                                               "qz":  0.0027481779,
+                                                               "qw":  0.9949069
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  60,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  0.05043601,
+                                                               "qy":  0.09581863,
+                                                               "qz":  -2.2342949E-05,
+                                                               "qw":  0.99412024
+                                                           },
+                                             "curve":  "LINEAR"
+                                         }
+                                     ]
+                   },
+                   {
+                       "bone":  "1",
+                       "keyframes":  [
+                                         {
+                                             "frame":  0,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.013909852,
+                                                               "qy":  4.8201466E-05,
+                                                               "qz":  -3.717394E-05,
+                                                               "qw":  0.99990326
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  30,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.0151412245,
+                                                               "qy":  4.9226903E-05,
+                                                               "qz":  -3.6483427E-05,
+                                                               "qw":  0.9998854
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  60,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.014778898,
+                                                               "qy":  4.888014E-05,
+                                                               "qz":  -3.6643454E-05,
+                                                               "qw":  0.9998908
+                                                           },
+                                             "curve":  "LINEAR"
+                                         }
+                                     ]
+                   },
+                   {
+                       "bone":  "pelvis",
+                       "keyframes":  [
+                                         {
+                                             "frame":  0,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.11001265,
+                                                               "qy":  0.11491461,
+                                                               "qz":  0.01327651,
+                                                               "qw":  0.9871756
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  30,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.13122815,
+                                                               "qy":  0.11460742,
+                                                               "qz":  0.01575105,
+                                                               "qw":  0.9845793
+                                                           },
+                                             "curve":  "LINEAR"
+                                         },
+                                         {
+                                             "frame":  60,
+                                             "transform":  {
+                                                               "x":  0.0,
+                                                               "y":  0.0,
+                                                               "z":  0.0,
+                                                               "qx":  -0.13249698,
+                                                               "qy":  0.11459194,
+                                                               "qz":  0.01590297,
+                                                               "qw":  0.9844086
+                                                           },
+                                             "curve":  "LINEAR"
+                                         }
+                                     ]
+                   }
+               ],
+    "origin":  "IMPORTED"
+}
