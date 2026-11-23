@@ -5,8 +5,14 @@ import java.util.List;
 import org.joml.Quaternionf;
 
 record StudioProject(int schema, String name, String model, String skeleton, boolean idle,
-                     int frames, int fps, boolean loop, List<Key> keys) {
+                     int frames, int fps, boolean loop, List<Key> keys, Origin origin) {
     enum Curve { LINEAR, STEP, SMOOTH }
+    enum Origin { NEW, IMPORTED, DUPLICATED }
+
+    StudioProject(int schema, String name, String model, String skeleton, boolean idle,
+                  int frames, int fps, boolean loop, List<Key> keys) {
+        this(schema, name, model, skeleton, idle, frames, fps, loop, keys, Origin.NEW);
+    }
 
     record Transform(float x, float y, float z, float qx, float qy, float qz, float qw) {
         static final Transform IDENTITY = new Transform(0, 0, 0, 0, 0, 0, 1);
@@ -30,11 +36,16 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
 
     StudioProject {
         keys = keys.stream().sorted(java.util.Comparator.comparing(Key::bone).thenComparingInt(Key::frame)).toList();
+        if (origin == null) origin = Origin.NEW;
+    }
+
+    StudioProject originated(Origin source) {
+        return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, keys, source);
     }
 
     StudioProject settings(String title, int duration, int rate, boolean repeat, boolean idleReference) {
         return new StudioProject(schema, title, model, skeleton, idleReference, duration, rate, repeat,
-                keys.stream().filter(key -> key.frame <= duration).toList());
+                keys.stream().filter(key -> key.frame <= duration).toList(), origin);
     }
 
     StudioProject replace(Key old, Key next) {
@@ -44,7 +55,19 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
             copy.removeIf(key -> key.bone.equals(next.bone) && key.frame == next.frame);
             copy.add(next);
         }
-        return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, copy);
+        return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, copy, origin);
+    }
+
+    StudioProject withPose(int at, java.util.Map<String, Transform> pose) {
+        var copy = new ArrayList<Key>(keys.size() + pose.size());
+        var pending = new java.util.HashMap<>(pose);
+        for (var key : keys) {
+            Transform value = key.frame == at ? pending.remove(key.bone) : null;
+            copy.add(value == null ? key : new Key(key.bone, at, value, key.curve));
+        }
+        pending.forEach((bone, value) -> copy.add(new Key(bone, at, value, Curve.LINEAR)));
+        if (copy.size() > 6000) throw new IllegalArgumentException("Limite de 6.000 chaves");
+        return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, copy, origin);
     }
 
     StudioProject retime(int duration, int rate, boolean idleReference) {
@@ -56,7 +79,7 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
             if (!used.add(key.bone + "/" + frame)) throw new IllegalArgumentException("FPS escolhido sobrepõe chaves");
             adjusted.add(new Key(key.bone, frame, key.transform, key.curve));
         }
-        return new StudioProject(schema, name, model, skeleton, idleReference, duration, rate, loop, adjusted);
+        return new StudioProject(schema, name, model, skeleton, idleReference, duration, rate, loop, adjusted, origin);
     }
 
     Transform sample(String bone, double frame) {

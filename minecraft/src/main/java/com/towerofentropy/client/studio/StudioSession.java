@@ -28,6 +28,13 @@ final class StudioSession {
             result = result.replace(null, new StudioProject.Key(entry.getKey(), at, entry.getValue(), currentCurve(entry.getKey())));
         return result;
     }
+    void pastePose(Map<String, StudioProject.Transform> pose) {
+        var next = project.withPose((int) Math.round(frame), pose);
+        checkpoint();
+        project = next;
+        edits.keySet().removeAll(pose.keySet());
+        playing = false;
+    }
     StudioProject.Transform transform(String bone) {
         var edited = edits.get(bone);
         return edited == null ? project.sample(bone, frame) : edited;

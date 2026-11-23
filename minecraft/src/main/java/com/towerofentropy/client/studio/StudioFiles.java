@@ -17,14 +17,15 @@ final class StudioFiles {
     private record Frame(int frame, StudioProject.Transform transform, StudioProject.Curve curve) {}
     private record Track(String bone, List<Frame> keyframes) {}
     private record Stored(int schema, String name, String model, String skeleton, boolean idle, int frames,
-                          int fps, boolean loop, List<Track> tracks) {
+                          int fps, boolean loop, List<Track> tracks, StudioProject.Origin origin) {
         static Stored fromProject(StudioProject project) {
             var tracks = new java.util.LinkedHashMap<String, java.util.ArrayList<Frame>>();
             for (var key : project.keys()) tracks.computeIfAbsent(key.bone(), id -> new java.util.ArrayList<>())
                     .add(new Frame(key.frame(), key.transform(), key.curve()));
             var entries = tracks.entrySet().stream().map(entry -> new Track(entry.getKey(), entry.getValue())).toList();
             return new Stored(project.schema(), project.name(), project.model(), project.skeleton(),
-                    project.idle(), project.frames(), project.fps(), project.loop(), entries);
+                    project.idle(), project.frames(), project.fps(), project.loop(), entries,
+                    project.origin() == StudioProject.Origin.NEW ? null : project.origin());
         }
 
         StudioProject project() throws IOException {
@@ -39,11 +40,11 @@ final class StudioFiles {
                     keys.add(new StudioProject.Key(track.bone, key.frame, key.transform, key.curve));
                 }
             }
-            return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, keys);
+            return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, keys, origin);
         }
     }
     private final Path directory;
-    record Summary(String model, int frames, int fps) {}
+    record Summary(String model, int frames, int fps, StudioProject.Origin origin, java.time.Instant modified) {}
 
     StudioFiles(Path game) {
         directory = game.resolve("config/towerofentropy/animation_studio/projects").toAbsolutePath().normalize();
@@ -158,7 +159,8 @@ final class StudioFiles {
             try {
                 StudioProject project = read(name);
                 if (project.schema() == 1 && project.fps() > 0)
-                    result.put(name, new Summary(project.model(), project.frames(), project.fps()));
+                    result.put(name, new Summary(project.model(), project.frames(), project.fps(), project.origin(),
+                            Files.getLastModifiedTime(file(name), LinkOption.NOFOLLOW_LINKS).toInstant()));
             } catch (IOException invalid) {
                 // An invalid file remains visible and can still be inspected or removed explicitly.
             }
