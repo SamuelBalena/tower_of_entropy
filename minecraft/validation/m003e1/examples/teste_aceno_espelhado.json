@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "name": "teste_aceno_espelhado",
+  "model": "towerofentropy:steve_a3_wall_prototypes",
+  "skeleton": "e846924e-b06f-3aae-b6e5-267b2c90f9f2",
+  "idle": false,
+  "frames": 60,
+  "fps": 30,
+  "loop": false,
+  "tracks": [
+    {
+      "bone": "0",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "1",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "102",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "103",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "104",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "105",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "2",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": -0.38268346,
+            "qw": 0.9238795
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "3",
+      "keyframes": [
+        {
+          "frame": 0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.38268346,
+            "qw": 0.9238795
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.38268346,
+            "qw": 0.9238795
+          },
+          "curve": "SMOOTH"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 45,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.38268346,
+            "qw": 0.9238795
+          },
+          "curve": "SMOOTH"
+        },
+        {
+          "frame": 60,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.38268346,
+            "qw": 0.9238795
+          },
+          "curve": "SMOOTH"
+        }
+      ]
+    },
+    {
+      "bone": "4",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "5",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": -0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "pelvis",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    },
+    {
+      "bone": "waist",
+      "keyframes": [
+        {
+          "frame": 15,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        },
+        {
+          "frame": 30,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "qx": 0.0,
+            "qy": 0.0,
+            "qz": 0.0,
+            "qw": 1.0
+          },
+          "curve": "LINEAR"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ public final class StudioProjectCases {
             throw new AssertionError("translation restricted to the root");
         rotations();
         rings();
+        paste();
         System.out.println("TOE_STUDIO_PROJECT_CASES PASS");
     }
 
@@ -34,7 +35,7 @@ public final class StudioProjectCases {
     }
 
     private static void close(float actual, float expected) {
-        if (Math.abs(actual - expected) > .00001f) throw new AssertionError(actual + " != " + expected);
+        if (!Float.isFinite(actual) || Math.abs(actual - expected) > .00001f) throw new AssertionError(actual + " != " + expected);
     }
 
     private static void rotations() {
@@ -52,6 +53,15 @@ public final class StudioProjectCases {
                     throw new AssertionError("Euler round-trip");
                 close(restored.lengthSquared(), 1);
             }
+        }
+        for (float[] angles : new float[][]{{0, 0, 90}, {0, 90, 0}, {0, 180, 0}, {37, 68, -143}}) {
+            var pose = mirrored.compose(angles);
+            var twist = pose.transform(mirrored.axis(pose, 0));
+            var lateral = mirrored.axis(pose, 1);
+            var frontal = mirrored.axis(pose, 2);
+            close(twist.dot(lateral), 0);
+            close(twist.dot(frontal), 0);
+            close(lateral.dot(frontal), 0);
         }
     }
 
@@ -79,5 +89,26 @@ public final class StudioProjectCases {
         var tangent = new StudioRing.Drag(edge.hit(0, 0), 0, 0);
         close((float) tangent.move(-10, 0, false), .5f);
         close((float) tangent.move(0, 0, false), 0);
+        close((float) edge.facing(), 0);
+        var adapted = edge.cameraArc(20);
+        close((float) adapted.facing(), 1);
+        var arc = new StudioRing.Drag(adapted.hit(20, 0, true), 20, 0);
+        close((float) arc.move(0, 20, false), (float) (Math.PI / 2));
+    }
+
+    private static void paste() {
+        var initial = new StudioProject(1, "Teste", "model", "rig", false, 30, 30, false,
+                List.of(new StudioProject.Key("3", 15, StudioProject.Transform.IDENTITY, StudioProject.Curve.STEP)), StudioProject.Origin.IMPORTED);
+        var session = new StudioSession(initial);
+        session.frame = 15;
+        var value = StudioProject.Transform.IDENTITY.rotate(new org.joml.Quaternionf().rotationX(.7f));
+        session.pastePose(java.util.Map.of("2", value, "3", value));
+        if (session.project.origin() != StudioProject.Origin.IMPORTED || session.project.keys().size() != 2
+                || session.project.keys().get(1).curve() != StudioProject.Curve.STEP)
+            throw new AssertionError("batch paste preserves provenance and outgoing curve");
+        session.history(false);
+        if (!session.project.equals(initial)) throw new AssertionError("one undo restores the whole pose");
+        session.history(true);
+        if (!session.transform("2").equals(value)) throw new AssertionError("redo restores the paste");
     }
 }

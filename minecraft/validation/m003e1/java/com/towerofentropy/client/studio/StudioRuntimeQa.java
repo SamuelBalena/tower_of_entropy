@@ -35,6 +35,8 @@ public final class StudioRuntimeQa {
     private static String forced;
     private static long started, gizmoNanos;
     private static boolean pausedForCapture;
+    private static final String[] STRESS_BONES = {"2", "2", "2", "3", "3", "1", "0", "5", "103", "105"};
+    private static final String[] STRESS_VIEWS = {"Frente", "Esquerda", "Livre", "Frente", "Direita", "Frente", "Superior", "Costas", "Livre", "Direita"};
 
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if (!ENABLED || finished || event.phase != TickEvent.Phase.END) return;
@@ -535,6 +537,155 @@ public final class StudioRuntimeQa {
                 case 46 -> {
                     shot(mc, "bracos-torcao");
                     var s = studio(mc);
+                    click(s, "Novo");
+                    click(mc.screen, ComponentNames.YES);
+                    click(s, "Ajustes");
+                    fields(mc.screen, "2", "30", "neutra", SLIM ? "slim" : "classic");
+                    select(s, "3");
+                    rotate(s, "0", "0", "90");
+                    click(s, "Câmera");
+                    click(mc.screen, "Frente");
+                }
+                case 47 -> {
+                    var s = studio(mc);
+                    StudioViewport view = field(s, "viewport");
+                    Vector3f[] normals = field(view, "normals");
+                    for (int i = 0; i < 3; i++) for (int j = i + 1; j < 3; j++)
+                        require(Math.abs(normals[i].dot(normals[j])) < .001, "planos distintos com braço a 90°");
+                    require(view.fallback(0) || view.fallback(1) || view.fallback(2), "fallback frontal");
+                    for (int i = 0; i < 3; i++) dragRing(mc, s, i, true, true);
+                    int x = (int) field(s, "right") + 10;
+                    s.mouseClicked(x, 66, 0);
+                    s.mouseReleased(x, 66, 0);
+                    require(view.solo == 0, "isolamento no rótulo");
+                }
+                case 48 -> {
+                    var s = studio(mc);
+                    StudioViewport view = field(s, "viewport");
+                    List<StudioRing> rings = field(view, "rings");
+                    require(rings.size() == 1 && rings.get(0).channel() == 0, "hit zones isoladas");
+                    if (wait == 4) {
+                        var p = rings.get(0).point(StudioRing.STEP);
+                        moveMouse(mc, s, p);
+                        return;
+                    }
+                    if (wait < 10) return;
+                    require(view.hovered() == 0, "hover real no eixo isolado");
+                    shot(mc, "eixo-isolado");
+                    int x = (int) field(s, "right") + 10;
+                    s.mouseClicked(x, 66, 0);
+                    s.mouseReleased(x, 66, 0);
+                    rotate(s, "0", "45", "0");
+                    edit(mc, s, "Copiar pose");
+                    seek(s, 15);
+                    edit(mc, s, "Colar pose");
+                    require(limb(s, "3").x < -.10, "colar pose no quadro atual");
+                    edit(mc, s, "Curva suave");
+                    require(session(s).project.keys().stream().anyMatch(k -> k.frame() == 15 && k.bone().equals("3")
+                            && k.curve() == StudioProject.Curve.SMOOTH), "curva de saída por chave");
+                    seek(s, 30);
+                    edit(mc, s, "Colar espelhada");
+                    require(limb(s, "2").x > .10 && Math.abs(limb(s, "3").x) < .04, "espelhar braço para o outro lado");
+                    click(s, "Desfazer");
+                    require(limb(s, "3").x < -.10, "Undo de pose em lote");
+                    click(s, "Refazer");
+                    require(limb(s, "2").x > .10, "Redo de pose em lote");
+                    edit(mc, s, "Mostrar extremos");
+                }
+                case 49 -> {
+                    shot(mc, "pose-espelhada");
+                    var s = studio(mc);
+                    seek(s, 15);
+                    edit(mc, s, "Duplicar chave");
+                    fields(mc.screen, "45");
+                    var key = session(s).project.keys().stream().filter(k -> k.frame() == 45 && k.bone().equals("3")).findFirst().orElseThrow();
+                    require(key.curve() == StudioProject.Curve.SMOOTH, "duplicação preserva curva");
+                    edit(mc, s, "Copiar chave");
+                    seek(s, 60);
+                    edit(mc, s, "Colar chave");
+                    require(session(s).project.keys().stream().anyMatch(k -> k.frame() == 60 && k.bone().equals("3")
+                            && k.transform().equals(key.transform())), "copiar e colar chave");
+                    click(s, "Salvar");
+                    fields(mc.screen, "teste_aceno_espelhado");
+                }
+                case 50 -> {
+                    var s = studio(mc);
+                    if ((boolean) field(s, "loading")) return;
+                    edit(mc, s, "Duplicar projeto");
+                    fields(mc.screen, "teste_aceno_espelhado_v2");
+                }
+                case 51 -> {
+                    var s = studio(mc);
+                    if ((boolean) field(s, "loading")) return;
+                    require(session(s).project.origin() == StudioProject.Origin.DUPLICATED, "proveniência da variante");
+                    edit(mc, s, "Clipes do R3");
+                    Screen menu = mc.screen;
+                    for (int i = 0; i < rig(s).clips().size() && menu.children().stream().noneMatch(child -> child instanceof Button b
+                            && b.getMessage().getString().equals("UAL_idle")); i++) menu.mouseScrolled(0, 0, -1);
+                    click(menu, "UAL_idle");
+                }
+                case 52 -> {
+                    var s = studio(mc);
+                    if (s == null || (boolean) field(s, "loading")) return;
+                    var p = session(s).project;
+                    require(p.origin() == StudioProject.Origin.IMPORTED && p.keys().size() == (p.frames() + 1) * rig(s).bones.size()
+                            && p.keys().stream().map(StudioProject.Key::transform).distinct().count() > rig(s).bones.size(), "clipe runtime editável e animado");
+                    require(java.util.Objects.equals(forced, com.towerofentropy.client.PlayerRendererR3.forcedClip), "controlador do gameplay preservado");
+                    edit(mc, s, "Ocultar extremos");
+                    click(s, "Play");
+                }
+                case 53 -> {
+                    var s = studio(mc);
+                    if (session(s).frame == 0) return;
+                    shot(mc, "clipe-r3-editavel");
+                    click(s, "Salvar");
+                    fields(mc.screen, "teste_idle_editavel");
+                }
+                case 54 -> {
+                    var s = studio(mc);
+                    if ((boolean) field(s, "loading")) return;
+                    mc.setScreen(null);
+                    open();
+                }
+                case 55 -> {
+                    var s = studio(mc);
+                    if (s == null || (boolean) field(s, "loading")) return;
+                    click(s, "Abrir");
+                }
+                case 56 -> {
+                    if (!(mc.screen instanceof StudioLibrary library)) return;
+                    if (wait == 4) {
+                        var search = library.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+                        search.setValue("espelhado");
+                        List<String> filtered = field(library, "projects");
+                        require(filtered.size() == 2, "busca por nome na biblioteca");
+                        click(library, "Nome");
+                        librarySelect(library, "teste_aceno_espelhado_v2");
+                        return;
+                    }
+                    shot(mc, "biblioteca-busca");
+                    librarySelect(library, "teste_aceno_espelhado");
+                    click(library, "Abrir");
+                }
+                case 57 -> {
+                    var s = studio(mc);
+                    if (s == null || (boolean) field(s, "loading")) return;
+                    require(session(s).project.name().equals("teste_aceno_espelhado") && session(s).project.schema() == 1,
+                            "projeto avançado reaberto");
+                    seek(s, 30);
+                    setupStress(mc, s, 0);
+                }
+                case 58, 59, 60, 61, 62, 63, 64, 65, 66, 67 -> {
+                    var s = studio(mc);
+                    int sample = step - 58;
+                    String target = STRESS_BONES[sample];
+                    var initial = session(s).transform(target);
+                    dragRing(mc, s, target.length() == 3 ? 2 : sample % 3, true, true);
+                    require(session(s).transform(target).equals(initial), "restaurou " + target + " em " + STRESS_VIEWS[sample]);
+                    if (sample + 1 < STRESS_BONES.length) setupStress(mc, s, sample + 1);
+                }
+                case 68 -> {
+                    var s = studio(mc);
                     var rig = rig(s);
                     LogUtils.getLogger().info("TOE_STUDIO PASS slim={} oculus={} draws={} evalMs={} renderMs={} heapMiB={} fps={}",
                             SLIM, ModList.get().isLoaded("oculus"), rig.draws, rig.evaluationNanos / 1e6, rig.renderNanos / 1e6,
@@ -552,6 +703,25 @@ public final class StudioRuntimeQa {
             finished = true;
             mc.stop();
         }
+    }
+
+    private static void edit(Minecraft mc, AnimationStudioScreen s, String command) {
+        click(s, "Editar");
+        click(mc.screen, command);
+    }
+
+    private static void setupStress(Minecraft mc, AnimationStudioScreen s, int sample) throws Exception {
+        select(s, STRESS_BONES[sample]);
+        click(s, "Câmera");
+        click(mc.screen, STRESS_VIEWS[sample]);
+    }
+
+    private static void moveMouse(Minecraft mc, AnimationStudioScreen s, Vector3f p) throws Exception {
+        var mouse = mc.mouseHandler;
+        var move = mouse.getClass().getDeclaredMethod("onMove", long.class, double.class, double.class);
+        move.setAccessible(true);
+        var window = mc.getWindow();
+        move.invoke(mouse, window.getWindow(), p.x * window.getScreenWidth() / s.width, p.y * window.getScreenHeight() / s.height);
     }
 
     private static final class ComponentNames {
