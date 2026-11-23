@@ -123,6 +123,7 @@ final class AnimationStudioScreen extends Screen {
         rig = new StudioRig(slim, skin);
         this.slim = slim;
         selected = rig.bones.get(0);
+        viewport.solo = -1;
     }
 
     private void newProject() {
@@ -131,6 +132,7 @@ final class AnimationStudioScreen extends Screen {
         session = new StudioSession(new StudioProject(1, "Sem título", rig.resource.toString(), rig.signature,
                 false, 30, 30, false, List.of()));
         selectedKey = null;
+        viewport.solo = -1;
         currentFile = null;
         treeScroll = trackScroll = 0;
         status = "Novo projeto";
@@ -543,6 +545,7 @@ final class AnimationStudioScreen extends Screen {
             int row = y < bottom + 45 ? -1 : ((int) y - bottom - 45) / 12;
             if (row >= 0 && trackScroll + row < rig.bones.size()) {
                 var bone = rig.bones.get(trackScroll + row);
+                if (!bone.equals(selected)) viewport.solo = -1;
                 selected = bone;
                 selectedKey = null;
                 var key = session.project.keys().stream().filter(candidate -> candidate.bone().equals(bone.id())
@@ -842,6 +845,7 @@ final class AnimationStudioScreen extends Screen {
         session = new StudioSession(project);
         currentFile = name;
         selected = rig.bones.get(0);
+        viewport.solo = -1;
         selectedKey = null;
         treeScroll = trackScroll = 0;
         refresh();

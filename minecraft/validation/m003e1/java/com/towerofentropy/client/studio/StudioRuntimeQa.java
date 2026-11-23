@@ -572,9 +572,13 @@ public final class StudioRuntimeQa {
                     if (wait < 10) return;
                     require(view.hovered() == 0, "hover real no eixo isolado");
                     shot(mc, "eixo-isolado");
-                    int x = (int) field(s, "right") + 10;
-                    s.mouseClicked(x, 66, 0);
-                    s.mouseReleased(x, 66, 0);
+                    int at = field(s, "trackScroll");
+                    int row = rig(s).bones.get(at).id().equals("3") ? 1 : 0;
+                    int y = (int) field(s, "bottom") + 47 + 12 * row;
+                    s.mouseClicked(20, y, 0);
+                    s.mouseReleased(20, y, 0);
+                    require(view.solo == -1, "nova seleção na timeline libera o isolamento");
+                    select(s, "3");
                     rotate(s, "0", "45", "0");
                     edit(mc, s, "Copiar pose");
                     seek(s, 15);
