@@ -1,5 +1,7 @@
 # M003.E1.1 — Precisão e recuperação no Tower Animation Studio
 
+As opções de isolamento, espelhamento e edição de clipes estão no [guia da M003.E1.2 e M003.E2](M003_E1_2_E2_ANIMATION_STUDIO_ADVANCED.md).
+
 Abra o Studio com **F8** ou **`/toe_animstudio`** dentro do mundo. Selecione a articulação na lista ou no modelo. As ligações realçadas mostram os descendentes que acompanham a rotação.
 
 ## Rotação e vistas
