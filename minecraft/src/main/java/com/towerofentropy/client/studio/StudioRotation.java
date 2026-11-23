@@ -13,6 +13,14 @@ record StudioRotation(Vector3f[] axes, String[] labels, int[] order, int count, 
 
     boolean followsPose(int channel) { return !anatomical || count == 3 && order[2] == channel; }
 
+    Vector3f axis(Quaternionf pose, int channel) {
+        var axis = new Vector3f(axes[channel]);
+        if (!anatomical || count != 3 || followsPose(channel)) return axis;
+        var longitudinal = axes[order[2]];
+        var direction = pose.transform(new Vector3f(longitudinal));
+        return new Quaternionf().rotationTo(longitudinal, direction).transform(axis).normalize();
+    }
+
     private Quaternionf basis() {
         var x = axes[order[0]];
         var y = axes[order[1]];
@@ -48,7 +56,7 @@ record StudioRotation(Vector3f[] axes, String[] labels, int[] order, int count, 
     }
 
     Quaternionf drag(Quaternionf original, int channel, float radians) {
-        var change = new Quaternionf().fromAxisAngleRad(axes[channel], radians);
+        var change = new Quaternionf().fromAxisAngleRad(axis(original, channel), radians);
         return (followsPose(channel) ? new Quaternionf(original).mul(change) : change.mul(original)).normalize();
     }
 

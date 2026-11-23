@@ -8,22 +8,41 @@ import net.minecraft.network.chat.Component;
 
 final class StudioLibrary extends Screen {
     private final AnimationStudioScreen parent;
-    private final List<String> projects;
+    private final List<String> allProjects;
+    private List<String> projects;
     private final java.util.Map<String, StudioFiles.Summary> summaries;
     private final boolean recovery;
     private int scroll, selected = -1, x, right;
+    private String query = "";
+    private boolean byDate;
     private Button open, rename, delete, duplicate, export;
 
     StudioLibrary(AnimationStudioScreen parent, List<String> projects, java.util.Map<String, StudioFiles.Summary> summaries, boolean recovery) {
         super(Component.literal("Projetos do Animation Studio"));
         this.parent = parent;
-        this.projects = projects;
+        this.projects = this.allProjects = projects;
         this.summaries = summaries;
         this.recovery = recovery;
     }
     @Override protected void init() {
         x = Math.max(8, (width - 310) / 2);
         right = width - x;
+        var search = new net.minecraft.client.gui.components.EditBox(font, right - 137, 8, 84, 15, Component.literal("Buscar projeto"));
+        search.setMaxLength(48);
+        search.setSuggestion(query.isEmpty() ? "Buscar" : "");
+        search.setValue(query);
+        search.setResponder(value -> {
+            query = value;
+            search.setSuggestion(value.isEmpty() ? "Buscar" : "");
+            filter();
+        });
+        addRenderableWidget(search);
+        var order = addRenderableWidget(new StudioButton(right - 48, 8, 48, 15, byDate ? "Data" : "Nome", b -> {
+            byDate = !byDate;
+            b.setMessage(Component.literal(byDate ? "Data" : "Nome"));
+            filter();
+        }));
+        order.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Ordenar por nome ou data")));
         open = button(x, 64, "Abrir", () -> parent.libraryOpen(projects.get(selected)));
         rename = button(x + 68, 77, "Renomear", () -> {
             String name = projects.get(selected);
@@ -57,7 +76,19 @@ final class StudioLibrary extends Screen {
         return addRenderableWidget(new StudioButton(x, height - 46, width, 17, text, b -> action.run()));
     }
     private void updateButtons() { open.active = rename.active = delete.active = duplicate.active = export.active = selected >= 0; }
-    private int rows() { return Math.max(1, (height - 79) / 14); }
+    private void filter() {
+        String needle = query.toLowerCase(java.util.Locale.ROOT).strip();
+        var ordered = java.util.Comparator.<String>naturalOrder();
+        if (byDate) ordered = java.util.Comparator.<String, java.time.Instant>comparing(name -> {
+            var summary = summaries.get(name);
+            return summary == null ? java.time.Instant.MIN : summary.modified();
+        }).reversed().thenComparing(ordered);
+        projects = allProjects.stream().filter(name -> name.toLowerCase(java.util.Locale.ROOT).contains(needle)).sorted(ordered).toList();
+        scroll = 0;
+        selected = -1;
+        updateButtons();
+    }
+    private int rows() { return Math.max(1, (height - 92) / 14); }
     @Override public void onClose() { minecraft.setScreen(parent); }
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && mx >= x && mx < right && my >= 30 && my < 30 + rows() * 14) {
@@ -73,8 +104,9 @@ final class StudioLibrary extends Screen {
     }
     @Override public void render(GuiGraphics gui, int mx, int my, float partial) {
         gui.fill(0, 0, width, height, 0xff171719);
-        gui.drawString(font, title, x, 10, 0xffe4bd77);
-        if (projects.isEmpty()) gui.drawString(font, "Salve um projeto para abri-lo aqui.", x, 30, 0xffeee7da);
+        gui.drawString(font, "Projetos", x, 11, 0xffe4bd77);
+        if (projects.isEmpty()) gui.drawString(font, query.isEmpty() ? "Salve um projeto para abri-lo aqui." : "Nenhum projeto encontrado",
+                x, 30, 0xffeee7da);
         for (int row = 0; row < rows() && scroll + row < projects.size(); row++) {
             int index = scroll + row, y = 30 + row * 14;
             gui.fill(x, y, right, y + 13, index == selected ? 0xff594a34 : 0xff242529);
@@ -86,6 +118,19 @@ final class StudioLibrary extends Screen {
             int info = font.width(detail);
             gui.drawString(font, font.plainSubstrByWidth(name, right - x - 18 - info), x + 6, y + 2, 0xffeee7da);
             gui.drawString(font, detail, right - info - 6, y + 2, 0xffb4aca0);
+        }
+        if (selected >= 0) {
+            var summary = summaries.get(projects.get(selected));
+            if (summary != null) {
+                String source = switch (summary.origin()) {
+                    case NEW -> "Novo / legado";
+                    case IMPORTED -> "Importado";
+                    case DUPLICATED -> "Duplicado";
+                };
+                var formatted = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                        .withZone(java.time.ZoneId.systemDefault()).format(summary.modified());
+                gui.drawString(font, source + " · editado " + formatted, x + 2, height - 59, 0xffb4aca0);
+            }
         }
         super.render(gui, mx, my, partial);
     }

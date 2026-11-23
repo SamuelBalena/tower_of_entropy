@@ -28,8 +28,12 @@ final class AnimationStudioScreen extends Screen {
     private boolean slim, loading, timelineDrag, keyDrag, anatomical = true;
     private int axis = -1, left, right, bottom, treeScroll, trackScroll, fieldStep;
     private static final int[] SNAP = {0, 1, 5, 15};
-    private static final String[] VIEWS = {"Livre", "Frente", "Costas", "Esquerda", "Direita", "Superior"};
+    private static final String[] VIEWS = {"Livre", "Frente", "Costas", "Esquerda", "Direita", "Superior", "Vista do eixo"};
     private int snap, view;
+    private int timeSnap = 1;
+    private record Clipboard(String model, String skeleton, boolean idle, java.util.Map<String, StudioProject.Transform> pose,
+                             StudioProject.Key key) {}
+    private Clipboard poseClipboard, keyClipboard;
     private StudioRing.Drag rotationDrag;
     private StudioProject.Transform initialRotation, previousDraft;
     private StudioRotation dragRotation;
@@ -75,12 +79,13 @@ final class AnimationStudioScreen extends Screen {
         button(compact ? 245 : 277, 19, 42, "Ajustes", this::settings);
         button(width - 35, 19, 29, "Sair", this::onClose);
         if (session == null) return;
-        int toolWidth = Math.min(53, (right - left - 12) / 5);
+        int toolWidth = Math.min(53, (right - left - 14) / 6);
         button(left + 2, 41, toolWidth, "Ossos", () -> viewport.overlay = !viewport.overlay);
         button(left + 4 + toolWidth, 41, toolWidth, "Câmera", this::viewMenu);
         button(left + 6 + toolWidth * 2, 41, toolWidth, "Foco", () -> viewport.focus(selected, (left + right) / 2f, (bottom + 59) / 2f));
         button(left + 8 + toolWidth * 3, 41, toolWidth, "Modo", () -> { anatomical = !anatomical; refresh(); });
         button(left + 10 + toolWidth * 4, 41, toolWidth, "Snap", () -> snap = (snap + 1) % SNAP.length);
+        button(left + 12 + toolWidth * 5, 41, toolWidth, "Editar", this::editMenu);
         int fieldWidth = Math.min(57, (width - right) / 2);
         fieldStep = Math.max(10, Math.min(15, (bottom - 78) / 6));
         for (int i = 0; i < 6; i++) {
@@ -96,8 +101,8 @@ final class AnimationStudioScreen extends Screen {
         int row = bottom + 4;
         String[] labels = {"|<", "Play", "Stop", ">|", "Loop", "Vel.", "+ Key", "Auto", "Curva", "Apagar"};
         int[] sizes = {24, 38, 34, 24, 38, 38, 43, 38, 52, 44};
-        Runnable[] actions = {() -> seek(0), this::togglePlayback, () -> seek(0),
-                () -> seek(session.project.frames()), this::toggleLoop, () -> session.speed = (session.speed + 1) % StudioSession.SPEEDS.length,
+        Runnable[] actions = {() -> endpoint(false), this::togglePlayback, () -> seek(0),
+                () -> endpoint(true), this::toggleLoop, () -> session.speed = (session.speed + 1) % StudioSession.SPEEDS.length,
                 this::addKey, () -> session.autoKey = !session.autoKey, this::cycleCurve, this::deleteKey};
         int position = 6;
         for (int i = 0; i < labels.length; i++) {
@@ -218,6 +223,7 @@ final class AnimationStudioScreen extends Screen {
     }
 
     private void select(StudioRig.Bone bone) {
+        if (!bone.equals(selected)) viewport.solo = -1;
         selected = bone;
         selectedKey = null;
         int index = rig.bones.indexOf(bone);
@@ -227,7 +233,91 @@ final class AnimationStudioScreen extends Screen {
     private void seek(double target) {
         if (!session.edits.isEmpty()) status = "Pose anterior registrada como chave";
         session.seek(target);
+        selectedKey = null;
         refresh();
+    }
+    private void endpoint(boolean end) {
+        var keys = session.project.keys().stream().mapToInt(StudioProject.Key::frame);
+        seek(end ? keys.max().orElse(session.project.frames()) : keys.min().orElse(0));
+    }
+
+    private void copyPose() {
+        var p = session.project;
+        poseClipboard = new Clipboard(p.model(), p.skeleton(), p.idle(), rig.pose(session), null);
+        status = "Pose copiada · quadro " + Math.round(session.frame);
+    }
+
+    private boolean compatible(Clipboard clip) {
+        if (clip == null) { status = "Copie primeiro uma pose ou chave"; return false; }
+        var p = session.project;
+        if (p.model().equals(clip.model) && p.skeleton().equals(clip.skeleton) && p.idle() == clip.idle) return true;
+        status = "A cópia exige o mesmo modelo e pose de referência";
+        return false;
+    }
+
+    private void pastePose(boolean mirrored, boolean clipboard) {
+        if (clipboard && !compatible(poseClipboard)) return;
+        var pose = clipboard ? poseClipboard.pose : rig.pose(session);
+        if (mirrored) pose = rig.mirror(pose, session.project.idle());
+        for (var entry : pose.entrySet()) if (!entry.getValue().valid(rig.bone(entry.getKey()).parent() < 0)) {
+            status = "Pose fora dos limites de translação";
+            return;
+        }
+        try {
+            session.pastePose(pose);
+            selectedKey = keyAt(selected.id(), (int) Math.round(session.frame));
+            status = mirrored ? "Pose espelhada registrada" : "Pose colada e registrada";
+            refresh();
+        } catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
+    }
+
+    private StudioProject.Key currentKey() {
+        return selectedKey != null && session.project.keys().contains(selectedKey) ? selectedKey
+                : keyAt(selected.id(), (int) Math.round(session.frame));
+    }
+
+    private void copyKey() {
+        var source = currentKey();
+        if (source == null) { status = "Selecione uma chave"; return; }
+        var p = session.project;
+        keyClipboard = new Clipboard(p.model(), p.skeleton(), p.idle(), null, source);
+        status = "Chave copiada · " + selected.label();
+    }
+
+    private void pasteKey() {
+        if (!compatible(keyClipboard)) return;
+        try { placeKey(keyClipboard.key, (int) Math.round(session.frame), false); }
+        catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
+    }
+
+    private void keyDestination(boolean move) {
+        var source = currentKey();
+        if (source == null) { status = "Selecione uma chave"; return; }
+        int suggestion = Math.min(session.project.frames(), source.frame() + timeSnap);
+        minecraft.setScreen(new StudioDialog(this, move ? "Mover chave" : "Duplicar chave", List.of("Quadro destino"),
+                List.of(Integer.toString(suggestion)), values -> placeKey(source, Integer.parseInt(values.get(0)), move)));
+    }
+
+    private void placeKey(StudioProject.Key source, int at, boolean move) {
+        if (at < 0 || at > session.project.frames()) throw new IllegalArgumentException("Quadro fora da duração");
+        if (keyAt(source.bone(), at) != null || at == Math.round(session.frame) && session.edits.containsKey(source.bone()))
+            throw new IllegalArgumentException("O quadro destino já tem uma pose nesse osso");
+        if (!move && session.project.keys().size() + session.edits.size() >= 6000)
+            throw new IllegalArgumentException("Limite de 6.000 chaves");
+        var previous = session.recoverySnapshot();
+        if (move && source.frame() == Math.round(session.frame)) {
+            var value = session.edits.get(source.bone());
+            if (value != null) source = new StudioProject.Key(source.bone(), source.frame(), value, source.curve());
+        }
+        session.checkpoint();
+        var key = new StudioProject.Key(source.bone(), at, source.transform(), source.curve());
+        session.project = previous.replace(move ? source : null, key);
+        session.edits.clear();
+        select(rig.bone(source.bone()));
+        seek(at);
+        selectedKey = key;
+        curve = key.curve();
+        status = "Chave registrada · quadro " + at;
     }
     private void togglePlayback() {
         if (!session.edits.isEmpty()) status = "Pose anterior registrada como chave";
@@ -252,9 +342,10 @@ final class AnimationStudioScreen extends Screen {
         return session.project.keys().stream().filter(key -> key.frame() == frame && key.bone().equals(bone)).findFirst().orElse(null);
     }
     private void deleteKey() {
-        if (selectedKey == null || !session.project.keys().contains(selectedKey)) return;
+        var key = currentKey();
+        if (key == null) return;
         session.checkpoint();
-        session.project = session.project.replace(selectedKey, null);
+        session.project = session.project.replace(key, null);
         selectedKey = null;
         refresh();
     }
@@ -264,13 +355,19 @@ final class AnimationStudioScreen extends Screen {
         session.project = p.settings(p.name(), p.frames(), p.fps(), !p.loop(), p.idle());
     }
     private void cycleCurve() {
-        curve = StudioProject.Curve.values()[(curve.ordinal() + 1) % StudioProject.Curve.values().length];
-        if (selectedKey != null && session.project.keys().contains(selectedKey)) {
+        var key = currentKey();
+        applyCurve(StudioProject.Curve.values()[((key == null ? curve : key.curve()).ordinal() + 1) % StudioProject.Curve.values().length]);
+    }
+    private void applyCurve(StudioProject.Curve nextCurve) {
+        curve = nextCurve;
+        var key = currentKey();
+        if (key != null && key.curve() != nextCurve) {
             session.checkpoint();
-            var next = new StudioProject.Key(selectedKey.bone(), selectedKey.frame(), selectedKey.transform(), curve);
-            session.project = session.project.replace(selectedKey, next);
+            var next = new StudioProject.Key(key.bone(), key.frame(), key.transform(), curve);
+            session.project = session.project.replace(key, next);
             selectedKey = next;
         }
+        status = "Curva de saída · " + nextCurve.name();
     }
     private void resetPose(boolean all) {
         session.checkpoint();
@@ -290,9 +387,18 @@ final class AnimationStudioScreen extends Screen {
             gui.fill(3, 40, left - 2, bottom - 1, PANEL);
             gui.fill(right + 2, 40, width - 3, bottom - 1, PANEL);
             if (right > left + 2 && bottom > 61) {
-                viewport.render(gui, rig, session, selected, left, 58, right, bottom, anatomical, axis);
+                viewport.render(gui, rig, session, selected, left, 58, right, bottom, anatomical, axis, mx, my);
+                int focus = axis >= 0 ? axis : viewport.hovered();
+                if (focus >= 0) {
+                    var rotation = rig.rotation(selected, anatomical);
+                    String motion = rotation.labels()[focus] + (viewport.fallback(focus) ? " · arco de tela" : "")
+                            + String.format(Locale.ROOT, " · %.1f°", rotation.degrees(session.transform(selected.id()).rotation())[focus]);
+                    gui.drawString(font, font.plainSubstrByWidth(motion, right - left - 8), left + 4, 60,
+                            StudioViewport.AXIS_COLORS[focus]);
+                }
                 String guide = (anatomical ? "Anatômico" : "Eixos locais") + "  ·  "
-                        + (SNAP[snap] == 0 ? "Livre" : SNAP[snap] + "°") + "  ·  " + VIEWS[view];
+                        + (SNAP[snap] == 0 ? "Livre" : SNAP[snap] + "°") + "  ·  " + VIEWS[view]
+                        + (viewport.solo < 0 ? "" : "  ·  Eixo isolado");
                 gui.drawString(font, font.plainSubstrByWidth(guide, right - left - 8), left + 4, bottom - 11, GOLD);
             }
             drawTree(gui);
@@ -301,6 +407,11 @@ final class AnimationStudioScreen extends Screen {
         }
         gui.drawString(font, font.plainSubstrByWidth(status, width - 12), 6, height - 10, GOLD);
         super.render(gui, mx, my, partial);
+        int channel = inspectorChannel(mx, my);
+        if (channel >= 0) {
+            String label = rig.rotation(selected, anatomical).labels()[channel];
+            if (!label.isEmpty()) gui.renderTooltip(font, Component.literal((viewport.solo == channel ? "Mostrar todos · " : "Isolar · ") + label), mx, my);
+        }
     }
 
     private int treeRows() { return Math.max(1, (bottom - 53) / 12); }
@@ -331,6 +442,8 @@ final class AnimationStudioScreen extends Screen {
                 case "Olhar cima/baixo" -> "Vertical";
                 default -> label;
             };
+            if (viewport.solo == i) gui.fill(right + 5, 63 + i * fieldStep, transforms.get(0).getX() - 2,
+                    63 + (i + 1) * fieldStep, 0xff493b30);
             gui.drawString(font, label, right + 7, 64 + i * fieldStep, StudioViewport.AXIS_COLORS[i]);
             if (selected.parent() < 0)
                 gui.drawString(font, "T" + "XYZ".charAt(i), right + 7, 64 + (i + 3) * fieldStep, MUTED);
@@ -351,14 +464,17 @@ final class AnimationStudioScreen extends Screen {
         return trackX() + (int) Math.round(frame / session.project.frames() * Math.max(1, width - 11 - trackX()));
     }
     private int frameAt(double x) {
-        return (int) Math.round(Math.max(0, Math.min(1, (x - trackX()) / Math.max(1, width - 11 - trackX()))) * session.project.frames());
+        double fraction = Math.max(0, Math.min(1, (x - trackX()) / Math.max(1, width - 11 - trackX())));
+        return fraction == 1 ? session.project.frames()
+                : Math.min(session.project.frames(), timeSnap * (int) Math.round(fraction * session.project.frames() / timeSnap));
     }
     private void drawTimeline(GuiGraphics gui) {
         gui.fill(3, bottom, width - 3, height - 12, PANEL);
-        String summary = String.format(Locale.ROOT, "%.2f / %.2fs  ·  %d fps  ·  %.2f×  ·  %s  ·  Loop %s  ·  Auto %s  ·  %s",
+        var at = currentKey();
+        String summary = String.format(Locale.ROOT, "%.2f / %.2fs  ·  %d fps  ·  %.2f×  ·  %s  ·  Loop %s  ·  Auto %s  ·  %s  ·  Grade %dq",
                 session.frame / session.project.fps(), (double) session.project.frames() / session.project.fps(),
                 session.project.fps(), StudioSession.SPEEDS[session.speed], session.playing ? "Reproduzindo" : "Pausa",
-                session.project.loop() ? "✓" : "—", session.autoKey ? "✓" : "—", curve.name());
+                session.project.loop() ? "✓" : "—", session.autoKey ? "✓" : "—", (at == null ? curve : at.curve()).name(), timeSnap);
         gui.drawString(font, font.plainSubstrByWidth(summary, width - 12), 6, bottom + 21, GOLD);
         int top = bottom + 34;
         for (int i = 0; i <= 4; i++) {
@@ -373,17 +489,33 @@ final class AnimationStudioScreen extends Screen {
             gui.drawString(font, boneLabel(bone, trackX() - 13), 8, y, TEXT);
             for (var key : session.project.keys()) if (key.bone().equals(bone.id())) {
                 int x = frameX(keyDrag && key.equals(selectedKey) ? dragFrame : key.frame());
-                gui.fill(x - 3, y + 1, x + 4, y + 8, key.equals(selectedKey) ? 0xffffe4a8 : 0xffbb9155);
+                int color = key.equals(selectedKey) ? 0xffffe4a8 : switch (key.curve()) {
+                    case LINEAR -> 0xffbb9155;
+                    case STEP -> 0xffb4aca0;
+                    case SMOOTH -> 0xff8cace4;
+                };
+                gui.fill(x - 3, y + 1, x + 4, y + 8, color);
             }
         }
         int play = frameX(session.frame);
         gui.fill(play, top + 9, play + 1, height - 13, GOLD);
+        if (session.project.loop()) {
+            gui.fill(trackX(), top + 9, frameX(session.project.frames()) + 1, top + 10, 0xff9dcc86);
+        }
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (loading || rotationDrag != null) return true;
         if (super.mouseClicked(x, y, button)) return true;
         if (session == null || button != 0) return false;
+        int channel = inspectorChannel(x, y);
+        if (channel >= 0) {
+            if (!rig.rotation(selected, anatomical).labels()[channel].isEmpty()) {
+                viewport.solo = viewport.solo == channel ? -1 : channel;
+                status = viewport.solo < 0 ? "Todos os eixos" : "Eixo isolado · clique no rótulo para voltar";
+            }
+            return true;
+        }
         if (x < left && y >= 54 && y < bottom) {
             int i = treeScroll + ((int) y - 54) / 12;
             if (i < rig.bones.size()) select(rig.bones.get(i));
@@ -394,6 +526,7 @@ final class AnimationStudioScreen extends Screen {
             var hit = preciseJoint < 0 ? viewport.ring(x, y) : null;
             if (hit != null) {
                 axis = hit.ring().channel();
+                viewport.hold(hit.ring());
                 rotationDrag = new StudioRing.Drag(hit, x, y);
                 dragRotation = rig.rotation(selected, anatomical);
                 initialRotation = session.transform(selected.id());
@@ -430,6 +563,11 @@ final class AnimationStudioScreen extends Screen {
         }
         return false;
     }
+
+    private int inspectorChannel(double x, double y) {
+        return session != null && !transforms.isEmpty() && x >= right + 6 && x < transforms.get(0).getX()
+                && y >= 63 && y < 63 + 3 * fieldStep && y < bottom - 17 ? ((int) y - 63) / fieldStep : -1;
+    }
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (session == null || loading) return false;
         if (rotationDrag != null && button == 0) {
@@ -461,8 +599,8 @@ final class AnimationStudioScreen extends Screen {
                 if (keyAt(next.bone(), next.frame()) == null) {
                     session.checkpoint();
                     session.project = session.project.replace(selectedKey, next);
-                    selectedKey = next;
                     seek(next.frame());
+                    selectedKey = next;
                 } else status = "Já existe uma chave nesse quadro";
             }
             axis = -1;
@@ -514,6 +652,7 @@ final class AnimationStudioScreen extends Screen {
             status = session.autoKey ? "Chave atualizada" : "Pose pendente · + Key registra";
         } else if (!apply) status = "Rotação cancelada";
         rotationDrag = null;
+        viewport.hold(null);
         axis = -1;
         refresh();
     }
@@ -524,13 +663,86 @@ final class AnimationStudioScreen extends Screen {
                 for (int i = 0; i < VIEWS.length; i++) {
                     int index = i;
                     addRenderableWidget(new StudioButton(width / 2 - 66, height / 2 - 53 + i * 18, 132, 16,
-                            VIEWS[i], b -> { viewport.view(index); view = index; onClose(); }));
+                            VIEWS[i], b -> {
+                                if (index < 6) { viewport.view(index); view = index; }
+                                else if (viewport.faceAxis(viewport.solo < 0 ? 2 : viewport.solo)) view = index;
+                                onClose();
+                            }));
                 }
             }
             @Override public void onClose() { minecraft.setScreen(AnimationStudioScreen.this); }
             @Override public void render(GuiGraphics gui, int x, int y, float partial) {
                 gui.fill(0, 0, width, height, 0xff18181b);
                 gui.drawCenteredString(font, title, width / 2, height / 2 - 72, GOLD);
+                super.render(gui, x, y, partial);
+            }
+        });
+    }
+
+    private void editMenu() {
+        record Command(String label, Runnable action) {}
+        var commands = List.of(new Command("Copiar pose", this::copyPose),
+                new Command("Colar pose", () -> pastePose(false, true)),
+                new Command("Colar espelhada", () -> pastePose(true, true)),
+                new Command("Espelhar pose atual", () -> pastePose(true, false)),
+                new Command("Copiar chave", this::copyKey), new Command("Colar chave", this::pasteKey),
+                new Command("Duplicar chave", () -> keyDestination(false)), new Command("Mover chave", () -> keyDestination(true)),
+                new Command("Curva constante", () -> applyCurve(StudioProject.Curve.STEP)),
+                new Command("Curva linear", () -> applyCurve(StudioProject.Curve.LINEAR)),
+                new Command("Curva suave", () -> applyCurve(StudioProject.Curve.SMOOTH)),
+                new Command("Grade: " + timeSnap + " q", () -> timeSnap = timeSnap == 1 ? 5 : timeSnap == 5 ? 10 : 1),
+                new Command(viewport.ghosts ? "Ocultar extremos" : "Mostrar extremos", () -> viewport.ghosts = !viewport.ghosts),
+                new Command("Duplicar projeto", () -> saveCopy(true)), new Command("Clipes do R3", this::clipMenu));
+        minecraft.setScreen(new Screen(Component.literal("Edição de animação")) {
+            @Override protected void init() {
+                for (int i = 0; i < commands.size(); i++) {
+                    var command = commands.get(i);
+                    addRenderableWidget(new StudioButton(width / 2 - 123 + i % 2 * 124, height / 2 - 66 + i / 2 * 17,
+                            120, 15, command.label, b -> { onClose(); command.action.run(); }));
+                }
+            }
+            @Override public void onClose() { minecraft.setScreen(AnimationStudioScreen.this); }
+            @Override public void render(GuiGraphics gui, int x, int y, float partial) {
+                gui.fill(0, 0, width, height, 0xff18181b);
+                gui.drawCenteredString(font, title, width / 2, height / 2 - 82, GOLD);
+                super.render(gui, x, y, partial);
+            }
+        });
+    }
+
+    private void clipMenu() {
+        var clips = rig.clips();
+        minecraft.setScreen(new Screen(Component.literal("Clipes do R3 · cópia editável")) {
+            private int offset;
+            @Override protected void init() {
+                clearWidgets();
+                int rows = Math.max(1, (height - 56) / 17);
+                for (int i = 0; i < rows && i + offset < clips.size(); i++) {
+                    String clip = clips.get(i + offset);
+                    addRenderableWidget(new StudioButton(width / 2 - 112, 24 + i * 17, 224, 15, clip, b -> {
+                        onClose();
+                        discard(() -> {
+                            var source = rig;
+                            async(() -> source.editableClip(clip), project -> {
+                                installProject(project, source, null);
+                                session.recovered();
+                                status = "Cópia editável · " + clip;
+                            });
+                        });
+                    }));
+                }
+                addRenderableWidget(new StudioButton(width / 2 - 33, height - 24, 66, 16, "Voltar", b -> onClose()));
+            }
+            @Override public boolean mouseScrolled(double x, double y, double amount) {
+                offset = Math.max(0, Math.min(Math.max(0, clips.size() - Math.max(1, (height - 56) / 17)),
+                        offset + (amount < 0 ? 1 : -1)));
+                init();
+                return true;
+            }
+            @Override public void onClose() { minecraft.setScreen(AnimationStudioScreen.this); }
+            @Override public void render(GuiGraphics gui, int x, int y, float partial) {
+                gui.fill(0, 0, width, height, 0xff18181b);
+                gui.drawCenteredString(font, title, width / 2, 8, GOLD);
                 super.render(gui, x, y, partial);
             }
         });
@@ -573,17 +785,22 @@ final class AnimationStudioScreen extends Screen {
     private void save(boolean as) {
         if (session == null) return;
         if (currentFile == null || as) {
-            minecraft.setScreen(new StudioDialog(this, "Salvar projeto", List.of("Nome"), List.of(currentFile == null ? "" : currentFile),
-                    fields -> saveNamed(fields.get(0), false)));
+            saveCopy(as && currentFile != null);
         } else if (session.dirty()) {
             String name = currentFile;
-            confirm("Substituir " + name + "?", "A versão anterior ficará em .backups.", () -> saveNamed(name, true));
+            confirm("Substituir " + name + "?", "A versão anterior ficará em .backups.", () -> saveNamed(name, true, false));
         } else status = "Já salvo · " + currentFile + ".json";
     }
-    private void saveNamed(String name, boolean replace) {
+    private void saveCopy(boolean duplicate) {
+        String suggested = currentFile == null ? (session.project.origin() == StudioProject.Origin.IMPORTED ? session.project.name() : "") : currentFile;
+        minecraft.setScreen(new StudioDialog(this, duplicate ? "Salvar variante" : "Salvar projeto", List.of("Nome"), List.of(suggested),
+                fields -> saveNamed(fields.get(0), false, duplicate)));
+    }
+    private void saveNamed(String name, boolean replace, boolean duplicate) {
         session.captureEdits();
         var p = session.project;
-        var snapshot = p.settings(name, p.frames(), p.fps(), p.loop(), p.idle());
+        var snapshot = p.settings(name, p.frames(), p.fps(), p.loop(), p.idle())
+                .originated(duplicate ? StudioProject.Origin.DUPLICATED : p.origin());
         var model = rig;
         async(() -> { StudioFiles.validate(snapshot, model); files.write(snapshot, replace); return snapshot; }, saved -> {
             session.project = saved;
@@ -690,17 +907,17 @@ final class AnimationStudioScreen extends Screen {
     }
 
     void libraryCopy(String source, String name) {
-        async(() -> files.read(source), project -> importProject(project, name));
+        async(() -> files.read(source), project -> importProject(project, name, StudioProject.Origin.DUPLICATED));
     }
 
     void libraryImport(String path, String name) {
-        async(() -> StudioFiles.readPath(java.nio.file.Path.of(path)), project -> importProject(project, name));
+        async(() -> StudioFiles.readPath(java.nio.file.Path.of(path)), project -> importProject(project, name, StudioProject.Origin.IMPORTED));
     }
 
-    private void importProject(StudioProject project, String name) {
+    private void importProject(StudioProject project, String name, StudioProject.Origin origin) {
         try {
             StudioFiles.validate(project, projectRig(project));
-            var copy = project.settings(name, project.frames(), project.fps(), project.loop(), project.idle());
+            var copy = project.settings(name, project.frames(), project.fps(), project.loop(), project.idle()).originated(origin);
             async(() -> { files.write(copy, false); return true; }, ignored -> openManager());
         } catch (IOException | RuntimeException error) { status = "Projeto: " + error.getMessage(); }
     }

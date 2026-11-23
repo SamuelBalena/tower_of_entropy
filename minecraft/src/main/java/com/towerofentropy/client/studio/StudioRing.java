@@ -11,13 +11,28 @@ record StudioRing(int channel, Vector3f pivot, Vector3f u, Vector3f v) {
         return new Vector3f(pivot).fma((float) Math.cos(t), u).fma((float) Math.sin(t), v);
     }
 
-    record Hit(StudioRing ring, double angle, double distance) {}
+    double facing() {
+        return Math.abs(u.x * v.y - u.y * v.x) / Math.max(u.lengthSquared(), v.lengthSquared());
+    }
+
+    StudioRing cameraArc(float radius) {
+        return new StudioRing(channel, pivot, new Vector3f(radius, 0, 0), new Vector3f(0, radius, 0));
+    }
+
+    record Hit(StudioRing ring, double angle, double distance) {
+        double depth() { return ring.point(angle).z - ring.pivot.z; }
+    }
 
     Hit hit(double x, double y) {
+        return hit(x, y, false);
+    }
+
+    Hit hit(double x, double y, boolean dashed) {
         Vector3f a = point(0);
         double best = Double.POSITIVE_INFINITY, depth = Double.NEGATIVE_INFINITY, angle = 0;
         for (int i = 1; i <= SEGMENTS; i++) {
             var b = point(i * STEP);
+            if (dashed && i % 4 == 0) { a = b; continue; }
             double dx = b.x - a.x, dy = b.y - a.y;
             double span = dx * dx + dy * dy;
             double t = span < 1e-8 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / span));

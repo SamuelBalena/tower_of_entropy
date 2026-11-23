@@ -34,6 +34,10 @@ final class StudioRig extends GltfModelRenderer {
     private final boolean[] ready;
     private final Map<Integer, Bone> byIndex = new HashMap<>();
     private final Map<Integer, StudioRotation> anatomy = new HashMap<>();
+    private Matrix4f[] bind;
+    private Vector3f leftAxis;
+    private static final Map<String, String> MIRROR = Map.of("2", "3", "3", "2", "102", "103", "103", "102",
+            "4", "5", "5", "4", "104", "105", "105", "104");
     private StudioProject lastProject;
     private Map<String, StudioProject.Transform> lastEdits = Map.of();
     private double lastFrame = -1;
@@ -90,12 +94,13 @@ final class StudioRig extends GltfModelRenderer {
     }
 
     private void mapAnatomy() {
-        var bind = new Matrix4f[rest.length];
+        bind = new Matrix4f[rest.length];
         for (int i = 0; i < bind.length; i++) bindGlobal(i, bind);
         var up = position(bind, "1").sub(position(bind, "pelvis")).normalize();
         var left = position(bind, "2").sub(position(bind, "3")).normalize();
         var forward = new Vector3f(up).cross(left).normalize();
         left.set(forward).cross(up).normalize();
+        leftAxis = left;
         for (var bone : bones) {
             String child = switch (bone.id) {
                 case "2", "3", "4", "5" -> "10" + bone.id;
@@ -132,6 +137,76 @@ final class StudioRig extends GltfModelRenderer {
             for (var axis : axes) inverse.transformDirection(axis).normalize();
             anatomy.put(bone.index, new StudioRotation(axes, labels, order, count, true));
         }
+    }
+
+    Map<String, StudioProject.Transform> pose(StudioSession session) {
+        var result = new HashMap<String, StudioProject.Transform>();
+        for (var bone : bones) result.put(bone.id, session.transform(bone.id));
+        return Map.copyOf(result);
+    }
+
+    Map<String, StudioProject.Transform> mirror(Map<String, StudioProject.Transform> source, boolean idleReference) {
+        var result = new HashMap<String, StudioProject.Transform>();
+        source.forEach((id, transform) -> {
+            var from = bone(id);
+            var to = bone(MIRROR.getOrDefault(id, id));
+            var q = transform.rotation();
+            if (idleReference) q = idleOffset(from.index).mul(q);
+            var axial = bind[from.index].getUnnormalizedRotation(new org.joml.Quaternionf()).normalize()
+                    .transform(new Vector3f(q.x, q.y, q.z));
+            axial.negate().fma(-2 * axial.dot(leftAxis), leftAxis);
+            bind[to.index].getUnnormalizedRotation(new org.joml.Quaternionf()).normalize().conjugate().transform(axial);
+            q.set(axial.x, axial.y, axial.z, q.w);
+            if (idleReference) q = idleOffset(to.index).conjugate().mul(q);
+            var move = new Vector3f(transform.x(), transform.y(), transform.z());
+            if (from.parent < 0) {
+                int parent = getModel().getNodes().get(from.index).getParentIndex();
+                var normal = parent < 0 ? new Vector3f(leftAxis)
+                        : new Matrix4f(bind[parent]).invert().transformDirection(new Vector3f(leftAxis)).normalize();
+                if (idleReference) move.add(idle[from.index].getTranslation(new Vector3f()).sub(rest[from.index].getTranslation(new Vector3f())));
+                move.fma(-2 * move.dot(normal), normal);
+                if (idleReference) move.sub(idle[to.index].getTranslation(new Vector3f()).sub(rest[to.index].getTranslation(new Vector3f())));
+            }
+            result.put(to.id, new StudioProject.Transform(move.x, move.y, move.z, 0, 0, 0, 1).rotate(q));
+        });
+        return Map.copyOf(result);
+    }
+
+    private org.joml.Quaternionf idleOffset(int index) {
+        return new Matrix4f(rest[index]).invert().mul(idle[index]).getUnnormalizedRotation(new org.joml.Quaternionf()).normalize();
+    }
+
+    List<String> clips() {
+        return getModel().getAnimations().stream().map(dev.phe.polymesh.model.RuntimeAnimation::getName).sorted().toList();
+    }
+
+    StudioProject editableClip(String name) {
+        var clip = getModel().getAnimation(name);
+        if (clip == null || !Float.isFinite(clip.getDuration()) || clip.getDuration() <= 0)
+            throw new IllegalArgumentException("Clipe indisponível para este modelo");
+        int rate = 30;
+        int frames = Math.max(1, Math.round(clip.getDuration() * rate));
+        if ((long) frames + 1 > 6000 / bones.size()) throw new IllegalArgumentException("Clipe excede o limite de 6.000 chaves");
+        var controller = new dev.phe.polymesh.animation.AnimationController(getModel());
+        controller.play(name, false);
+        var keys = new ArrayList<StudioProject.Key>();
+        for (int frame = 0; frame <= frames; frame++) {
+            controller.setAnimationTime((float) frame / frames * clip.getDuration());
+            var pose = controller.computeGlobalTransforms(0);
+            for (var bone : bones) {
+                int index = bone.index;
+                int parent = getModel().getNodes().get(index).getParentIndex();
+                var local = parent < 0 ? new Matrix4f(pose[index]) : new Matrix4f(pose[parent]).invert().mul(pose[index]);
+                var translation = bone.parent < 0 ? local.getTranslation(new Vector3f()).sub(rest[index].getTranslation(new Vector3f()))
+                        : new Vector3f();
+                var q = new Matrix4f(rest[index]).invert().mul(local).getUnnormalizedRotation(new org.joml.Quaternionf()).normalize();
+                var value = new StudioProject.Transform(translation.x, translation.y, translation.z, q.x, q.y, q.z, q.w);
+                if (!value.valid(bone.parent < 0)) throw new IllegalArgumentException("Clipe contém transformações fora dos limites do Studio");
+                keys.add(new StudioProject.Key(bone.id, frame, value, StudioProject.Curve.LINEAR));
+            }
+        }
+        return new StudioProject(1, name + "_editavel", resource.toString(), signature, false, frames, rate, false, keys,
+                StudioProject.Origin.IMPORTED);
     }
 
     private Vector3f position(Matrix4f[] bind, String id) {
