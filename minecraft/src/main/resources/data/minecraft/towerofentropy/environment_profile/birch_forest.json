@@ -1,0 +1,39 @@
+{
+  "identity": "birch_forest",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "maple_gold",
+    "maple_gold",
+    "pearl",
+    "rose",
+    "lilac",
+    "azure"
+  ],
+  "trees": [
+    "minecraft:birch",
+    "minecraft:birch_bees_0002"
+  ],
+  "tree_attempts": 3,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_birch_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_clear_stone",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w005_birch_log",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w004_banks",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "marfim e dourado claro"
+}

@@ -1,0 +1,42 @@
+{
+  "identity": "snowy_plains",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "teal",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_frost_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_frost_outcrops",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "marfim e gelo"
+}

@@ -1,0 +1,37 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "outcrop",
+    "tries": 6,
+    "spread": 3,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:rime_outcrop"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:cyan_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:pearl_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:slate_pebbles"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

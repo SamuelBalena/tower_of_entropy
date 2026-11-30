@@ -1,0 +1,49 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 12,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:violet_fern"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:copper_fern"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:scarlet_bell"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_thicket"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_cap"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

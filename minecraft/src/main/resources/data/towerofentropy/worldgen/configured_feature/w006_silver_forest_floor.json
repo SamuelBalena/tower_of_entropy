@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 11,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:silver_bell"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rime_bloom"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

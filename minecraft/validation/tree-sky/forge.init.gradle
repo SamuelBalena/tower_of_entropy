@@ -1,0 +1,15 @@
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        p.sourceSets.main.java.srcDir('validation/tree-sky/java')
+        def client = p.minecraft.runs.client
+        client.property('toe.treeSky.seed', p.findProperty('toeTreeSeed') ?: '42')
+        client.property('toe.treeSky.natural', p.findProperty('toeTreeNatural') ?: 'false')
+        client.property('toe.treeSky.control', p.findProperty('toeTreeControl') ?: 'false')
+        client.property('toe.treeSky.reopen', p.findProperty('toeTreeReopen') ?: 'false')
+        client.property('toe.treeSky.galleryBench', p.findProperty('toeTreeGalleryBench') ?: 'false')
+        client.property('toe.treeSky.menuOnly', p.findProperty('toeTreeMenuOnly') ?: 'false')
+        client.property('toe.treeSky.groundedR3', p.findProperty('toeTreeGroundedR3') ?: 'false')
+        client.property('toe.treeSky.cosmic', p.findProperty('toeTreeCosmic') ?: 'false')
+        client.args('--width', '1280', '--height', '720')
+    }
+}

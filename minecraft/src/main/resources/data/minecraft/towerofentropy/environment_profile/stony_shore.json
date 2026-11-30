@@ -1,0 +1,21 @@
+{
+  "identity": "stony_shore",
+  "colors": [
+    "azure",
+    "pearl",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "ardosia e branco"
+}

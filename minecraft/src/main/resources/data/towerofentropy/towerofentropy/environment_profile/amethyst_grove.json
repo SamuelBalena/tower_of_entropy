@@ -1,0 +1,41 @@
+{
+  "identity": "amethyst_grove",
+  "tree_attempts": 5,
+  "trees": [
+    "towerofentropy:w006_amethyst_grove_tree_0",
+    "towerofentropy:w006_amethyst_grove_tree_1"
+  ],
+  "atmosphere": "amethyst_grove",
+  "colors": [
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "lilac",
+    "lilac",
+    "lilac",
+    "lilac",
+    "lilac",
+    "azure",
+    "azure"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_amethyst_grove_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_amethyst_grove_geology",
+      "chance": 3
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 2,
+    "spread": 1,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:sapphire_lantern_cap"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

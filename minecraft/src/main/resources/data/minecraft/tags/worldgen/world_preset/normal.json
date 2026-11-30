@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "towerofentropy:world_expansion",
+    "towerofentropy:world_expansion_refined",
+    "towerofentropy:tree_foundation",
+    "towerofentropy:flora_geology",
+    "towerofentropy:biomes_reforged",
+    "towerofentropy:vanilla_control",
+    "towerofentropy:biomes_reinforced"
+  ]
+}

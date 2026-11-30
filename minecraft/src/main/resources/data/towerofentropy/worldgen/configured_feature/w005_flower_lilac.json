@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 18,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:lilac_orchid"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:azure_spire"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_fern"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

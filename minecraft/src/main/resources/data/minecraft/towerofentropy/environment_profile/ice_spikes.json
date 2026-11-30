@@ -1,0 +1,22 @@
+{
+  "identity": "ice_spikes",
+  "colors": [
+    "pearl",
+    "pearl",
+    "azure",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "gelo e ciano"
+}

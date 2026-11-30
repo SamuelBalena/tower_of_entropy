@@ -1,0 +1,42 @@
+{
+  "identity": "windswept_savanna",
+  "colors": [
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_red",
+    "maple_red"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_outcrops",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "cobre seco"
+}

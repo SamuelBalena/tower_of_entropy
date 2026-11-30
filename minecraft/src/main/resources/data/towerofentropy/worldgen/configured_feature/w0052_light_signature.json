@@ -1,0 +1,43 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 13,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:moonbell"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_thicket"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_litter"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:lilac_orchid"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

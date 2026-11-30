@@ -1,0 +1,50 @@
+{
+  "identity": "river",
+  "colors": [
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "rose",
+    "rose"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_wet_signature",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_bank",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_float",
+      "chance": 2
+    }
+  ],
+  "atmosphere": "marfim e ciano"
+}

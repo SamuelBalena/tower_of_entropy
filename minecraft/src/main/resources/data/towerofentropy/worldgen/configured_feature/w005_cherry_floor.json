@@ -1,0 +1,49 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 17,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:rose_litter"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_lantern"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_thicket"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:lilac_orchid"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

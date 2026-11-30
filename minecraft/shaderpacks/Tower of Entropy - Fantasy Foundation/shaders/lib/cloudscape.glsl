@@ -1,5 +1,4 @@
 uniform vec3 cameraPosition;
-uniform float frameTimeCounter;
 
 #if SHADOW_RESOLUTION == 512
 const int cloudSteps = 8;

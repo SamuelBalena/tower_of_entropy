@@ -1,0 +1,46 @@
+{
+  "identity": "jungle",
+  "colors": [
+    "magenta",
+    "maple_red",
+    "amethyst",
+    "magenta",
+    "ember",
+    "azure",
+    "rose",
+    "teal"
+  ],
+  "trees": [
+    "minecraft:jungle_tree",
+    "minecraft:mega_jungle_tree",
+    "minecraft:jungle_tree"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w004_silk",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_log",
+      "chance": 7
+    },
+    {
+      "feature": "towerofentropy:w005_dark_stone",
+      "chance": 7
+    },
+    {
+      "feature": "towerofentropy:w004_banks",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "magenta tropical e cobre"
+}

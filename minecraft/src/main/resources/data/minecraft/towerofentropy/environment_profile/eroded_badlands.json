@@ -1,0 +1,17 @@
+{
+  "identity": "eroded_badlands",
+  "colors": [
+    "maple_red",
+    "ember",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_mesa_stone",
+      "chance": 2
+    }
+  ],
+  "atmosphere": "rubi mineral"
+}

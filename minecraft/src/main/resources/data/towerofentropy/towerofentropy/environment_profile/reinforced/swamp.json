@@ -1,0 +1,65 @@
+{
+  "identity": "swamp",
+  "colors": [
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "ink",
+    "ink",
+    "amethyst"
+  ],
+  "trees": [
+    "minecraft:swamp_oak",
+    "towerofentropy:willow_0"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_wet_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_shade_lantern",
+      "chance": 12
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_bank",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_float",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "violeta sombrio e turquesa"
+}

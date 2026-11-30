@@ -134,3 +134,23 @@ value.EQUIPMENT_PBR.1=On
 option.PUDDLE_REFLECTIONS=Puddle reflections
 value.PUDDLE_REFLECTIONS.0=Off
 value.PUDDLE_REFLECTIONS.1=On
+
+screen.ESTRELAS=Stars
+option.STAR_SIZE=Star size
+option.STAR_TWINKLE=Star twinkle
+option.STAR_TWINKLE_STRENGTH=Twinkle strength
+option.AURORA_COLOR=Aurora color saturation
+option.RAIN_OPACITY=Raindrop opacity
+option.RAIN_SIZE=Raindrop size
+option.RAIN_WIND=Rain wind influence
+
+option.PRECIPITATION_QUALITY=Precipitation quality
+value.PRECIPITATION_QUALITY.1=Light
+value.PRECIPITATION_QUALITY.2=Balanced
+value.PRECIPITATION_QUALITY.3=High
+
+screen.CEU_FANTASIA=Fantasy Sky
+option.COSMIC_SKY=Cosmic sky
+option.COSMIC_NEBULA=Nebula intensity
+option.COSMIC_BAND=Galactic band intensity
+option.FANTASY_CHROMA=Color intensity

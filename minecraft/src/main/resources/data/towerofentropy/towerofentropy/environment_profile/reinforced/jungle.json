@@ -1,0 +1,66 @@
+{
+  "identity": "jungle",
+  "colors": [
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "ink",
+    "ink",
+    "amethyst"
+  ],
+  "trees": [
+    "minecraft:jungle_tree",
+    "minecraft:mega_jungle_tree",
+    "minecraft:jungle_tree"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_bank",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_float",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "magenta tropical e cobre"
+}

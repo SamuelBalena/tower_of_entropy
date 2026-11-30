@@ -1,0 +1,25 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "bank",
+    "tries": 22,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:lake_sedge"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:tidal_reed"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

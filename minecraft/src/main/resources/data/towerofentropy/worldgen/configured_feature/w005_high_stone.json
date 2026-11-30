@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "frost",
+    "tries": 6,
+    "spread": 4,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:slate_pebbles"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:veilstone"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:pearl_crystal"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

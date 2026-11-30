@@ -37,6 +37,14 @@ O Leve usa FXAA, raios com cinco amostras, oclusão com quatro amostras e umidad
 
 Os nomes de cena podem ser passados para `benchmark-atmosphere.ps1 -Scenes`. O roteiro recria a geometria, posição da câmera, horário e clima nas cópias do save. As duas mãos, a sombra do personagem e a pose dependem do roteiro da cena.
 
+### Padrão de benchmark gráfico
+
+- Rode em **modo janela** por padrão, solicitando 1280×720 ou outra dimensão adequada ao ensaio. Compare versões pelo framebuffer real registrado. O tamanho pedido pode ser limitado pelo ambiente.
+- Use VSync desligado e registre o limite de FPS, o FOV e as distâncias de renderização e simulação. A linha `TOE_BENCH_DISPLAY` registra o modo real, as dimensões do framebuffer e do alvo principal. Quando o objetivo exigir um ensaio em tela cheia, use `-Fullscreen` explicitamente. Nessa modalidade o roteiro também valida o modo do monitor, a escala interna de 100% e os buffers do Oculus.
+- Use cópias do mesmo mundo, preserve o ZIP e as configurações de referência e fixe o preset, o percurso da câmera, o horário, o clima e as versões do loader. Faça 30 segundos de aquecimento e 60 segundos de coleta, com pelo menos três repetições por cena. A 20 ticks por segundo, isso corresponde a `-Warmup 600 -Measure 1200`, os padrões do script. Intercale as versões quando possível e inclua tempo limpo como controle.
+- Para comparar duas versões usando os mesmos presets, passe cada ZIP em `-ShaderPack`, preserve `-Variant Leve,Equilibrado,Alto` e separe os resultados com `-RunRoot`. Use `-Standalone` para a galeria isolada de renderização.
+- Compare FPS médio, 1% low, tempo médio, P95 e P99 do quadro. O log `TOE_BENCH_FRAME` inclui 0,1% low quando há pelo menos mil amostras. Registre uso de GPU e VRAM pelo arquivo de telemetria e identifique o escopo de qualquer consulta de tempo da GPU. Mantenha separados os tempos de quadro do jogo e os tempos de passes isolados.
+
 | Área | Cenas |
 | --- | --- |
 | Floresta, raios, neblina matinal e copas | `fog_forest_dawn`, `fog_forest_noon`, `aa_forest` |
@@ -46,6 +54,7 @@ Os nomes de cena podem ser passados para `benchmark-atmosphere.ps1 -Scenes`. O r
 | Lanterna, emissivos da noite, lava e tocha em movimento | `expansion_window`, `material_emission`, `night_torches`, `material_lava`, `expansion_held_light` |
 | Cinco biomas do Nether e o End | `expansion_nether_wastes`, `expansion_nether_crimson`, `expansion_nether_warped`, `expansion_nether_soul`, `expansion_nether_basalt`, `material_end` |
 | Nevasca e aurora | `expansion_snow`, `expansion_snow_clear`, `aurora_snowy_plains` |
+| Precipitação sob luz, junto à água e em movimento | `expansion_rain_lights`, `expansion_rain_water`, `expansion_rain_night`, `expansion_rain_motion`, `expansion_snow_motion`, `expansion_snow_forest`, `expansion_rain_transition` |
 | Armaduras, equipamentos, metais, gelo e combate | `material_armor`, `material_mining`, `material_metals`, `material_ice`, `combat`, `aa_motion` |
 
 Faça o build offline e o empacotamento a partir de `minecraft/`. Passe um diretório de instância de QA com `saves` e `options.txt` em `-Template`. A versão anterior pode ser obtida do commit `13f580356228984d39291b48fd06a3c5c48fbbe2`. O roteiro copia o save para cada execução.
@@ -56,12 +65,14 @@ $env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-user-home'
 .\validation\s001\package-shader.ps1
 .\validation\s001\benchmark-atmosphere.ps1 -Template $template -Baseline $baselineZip `
   -Variant Before,ExpansionOff,Leve,Equilibrado,Alto -Size 1280x720 `
-  -Warmup 120 -Scenes 'fog_forest_dawn,expansion_rain,expansion_snow,material_end,material_armor,aa_motion' `
+  -Scenes 'fog_forest_dawn,expansion_rain,expansion_snow,material_end,material_armor,aa_motion' `
   -RunRoot '.logs/s002-expansion-check'
 .\validation\s001\export-atmosphere-results.ps1 -RunRoot '.logs/s002-expansion-check' -Output '.logs/s002-expansion-check.csv'
 ```
 
 Use `-Variant Equilibrado -EffectMatrix 'SUN_RAYS=fog_forest_dawn,SELECTIVE_BLOOM=expansion_window'` para pares ligado e desligado na mesma execução. `-DisableEffect` permite uma execução independente com uma opção desligada. O modo `-LabPbr` instala o resource pack demonstrativo na cópia do save. A exportação usa resolução efetiva, FPS, média do pior 1%, p95, p99, uso aproximado de GPU a 1 Hz e pico de VRAM quando disponíveis.
+
+Em **Chuva → Qualidade da precipitação**, Leve e Equilibrado removem gradualmente parte das colunas distantes de chuva e neve vanilla antes da rasterização. O efeito começa a 5,5 e 6,75 blocos horizontais, respectivamente. O Alto usa a cobertura original. A opção pode ser ajustada depois de escolher o preset geral.
 
 ## Medições a 720p na primeira integração
 

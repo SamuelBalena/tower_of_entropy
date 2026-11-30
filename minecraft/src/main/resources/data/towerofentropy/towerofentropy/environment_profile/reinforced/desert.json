@@ -1,0 +1,38 @@
+{
+  "identity": "desert",
+  "colors": [
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "pearl",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_dry_signature",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_dry",
+      "chance": 2
+    }
+  ],
+  "atmosphere": "ambar mineral"
+}

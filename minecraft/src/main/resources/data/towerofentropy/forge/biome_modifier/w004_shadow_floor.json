@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:w004_shadow_floor",
+  "features": [
+    "towerofentropy:w004_shadow_floor"
+  ],
+  "step": "top_layer_modification"
+}

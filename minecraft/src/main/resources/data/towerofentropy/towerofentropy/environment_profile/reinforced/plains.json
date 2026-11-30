@@ -1,0 +1,48 @@
+{
+  "identity": "plains",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "lilac",
+    "lilac",
+    "maple_gold"
+  ],
+  "trees": [
+    "towerofentropy:natural_oak_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_prairie",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_meadow",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_light_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_light_outcrops",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "clara, dourado e rosa"
+}

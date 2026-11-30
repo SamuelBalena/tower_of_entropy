@@ -1,5 +1,11 @@
 #include "/lib/options.glsl"
 #include "/lib/atmosphere.glsl"
+#ifdef WEATHER
+varying vec3 weatherPosition;
+#if PRECIPITATION_QUALITY < 3
+varying float precipitationOpacity;
+#endif
+#endif
 uniform sampler2D gtexture, lightmap;
 uniform float alphaTestRef;
 uniform float fogStart, fogEnd;
@@ -34,7 +40,7 @@ uniform int isEyeInWater, moonPhase;
 uniform vec3 moonPosition;
 #endif
 uniform int worldDay;
-#if (WINTER_WEATHER > 0 || (defined(SOLID_MATERIALS) && WET_SURFACES > 0)) && !defined(WATER) && !defined(LAVA)
+#if (defined(WEATHER) || WINTER_WEATHER > 0 || (defined(SOLID_MATERIALS) && WET_SURFACES > 0)) && !defined(WATER) && !defined(LAVA)
 uniform float frameTimeCounter;
 #endif
 #include "/lib/cinematic_fog.glsl"
@@ -64,6 +70,13 @@ const vec4 colortex3ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 #if defined(WEATHER) && WINTER_WEATHER > 0 && FOG_MODE == 0
 uniform float toeCold, thunderStrength;
 #endif
+#ifdef WEATHER
+#if FOG_MODE == 0
+uniform float frameTimeCounter;
+#endif
+varying vec3 rainData;
+#include "/lib/rain.glsl"
+#endif
 #if (SELECTIVE_BLOOM == 0 && SOLID_REFLECTIONS == 0) || defined(WEATHER)
 /* DRAWBUFFERS:0 */
 #elif SELECTIVE_BLOOM == 0
@@ -74,7 +87,28 @@ uniform float toeCold, thunderStrength;
 /* DRAWBUFFERS:036 */
 #endif
 void main() {
+#ifdef WEATHER
+    if (rainData.y > 0.5) {
+        float distanceToEye = length(viewPos);
+        float coverage = rainCoverage(weatherPosition, rainData.x, distanceToEye);
+        float opacity = coverage * tint.a * RAIN_OPACITY;
+        if (opacity < 0.008) discard;
+        vec3 drops = mix(vec3(0.51, 0.61, 0.76), vec3(0.71, 0.80, 0.88), rainData.z);
+        vec3 lit = drops * tint.rgb * texture2D(lightmap, lightUV).rgb;
+        // Short-lived, nearby streaks use the ambient fog color directly.
+        vec3 rainColor = mix(lit, fogColor, smoothstep(8.0, 38.0, distanceToEye) * 0.30);
+#if PRECIPITATION_QUALITY < 3
+        opacity *= precipitationOpacity;
+#endif
+        gl_FragData[0] = vec4(rainColor, opacity);
+        return;
+    }
+#endif
     vec4 base = texture2D(gtexture, uv) * tint;
+#ifdef WEATHER
+    // Oculus normally applies a 0.1 cutoff to weather. Keep it for textured precipitation.
+    if (base.a <= 0.1) discard;
+#endif
     if (base.a < alphaTestRef) discard;
 #if SELECTIVE_BLOOM > 0 && !defined(WEATHER)
     gl_FragData[1] = vec4(0.0, 0.0, 0.0, base.a);
@@ -162,6 +196,9 @@ void main() {
         rgb = mix(rgb, haze, fog);
 #endif
     float opacity = base.a;
+#if defined(WEATHER) && PRECIPITATION_QUALITY < 3
+    opacity *= precipitationOpacity;
+#endif
 #if defined(WEATHER) && WINTER_WEATHER > 0
     opacity *= 1.0 - 0.65 * toeCold * (1.0 - smoothstep(0.65, 2.4, length(viewPos)));
 #endif

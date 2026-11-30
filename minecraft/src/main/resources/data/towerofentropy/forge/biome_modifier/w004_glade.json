@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:w004_glade",
+  "features": [
+    "towerofentropy:w004_glade"
+  ],
+  "step": "top_layer_modification"
+}

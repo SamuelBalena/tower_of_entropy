@@ -1,0 +1,42 @@
+{
+  "identity": "frozen_river",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "azure",
+    "azure"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 6
+    },
+    {
+      "feature": "towerofentropy:w0052_frost_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_frost_outcrops",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "azul e prata"
+}

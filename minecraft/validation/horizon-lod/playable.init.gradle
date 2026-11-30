@@ -1,0 +1,5 @@
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        p.sourceSets.main.java.srcDir('validation/horizon-lod/playable')
+    }
+}

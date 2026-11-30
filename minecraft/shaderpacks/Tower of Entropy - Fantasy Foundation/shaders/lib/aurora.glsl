@@ -4,20 +4,36 @@ float auroraHash(float n) {
     return fract(sin(n * 19.191 + 2.71) * 4375.11);
 }
 
-float auroraCurtain(vec3 ray, float phase, float offset, float detail) {
+vec3 auroraCurtain(vec3 ray, float phase, float offset, float detail) {
     // Three-dimensional direction remains continuous through the azimuth seam.
     float a = dot(ray.xz, vec2(0.58, 0.81));
     float s = dot(ray.xz, vec2(-0.81, 0.58));
-    float fold = sin(s * 6.0 + phase * 0.42 + offset)
-               + 0.38 * sin(s * 13.0 - phase * 0.28 + offset * 2.0);
+    float drift = sin(s * 3.2 - phase * 0.19 + offset);
+    float fold = sin(s * 6.0 + phase * 0.42 + offset + drift * 0.28)
+               + 0.34 * sin(s * 13.0 - phase * 0.28 + offset * 2.0);
     float base = 0.35 + 0.066 * fold + offset * 0.059 + a * 0.062;
     float height = (ray.y - base) / (0.25 + 0.052 * fold);
-    float vertical = smoothstep(-0.06, 0.07, height) * (1.0 - smoothstep(0.12, 1.0, height));
+    float vertical = smoothstep(-0.11, 0.09, height) * (1.0 - smoothstep(0.14, 1.0, height));
     float silk = 0.56 + 0.30 * sin(s * 27.0 + fold * 3.0 + phase * 0.50 + height * 2.0);
     silk += detail * 0.14 * sin(s * 59.0 + fold * 7.0 - phase + height * 3.6);
     float arc = smoothstep(-0.65, 0.08, a) * (0.60 + 0.40 * cos(s * 3.7 + offset));
-    float hem = exp(-pow((height - 0.05) * 9.0, 2.0));
-    return vertical * silk * (0.71 + 0.29 * hem) * arc;
+    float hemDistance = (height - 0.05) * 8.0;
+    float hem = exp(-hemDistance * hemDistance);
+
+    float accent = 0.5 + 0.5 * sin(s * 8.2 + phase * 0.23 + fold * 0.7 + offset);
+    vec3 green = mix(vec3(0.09, 0.76, 0.43), vec3(0.13, 0.72, 0.68),
+                     smoothstep(0.12, 0.87, accent));
+    vec3 blue = mix(vec3(0.15, 0.64, 0.76), vec3(0.25, 0.42, 0.78),
+                    smoothstep(0.30, 0.76, height));
+    vec3 violet = mix(vec3(0.40, 0.29, 0.70), vec3(0.72, 0.38, 0.63),
+                      smoothstep(0.80, 1.0, accent));
+    vec3 spectrum = mix(green, blue, smoothstep(0.16, 0.69, height + offset * 0.12));
+    spectrum = mix(spectrum, violet, smoothstep(0.35, 0.80, height) * smoothstep(0.48, 0.94, accent));
+    spectrum = mix(spectrum, vec3(0.74, 0.43, 0.62),
+                   hem * smoothstep(0.90, 1.0, accent) * 0.25);
+    float luminance = dot(spectrum, vec3(0.2126, 0.7152, 0.0722));
+    spectrum = mix(vec3(luminance), spectrum, AURORA_COLOR);
+    return spectrum * (vertical * silk * (0.71 + 0.29 * hem) * arc * (0.94 + 0.06 * drift));
 }
 
 vec3 auroraLight(vec3 ray, vec3 sun, float rain) {
@@ -31,14 +47,12 @@ vec3 auroraLight(vec3 ray, vec3 sun, float rain) {
     if (occurrence < 0.002) return vec3(0.0);
 
     float phase = frameTimeCounter * 0.17 * AURORA_SPEED + chance * 6.2831853;
-    float curtain = auroraCurtain(ray, phase, 0.0, 0.0);
-    vec3 spectrum = mix(vec3(0.062, 0.83, 0.52), vec3(0.33, 0.40, 0.79), smoothstep(0.42, 0.70, ray.y));
-    vec3 emission = spectrum * curtain * 0.89;
+    vec3 emission = auroraCurtain(ray, phase, 0.0, 0.0) * 0.89;
 #if AURORA_QUALITY >= 2
-    emission += vec3(0.071, 0.54, 0.73) * auroraCurtain(ray, phase * 0.83 + 1.7, 1.05, 0.7) * 0.42;
+    emission += auroraCurtain(ray, phase * 0.83 + 1.7, 1.05, 0.7) * 0.36;
 #endif
 #if AURORA_QUALITY >= 3
-    emission += vec3(0.31, 0.55, 0.59) * auroraCurtain(ray, phase * 0.76 + 3.8, -0.55, 1.0) * 0.24;
+    emission += auroraCurtain(ray, phase * 0.76 + 3.8, -0.55, 1.0) * 0.20;
 #endif
     float horizon = smoothstep(0.05, 0.23, ray.y);
     return emission * (active * occurrence * horizon * AURORA_INTENSITY);

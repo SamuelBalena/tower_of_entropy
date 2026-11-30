@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 7,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:copper_fern"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:amber_tuft"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:scarlet_bell"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

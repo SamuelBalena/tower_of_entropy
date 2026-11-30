@@ -1,0 +1,25 @@
+{
+  "identity": "beach",
+  "colors": [
+    "pearl",
+    "maple_gold",
+    "rose"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_shore_floor",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w004_pools",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "areia e marfim"
+}

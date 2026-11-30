@@ -1,0 +1,38 @@
+{
+  "identity": "jagged_peaks",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "lilac",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_exposed_signature",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_ice_exposed",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "marfim mineral"
+}

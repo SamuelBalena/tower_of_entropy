@@ -1,0 +1,8 @@
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        p.sourceSets.main.java.srcDir('validation/flora-geology/java')
+        def client = p.minecraft.runs.client
+        client.property('toe.floraQa.mode', p.findProperty('toeFloraMode') ?: 'menu')
+        client.args('--width', '1280', '--height', '720')
+    }
+}

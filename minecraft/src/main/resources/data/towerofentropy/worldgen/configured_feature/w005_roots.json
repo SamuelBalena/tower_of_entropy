@@ -1,0 +1,25 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "mineral",
+    "tries": 5,
+    "spread": 3,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:exposed_roots"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:mossy_veilstone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

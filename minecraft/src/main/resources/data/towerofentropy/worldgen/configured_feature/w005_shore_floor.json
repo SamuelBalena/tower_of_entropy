@@ -1,0 +1,37 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 7,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:pearl_sedge"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:tidal_reed"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:amber_tuft"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

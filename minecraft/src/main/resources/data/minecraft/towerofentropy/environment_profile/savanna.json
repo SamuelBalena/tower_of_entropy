@@ -1,0 +1,31 @@
+{
+  "identity": "savanna",
+  "colors": [
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "ember",
+    "ember",
+    "maple_red",
+    "pearl"
+  ],
+  "trees": [
+    "minecraft:acacia"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_hot_stone",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w005_acacia_log",
+      "chance": 12
+    }
+  ],
+  "atmosphere": "ambar e ouro"
+}

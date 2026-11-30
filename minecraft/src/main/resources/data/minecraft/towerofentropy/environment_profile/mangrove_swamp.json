@@ -1,0 +1,45 @@
+{
+  "identity": "mangrove_swamp",
+  "colors": [
+    "magenta",
+    "magenta",
+    "maple_red",
+    "ink",
+    "amethyst",
+    "magenta",
+    "teal",
+    "ember"
+  ],
+  "trees": [
+    "minecraft:mangrove",
+    "minecraft:tall_mangrove"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_mangrove_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w004_banks",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w004_pools",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w004_silk",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_swamp_log",
+      "chance": 9
+    }
+  ],
+  "atmosphere": "vinho e agua fria"
+}

@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 19,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:sunlace"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

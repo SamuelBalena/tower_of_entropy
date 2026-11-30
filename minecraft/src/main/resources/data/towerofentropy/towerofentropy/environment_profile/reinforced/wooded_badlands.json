@@ -1,0 +1,53 @@
+{
+  "identity": "wooded_badlands",
+  "colors": [
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "maple_gold",
+    "maple_gold",
+    "ink"
+  ],
+  "trees": [
+    "towerofentropy:maple_0",
+    "minecraft:oak"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_mesa_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 6
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "cobre sobre terracota"
+}

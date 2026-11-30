@@ -1,0 +1,46 @@
+{
+  "identity": "mushroom_fields",
+  "colors": [
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "teal",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_fungus_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_shade_lantern",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_shade_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_shade_outcrops",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "violeta, rosa e ciano"
+}

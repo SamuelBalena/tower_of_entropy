@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "mineral",
+    "tries": 4,
+    "spread": 3,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:mossy_veilstone"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:slate_pebbles"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_crystal"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

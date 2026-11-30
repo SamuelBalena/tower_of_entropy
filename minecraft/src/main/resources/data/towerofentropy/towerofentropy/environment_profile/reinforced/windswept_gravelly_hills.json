@@ -1,0 +1,38 @@
+{
+  "identity": "windswept_gravelly_hills",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "pearl",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_exposed_signature",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "ardosia e ciano"
+}

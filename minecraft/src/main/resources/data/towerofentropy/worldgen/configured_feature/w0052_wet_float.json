@@ -1,0 +1,19 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "water",
+    "tries": 14,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:mirror_blossom"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

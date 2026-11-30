@@ -1,0 +1,40 @@
+{
+  "identity": "old_growth_pine_taiga",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "teal",
+    "amethyst",
+    "amethyst",
+    "lilac",
+    "pearl",
+    "ink"
+  ],
+  "trees": [
+    "minecraft:mega_pine",
+    "minecraft:mega_pine",
+    "towerofentropy:scots_pine_1"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_giant_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_pine_log",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "azul profundo"
+}

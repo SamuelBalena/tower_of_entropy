@@ -1,0 +1,21 @@
+{
+  "identity": "frozen_river",
+  "colors": [
+    "pearl",
+    "azure",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "azul e prata"
+}

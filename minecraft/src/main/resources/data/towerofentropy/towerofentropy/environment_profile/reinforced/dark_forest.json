@@ -1,0 +1,61 @@
+{
+  "identity": "dark_forest",
+  "colors": [
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "azure",
+    "azure"
+  ],
+  "trees": [
+    "towerofentropy:amethyst_0",
+    "towerofentropy:amethyst_1",
+    "towerofentropy:amethyst_0",
+    "towerofentropy:amethyst_1",
+    "towerofentropy:amethyst_0",
+    "towerofentropy:ancient_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_shade_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_shade_lantern",
+      "chance": 8
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_shade_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_shade_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_shade_deadwood",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "grafite com reflexos ciano"
+}

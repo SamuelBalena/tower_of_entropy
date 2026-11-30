@@ -12,16 +12,30 @@ float starLayer(vec3 ray, float scale, float cutoff) {
     vec3 cell = floor(p + 0.5);
     float seed = skyHash(cell);
     vec3 jitter = vec3(skyHash(cell + 8.2), skyHash(cell - 16.6), skyHash(cell + 31.7));
-    float size = mix(0.075, 0.17, jitter.y);
+    float size = mix(0.075, 0.17, jitter.y) * STAR_SIZE;
     float radius = length(p - cell - (jitter - 0.5) * 0.42);
-    float aa = clamp(fwidth(radius) * 0.52, 0.025, 0.12);
-    return (1.0 - smoothstep(size, size + aa, radius)) * step(cutoff, seed) * seed;
+    // Use the continuous sky direction for the footprint across cell boundaries.
+    float footprint = clamp(max(length(dFdx(p)), length(dFdy(p))) * 0.64, 0.012, 0.22);
+    float light = seed;
+#if STAR_TWINKLE == 1
+    if (seed >= cutoff) {
+        float cycles = floor(mix(600.0, 1800.0, jitter.z));
+        float pulse = sin(6.2831853 * fract(frameTimeCounter * (cycles / 3600.0) + jitter.x));
+        size *= 1.0 + pulse * 0.05 * STAR_TWINKLE_STRENGTH;
+        light *= 1.0 + pulse * 0.09 * STAR_TWINKLE_STRENGTH;
+    }
+#endif
+    float filteredRadius = max(size, footprint * 0.75);
+    float aa = footprint * 0.65;
+    float coverage = 1.0 - smoothstep(filteredRadius - aa, filteredRadius + aa, radius);
+    float pixelEnergy = size / filteredRadius;
+    return coverage * pixelEnergy * pixelEnergy * step(cutoff, seed) * light;
 }
 
-vec3 starLight(vec3 ray, float night) {
-    float stars = starLayer(ray, 45.0, 0.85);
+vec3 starLight(vec3 ray, float night, float densityBoost) {
+    float stars = starLayer(ray, 45.0, 0.85 - densityBoost);
 #if SHADOW_RESOLUTION > 512
-    stars += starLayer(ray.yzx + vec3(0.17, 0.31, 0.23), 94.0, 0.95) * 0.31;
+    stars += starLayer(ray.yzx + vec3(0.17, 0.31, 0.23), 94.0, 0.95 - densityBoost * 0.5) * 0.31;
 #endif
     float band = exp(-9.0 * abs(dot(ray, normalize(vec3(0.42, 0.76, 0.49)))));
     vec3 dust = vec3(0.043, 0.039, 0.092) * band * MAGIC;

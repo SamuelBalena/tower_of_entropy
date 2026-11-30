@@ -19,7 +19,8 @@ SurfaceMaterial fallbackMaterial(float encodedId) {
     if (id == 11107.0) m.roughness = 0.82;
     if (id == 11108.0 || id == 11110.0) { m.roughness = 0.92; m.f0 = vec3(0.020); }
     if (id == 11109.0) { m.roughness = 0.44; m.f0 = vec3(0.047); }
-    if (id == 11111.0 || (id >= 11201.0 && id <= 11207.0)) { m.roughness = 0.95; m.f0 = vec3(0.018); }
+    if (id == 11111.0 || (id >= 11201.0 && id <= 11214.0) || id == 11217.0) { m.roughness = 0.95; m.f0 = vec3(0.018); }
+    if (id == 11216.0) { m.roughness = 0.95; m.f0 = vec3(0.018); m.emission = 0.25; }
     if (id == 11112.0) { m.roughness = 0.28; m.f0 = vec3(0.042); }
     if (id == 11113.0) { m.roughness = 0.74; m.emission = 0.44; }
     if (id == 11114.0) { m.roughness = 0.51; m.f0 = vec3(0.20, 0.33, 0.28); m.metal = 0.21; }

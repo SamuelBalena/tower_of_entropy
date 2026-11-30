@@ -1,0 +1,45 @@
+{
+  "identity": "flower_forest",
+  "colors": [
+    "rose",
+    "rose",
+    "pearl",
+    "pearl",
+    "lilac",
+    "lilac",
+    "rose",
+    "maple_gold",
+    "magenta",
+    "azure"
+  ],
+  "trees": [
+    "towerofentropy:natural_oak_0",
+    "towerofentropy:natural_oak_1",
+    "towerofentropy:amethyst_0",
+    "minecraft:birch_bees_005"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_flower_rose",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_flower_ivory",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_flower_lilac",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_clear_stone",
+      "chance": 8
+    },
+    {
+      "feature": "towerofentropy:w005_forest_log",
+      "chance": 14
+    }
+  ],
+  "atmosphere": "clara, rosa e lavanda"
+}

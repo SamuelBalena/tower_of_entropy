@@ -1,0 +1,41 @@
+{
+  "identity": "amber_forest",
+  "tree_attempts": 5,
+  "trees": [
+    "towerofentropy:w006_amber_forest_tree_0",
+    "towerofentropy:w006_amber_forest_tree_1"
+  ],
+  "atmosphere": "amber_forest",
+  "colors": [
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "maple_red",
+    "maple_red"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_amber_forest_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_amber_forest_geology",
+      "chance": 3
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 22,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:rose_lantern"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_litter"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_thicket"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

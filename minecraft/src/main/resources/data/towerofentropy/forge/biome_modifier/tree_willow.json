@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:tree_willow",
+  "features": [
+    "towerofentropy:willow_0",
+    "towerofentropy:willow_1"
+  ],
+  "step": "top_layer_modification"
+}

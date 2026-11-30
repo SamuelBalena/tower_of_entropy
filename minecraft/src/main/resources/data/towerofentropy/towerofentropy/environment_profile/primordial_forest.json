@@ -1,0 +1,46 @@
+{
+  "identity": "primordial_forest",
+  "tree_attempts": 5,
+  "trees": [
+    "towerofentropy:w006_primordial_forest_tree_0",
+    "towerofentropy:w006_primordial_forest_tree_1",
+    "towerofentropy:w006_primordial_forest_tree_2"
+  ],
+  "atmosphere": "primordial_forest",
+  "colors": [
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "ink",
+    "ink"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_primordial_forest_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_primordial_forest_geology",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_deadwood",
+      "chance": 4
+    }
+  ]
+}

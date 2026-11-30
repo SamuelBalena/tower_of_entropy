@@ -1,0 +1,43 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 12,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:cyan_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ink_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_cap"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_moss"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ink_thicket"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

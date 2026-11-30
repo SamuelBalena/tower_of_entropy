@@ -1,0 +1,11 @@
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        p.sourceSets.main.java.srcDir('validation/biomes-reforged/java')
+        def client = p.minecraft.runs.client
+        client.property('toe.biome.mode', p.findProperty('toeBiomeMode') ?: 'menu')
+        client.property('toe.biome.seed', p.findProperty('toeBiomeSeed') ?: '42')
+        client.property('toe.biome.long', p.findProperty('toeBiomeLong') ?: 'false')
+        client.property('toe.biome.scenes', p.findProperty('toeBiomeScenes') ?: '')
+        client.args('--width', '1280', '--height', '720')
+    }
+}

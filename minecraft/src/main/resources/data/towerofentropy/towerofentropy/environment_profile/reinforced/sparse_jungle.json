@@ -1,0 +1,57 @@
+{
+  "identity": "sparse_jungle",
+  "colors": [
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "ink",
+    "ink"
+  ],
+  "trees": [
+    "minecraft:jungle_tree",
+    "minecraft:jungle_bush"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "cobre tropical"
+}

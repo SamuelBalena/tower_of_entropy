@@ -1,0 +1,21 @@
+{
+  "identity": "snowy_slopes",
+  "colors": [
+    "pearl",
+    "azure",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "branco e prata"
+}

@@ -80,7 +80,14 @@ final class AtmosphereGallery {
         new Scene("equipped_env_cave", "plains", 18000, 0),
         new Scene("equipped_env_forest", "forest", 18000, 0),
         new Scene("equipped_env_village", "plains", 18000, 0),
-        new Scene("equipped_swap", "plains", 18000, 0)
+        new Scene("equipped_swap", "plains", 18000, 0),
+        new Scene("expansion_rain_night", "plains", 18000, 1),
+        new Scene("expansion_rain_water", "plains", 3700, 1),
+        new Scene("expansion_rain_lights", "plains", 18000, 1),
+        new Scene("expansion_rain_motion", "plains", 3700, 1),
+        new Scene("expansion_snow_motion", "snowy_plains", 18000, 2),
+        new Scene("expansion_snow_forest", "snowy_taiga", 18000, 2),
+        new Scene("expansion_rain_transition", "plains", 3700, 0)
     };
     private static boolean prepared;
 
@@ -134,13 +141,23 @@ final class AtmosphereGallery {
         boolean gallery = scene.name().startsWith("expansion_");
         float pitch = elevated ? -27.0F : scene.name().startsWith("aurora") ? -15.0F : -6.0F;
         if (scene.name().equals("expansion_held_light")) pitch = 32.0F;
-        player.teleportTo(level, ORIGIN + (gallery ? -3.5 : 0.5), cameraHeight, 0.5, -91.0F, pitch);
+        double cameraX = gallery ? -3.5 : 0.5;
+        if (scene.name().equals("expansion_rain_water")) {
+            cameraX = 1.5;
+            pitch = 18.0F;
+        }
+        player.teleportTo(level, ORIGIN + cameraX, cameraHeight, 0.5, -91.0F, pitch);
         var biome = level.getBiome(BlockPos.containing(ORIGIN + 0.5, cameraHeight, 0.5)).unwrapKey().orElseThrow();
         if (!biome.location().getPath().equals(scene.biome())) {
             throw new IllegalStateException("Expected biome " + scene.biome() + ", received " + biome.location());
         }
         LogUtils.getLogger().info("TOE_ATMOS_SCENE {} biome={} time={} weather={} cells={}",
                 scene.name(), biome.location(), scene.time(), scene.weather(), replaced);
+    }
+
+    static void transitionRain(ServerPlayer player, boolean raining) {
+        player.serverLevel().setWeatherParameters(raining ? 0 : 20000, raining ? 20000 : 0, raining, false);
+        LogUtils.getLogger().info("TOE_ATMOS_RAIN_TRANSITION raining={}", raining);
     }
 
     static void prepareNether(ServerPlayer player, Scene scene) {
@@ -237,6 +254,10 @@ final class AtmosphereGallery {
             place(level, 5, BASE + 1, -4, Blocks.IRON_BLOCK);
             place(level, 5, BASE + 2, -4, Blocks.LANTERN);
             place(level, 3, BASE + 1, 3, Blocks.STONE_BRICK_STAIRS);
+        }
+        if (scene.name().equals("expansion_rain_lights")) {
+            place(level, 4, BASE + 1, 2, Blocks.STONE_BRICKS);
+            place(level, 4, BASE + 2, 2, Blocks.TORCH);
         }
     }
 

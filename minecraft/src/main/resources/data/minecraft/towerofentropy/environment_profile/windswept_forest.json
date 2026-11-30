@@ -1,0 +1,31 @@
+{
+  "identity": "windswept_forest",
+  "colors": [
+    "azure",
+    "azure",
+    "lilac",
+    "pearl",
+    "amethyst",
+    "teal"
+  ],
+  "trees": [
+    "towerofentropy:scots_pine_0",
+    "towerofentropy:natural_oak_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_pine_log",
+      "chance": 9
+    }
+  ],
+  "atmosphere": "safira e marfim"
+}

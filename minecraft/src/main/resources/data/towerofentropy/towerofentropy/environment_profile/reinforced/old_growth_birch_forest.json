@@ -1,0 +1,54 @@
+{
+  "identity": "old_growth_birch_forest",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "lilac",
+    "lilac",
+    "lilac",
+    "lilac",
+    "lilac",
+    "rose",
+    "rose"
+  ],
+  "trees": [
+    "minecraft:super_birch_bees_0002",
+    "minecraft:super_birch_bees_0002",
+    "towerofentropy:ancient_0"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_old_birch_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_light_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_light_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_light_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "marfim e rosa envelhecido"
+}

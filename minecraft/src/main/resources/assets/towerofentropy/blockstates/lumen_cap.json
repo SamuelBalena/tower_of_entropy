@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "towerofentropy:block/lumen_cap"
+    }
+  }
+}

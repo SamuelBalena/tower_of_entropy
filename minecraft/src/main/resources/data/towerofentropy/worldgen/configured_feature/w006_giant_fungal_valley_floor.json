@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 13,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:lumen_cap"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:gloam_bonnet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:azure_cap"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

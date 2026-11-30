@@ -1,0 +1,60 @@
+{
+  "identity": "bamboo_jungle",
+  "colors": [
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "emerald",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "ink",
+    "ink"
+  ],
+  "trees": [
+    "minecraft:jungle_tree"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_bamboo_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "marfim e safira"
+}

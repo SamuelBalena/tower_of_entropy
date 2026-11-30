@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "towerofentropy:block/tidal_reed"
+    }
+  }
+}

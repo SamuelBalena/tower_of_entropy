@@ -1,0 +1,38 @@
+{
+  "identity": "stony_shore",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "teal",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_exposed_signature",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "ardosia e branco"
+}

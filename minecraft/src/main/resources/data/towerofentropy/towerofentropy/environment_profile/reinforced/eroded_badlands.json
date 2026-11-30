@@ -1,0 +1,38 @@
+{
+  "identity": "eroded_badlands",
+  "colors": [
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "maple_red",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "maple_gold",
+    "maple_gold"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w0052_dry_signature",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_dry",
+      "chance": 2
+    }
+  ],
+  "atmosphere": "rubi mineral"
+}

@@ -1,0 +1,31 @@
+{
+  "identity": "grove",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "azure",
+    "lilac",
+    "lilac",
+    "azure",
+    "teal",
+    "pearl"
+  ],
+  "trees": [
+    "towerofentropy:scots_pine_0",
+    "minecraft:spruce"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "branco e prata"
+}

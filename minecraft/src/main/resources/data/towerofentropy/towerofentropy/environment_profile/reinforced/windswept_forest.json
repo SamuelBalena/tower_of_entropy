@@ -1,0 +1,49 @@
+{
+  "identity": "windswept_forest",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "pearl",
+    "pearl"
+  ],
+  "trees": [
+    "towerofentropy:scots_pine_0",
+    "towerofentropy:natural_oak_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_deadwood",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "safira e marfim"
+}

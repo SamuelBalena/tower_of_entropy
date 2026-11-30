@@ -1,0 +1,43 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "stone",
+    "tries": 3,
+    "spread": 2,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:azure_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:cyan_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_crystal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:pearl_crystal"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

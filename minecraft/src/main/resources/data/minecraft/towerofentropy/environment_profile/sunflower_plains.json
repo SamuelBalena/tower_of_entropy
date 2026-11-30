@@ -1,0 +1,28 @@
+{
+  "identity": "sunflower_plains",
+  "colors": [
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "ember",
+    "pearl",
+    "rose"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_golden",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_prairie",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_clear_stone",
+      "chance": 10
+    }
+  ],
+  "atmosphere": "ouro e ambar"
+}

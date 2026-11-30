@@ -1,0 +1,163 @@
+{
+  "textures": {
+    "mineral": "towerofentropy:block/silverstone",
+    "particle": "towerofentropy:block/silverstone"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        4.2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mineral"
+        },
+        "east": {
+          "texture": "#mineral"
+        },
+        "south": {
+          "texture": "#mineral"
+        },
+        "west": {
+          "texture": "#mineral"
+        },
+        "up": {
+          "texture": "#mineral"
+        },
+        "down": {
+          "texture": "#mineral"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        10,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mineral"
+        },
+        "east": {
+          "texture": "#mineral"
+        },
+        "south": {
+          "texture": "#mineral"
+        },
+        "west": {
+          "texture": "#mineral"
+        },
+        "up": {
+          "texture": "#mineral"
+        },
+        "down": {
+          "texture": "#mineral"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "origin": [
+          7.5,
+          7,
+          8
+        ],
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        9,
+        2.5,
+        7
+      ],
+      "to": [
+        13,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mineral"
+        },
+        "east": {
+          "texture": "#mineral"
+        },
+        "south": {
+          "texture": "#mineral"
+        },
+        "west": {
+          "texture": "#mineral"
+        },
+        "up": {
+          "texture": "#mineral"
+        },
+        "down": {
+          "texture": "#mineral"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "origin": [
+          11,
+          5.25,
+          9.5
+        ],
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        2.5,
+        2.5,
+        4
+      ],
+      "to": [
+        6,
+        7.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mineral"
+        },
+        "east": {
+          "texture": "#mineral"
+        },
+        "south": {
+          "texture": "#mineral"
+        },
+        "west": {
+          "texture": "#mineral"
+        },
+        "up": {
+          "texture": "#mineral"
+        },
+        "down": {
+          "texture": "#mineral"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "origin": [
+          4.25,
+          5,
+          6.5
+        ],
+        "angle": 22.5
+      }
+    }
+  ]
+}

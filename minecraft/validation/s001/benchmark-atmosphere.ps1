@@ -6,19 +6,28 @@ param(
     [switch]$LabPbr,
     [switch]$Slim,
     [ValidateSet('A','B','C','D','E','F','Off','High','FXAA','Before','ExpansionOff','Leve','Equilibrado','Alto')][string[]]$Variant = @('A','B','C','D','E','F'),
-    [ValidateSet('854x480','1280x720','1920x1080')][string[]]$Size = @('854x480','1280x720','1920x1080'),
+    [ValidateSet('854x480','1280x720','1920x1080','2560x1440','3840x2160')][string[]]$Size = @('1280x720'),
+    [switch]$Fullscreen,
+    [switch]$WindowedDiagnostic,
+    [switch]$Standalone,
     [string]$Scenes = 'aa_forest,fog_mountain,aurora_snowy_plains,fog_forest_dawn,waterside_village,material_water,material_lava,material_ores,material_armor,aa_stars',
     [ValidateRange(2,32)][int]$Distance = 8,
-    [ValidateRange(48,1200)][int]$Warmup = 48,
-    [ValidateRange(60,1200)][int]$Measure = 60,
+    [ValidateRange(48,1200)][int]$Warmup = 600,
+    [ValidateRange(60,1200)][int]$Measure = 1200,
+    [ValidateRange(1,20)][int]$Repeat = 3,
     [switch]$ProfileLighting,
     [switch]$FullCollisionScan,
     [ValidateSet('SUN_RAYS','SCREEN_AO','CONTACT_SHADOWS','WET_SURFACES','PUDDLE_REFLECTIONS','VEGETATION_WIND','SELECTIVE_BLOOM','DIMENSION_FOG','DYNAMIC_LIGHT','ADVANCED_SHADOWS','WINTER_WEATHER','EQUIPMENT_PBR','SOLID_REFLECTIONS')]
     [string]$DisableEffect,
     [string]$EffectMatrix,
+    [string]$DisabledHorizonArtifact,
     [string]$RunRoot = '.logs/s002-matrix'
 )
 $ErrorActionPreference = 'Stop'
+if ($Fullscreen -and ($WindowedDiagnostic -or '854x480' -in $Size)) {
+    throw 'Fullscreen cannot be combined with the windowed diagnostic mode or 854x480.'
+}
+$requestedScenes = (@($Scenes) * $Repeat) -join ','
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $templatePath = (Resolve-Path -LiteralPath $Template).Path
 $baselinePath = if ($Baseline) { (Resolve-Path -LiteralPath $Baseline).Path }
@@ -26,6 +35,7 @@ $baselineSourcePath = if ($BaselineSources) { (Resolve-Path -LiteralPath $Baseli
 $runPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RunRoot)
 $pack = 'Tower of Entropy - Fantasy Foundation.zip'
 $archivePath = if ($ShaderPack) { (Resolve-Path -LiteralPath $ShaderPack).Path } else { Join-Path $root "shaderpacks/$pack" }
+$horizonPath = if ($DisabledHorizonArtifact) { (Resolve-Path -LiteralPath $DisabledHorizonArtifact).Path }
 $settings = @{
     A = @('ANTIALIASING=1')
     B = @('ANTIALIASING=2','AURORA=0','FOG_MODE=0')
@@ -116,8 +126,17 @@ try {
             try {
                 $gradleArgs = @('--offline','-I','validation/s001/forge.init.gradle','runClient','-PtoeS001Loader',
                     "-PtoeS001Bench=$instance","-PtoeS0016Width=$width","-PtoeS0016Height=$height",
-                    '-PtoeAtmosphereQa',"-PtoeAtmosphereScenes=$Scenes","-PtoeAtmosphereWarmup=$Warmup",
+                    '-PtoeAtmosphereQa',"-PtoeAtmosphereScenes=$requestedScenes","-PtoeAtmosphereWarmup=$Warmup",
                     "-PtoeAtmosphereMeasure=$Measure")
+                if ($Fullscreen) { $gradleArgs += '-PtoeBenchmarkFullscreen' }
+                if ($Standalone) { $gradleArgs += '-PtoeS001Standalone' }
+                if ($horizonPath) {
+                    @('[client]', 'quickEnableRendering = false', 'threadPresetSetting = "MINIMAL_IMPACT"',
+                        '[client.advanced.autoUpdater]', 'enableAutoUpdater = false',
+                        '[common.worldGenerator]', 'generatorPlan = "DISABLED"') |
+                        Set-Content -LiteralPath "$instance/config/DistantHorizons.toml" -Encoding ascii
+                    $gradleArgs += @('-I','validation/horizon-lod/forge.init.gradle',"-PtoeHorizonArtifact=$horizonPath")
+                }
                 if ($ProfileLighting) { $gradleArgs += '-PtoeEquippedLightProfile' }
                 if ($FullCollisionScan) { $gradleArgs += '-PtoeEquippedLightFullScan' }
                 if ($baselineSourcePath) { $gradleArgs += "-PtoeEquippedLightBaselineSources=$baselineSourcePath" }
@@ -131,10 +150,14 @@ try {
                 if ($gpu -and !$gpu.HasExited) { Stop-Process -Id $gpu.Id }
             }
             $results = @(Select-String -LiteralPath "$instance.log" -Pattern 'TOE_S001_RESULT ')
-            $expected = if ($EffectMatrix) { 2 * $EffectMatrix.Split(',').Count } else { $Scenes.Split(',').Count }
+            $expected = if ($EffectMatrix) { 2 * $EffectMatrix.Split(',').Count } else { $requestedScenes.Split(',').Count }
             if ($results.Count -ne $expected -or
                 (Select-String -LiteralPath "$instance.log" -Pattern 'TOE_S001_SETUP shader=(off|no-loader)|Failed to (create shader rendering pipeline|load the shaderpack)' -Quiet)) {
                 throw "Incomplete shader evidence in $instance.log"
+            }
+            if ($Fullscreen -and
+                @(Select-String -LiteralPath "$instance.log" -Pattern 'TOE_BENCH_DISPLAY fullscreen=true').Count -lt $expected) {
+                throw "Missing verified fullscreen samples in $instance.log"
             }
         }
     }

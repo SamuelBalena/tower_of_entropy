@@ -1,0 +1,48 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "towerofentropy:exclusive_overworld",
+          "base": {
+            "type": "minecraft:multi_noise",
+            "preset": "minecraft:overworld"
+          },
+          "regions": {
+            "silver_forest": "towerofentropy:silver_forest",
+            "crystal_valley": "towerofentropy:crystal_valley",
+            "primordial_forest": "towerofentropy:primordial_forest",
+            "amethyst_grove": "towerofentropy:amethyst_grove",
+            "enchanted_lakes": "towerofentropy:enchanted_lakes",
+            "amber_forest": "towerofentropy:amber_forest",
+            "giant_fungal_valley": "towerofentropy:giant_fungal_valley"
+          }
+        },
+        "settings": "towerofentropy:exclusive_overworld"
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end"
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        },
+        "settings": "minecraft:nether"
+      }
+    }
+  }
+}

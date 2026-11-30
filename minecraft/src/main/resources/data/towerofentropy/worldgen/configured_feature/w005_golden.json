@@ -1,0 +1,37 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "ground",
+    "tries": 18,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:sunlace"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:amber_star"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_comet"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:amber_tuft"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

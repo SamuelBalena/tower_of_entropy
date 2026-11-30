@@ -1,0 +1,17 @@
+{
+  "identity": "frozen_peaks",
+  "colors": [
+    "pearl",
+    "azure",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "safira glacial"
+}

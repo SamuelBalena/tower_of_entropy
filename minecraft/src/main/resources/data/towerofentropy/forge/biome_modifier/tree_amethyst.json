@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:tree_amethyst",
+  "features": [
+    "towerofentropy:amethyst_0",
+    "towerofentropy:amethyst_1"
+  ],
+  "step": "top_layer_modification"
+}

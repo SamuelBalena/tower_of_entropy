@@ -1,0 +1,21 @@
+{
+  "identity": "windswept_hills",
+  "colors": [
+    "pearl",
+    "azure",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_meadow",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "lilas e prata"
+}

@@ -1,0 +1,45 @@
+{
+  "identity": "giant_fungal_valley",
+  "tree_attempts": 3,
+  "trees": [
+    "towerofentropy:w006_giant_fungal_valley_tree_0",
+    "towerofentropy:w006_giant_fungal_valley_tree_1"
+  ],
+  "atmosphere": "giant_fungal_valley",
+  "colors": [
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "amethyst",
+    "teal",
+    "teal"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_giant_fungus",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w006_giant_fungal_valley_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_giant_fungal_valley_geology",
+      "chance": 3
+    }
+  ]
+}

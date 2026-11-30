@@ -1,0 +1,41 @@
+{
+  "identity": "crystal_valley",
+  "tree_attempts": 4,
+  "trees": [
+    "towerofentropy:w006_crystal_valley_tree_0",
+    "towerofentropy:w006_crystal_valley_tree_1"
+  ],
+  "atmosphere": "crystal_valley",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "pearl",
+    "pearl"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_crystal_valley_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_crystal_valley_geology",
+      "chance": 1
+    }
+  ]
+}

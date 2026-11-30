@@ -1,0 +1,24 @@
+{
+  "identity": "snowy_plains",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "azure",
+    "lilac",
+    "teal"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "marfim e gelo"
+}

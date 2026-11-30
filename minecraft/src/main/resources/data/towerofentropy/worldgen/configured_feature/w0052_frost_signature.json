@@ -1,0 +1,37 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 10,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:rime_bloom"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:azure_spire"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_fern"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:ivory_cap"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

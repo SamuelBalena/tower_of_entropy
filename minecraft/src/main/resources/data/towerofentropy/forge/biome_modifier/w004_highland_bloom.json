@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:w004_highland_bloom",
+  "features": [
+    "towerofentropy:w004_highland_bloom"
+  ],
+  "step": "top_layer_modification"
+}

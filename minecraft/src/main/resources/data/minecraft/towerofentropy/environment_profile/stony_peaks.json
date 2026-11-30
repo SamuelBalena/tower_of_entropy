@@ -1,0 +1,21 @@
+{
+  "identity": "stony_peaks",
+  "colors": [
+    "amethyst",
+    "lilac",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_violet_stone",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "violeta mineral"
+}

@@ -1,0 +1,51 @@
+{
+  "identity": "dark_forest",
+  "colors": [
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "ink",
+    "amethyst",
+    "amethyst",
+    "azure",
+    "azure",
+    "teal"
+  ],
+  "trees": [
+    "towerofentropy:amethyst_0",
+    "towerofentropy:amethyst_1",
+    "towerofentropy:amethyst_0",
+    "towerofentropy:amethyst_1",
+    "towerofentropy:amethyst_0",
+    "towerofentropy:ancient_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_shade_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_shade_lantern",
+      "chance": 8
+    },
+    {
+      "feature": "towerofentropy:w005_dark_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_forest_log",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w004_silk",
+      "chance": 2
+    }
+  ],
+  "atmosphere": "grafite com reflexos ciano"
+}

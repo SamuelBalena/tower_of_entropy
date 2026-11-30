@@ -1,0 +1,25 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "deadwood",
+    "tries": 4,
+    "spread": 4,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:birch_log"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:oak_log"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

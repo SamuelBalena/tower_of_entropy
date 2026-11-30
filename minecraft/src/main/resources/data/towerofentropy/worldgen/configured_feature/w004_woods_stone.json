@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "stone",
+    "tries": 5,
+    "spread": 3,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:slate_pebbles"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:mossy_veilstone"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:exposed_roots"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

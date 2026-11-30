@@ -1,0 +1,21 @@
+{
+  "identity": "desert",
+  "colors": [
+    "maple_gold",
+    "ember",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_hot_stone",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_clear_stone",
+      "chance": 7
+    }
+  ],
+  "atmosphere": "ambar mineral"
+}

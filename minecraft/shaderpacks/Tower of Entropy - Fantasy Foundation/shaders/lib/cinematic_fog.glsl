@@ -5,6 +5,11 @@ struct FogProfile {
     float ceiling;
 };
 
+#ifdef WEATHER
+varying vec4 weatherFog;
+varying vec3 weatherFogProfile;
+#endif
+
 FogProfile fogProfile() {
     float forest = toeForest * (1.0 - toeDry);
     float marsh = toeMarsh * (1.0 - toeDry);
@@ -22,6 +27,12 @@ FogProfile fogProfile() {
 float fogDawn() {
     float time = float(worldTime);
     return max(smoothstep(21500.0, 24000.0, time), 1.0 - smoothstep(0.0, 4200.0, time));
+}
+
+float fogMorningVariation() {
+    // The pre-dawn buildup and the following morning share the same daily phase.
+    float morningDay = float(worldDay) + step(21500.0, float(worldTime));
+    return fogDawn() * (0.63 + 0.37 * cos(morningDay * 1.71));
 }
 
 float fogAmount() {
@@ -47,7 +58,13 @@ vec3 fogScattering(FogProfile profile, vec3 sun, vec3 moon) {
     color = mix(color, warm, twilight * 0.61);
     vec3 overcast = mix(vec3(0.15, 0.20, 0.27), vec3(0.46, 0.55, 0.64), day);
     color = mix(color, overcast, rainStrength * 0.86);
-    return mix(color, color * profile.tint, 0.56);
+    color = mix(color, color * profile.tint, 0.56);
+#if WINTER_WEATHER > 0
+    float storm = toeCold * rainStrength * (0.32 + 0.68 * thunderStrength);
+    vec3 stormTint = mix(vec3(0.29, 0.35, 0.47), vec3(0.69, 0.76, 0.83), smoothstep(-0.2, 0.22, sun.y));
+    color = mix(color, stormTint, storm * 0.40);
+#endif
+    return color;
 }
 
 float lowFogDensity(float height, float ceiling) {
@@ -55,6 +72,16 @@ float lowFogDensity(float height, float ceiling) {
     return x * x * (3.0 - 2.0 * x);
 }
 
+#ifdef TOE_WEATHER_VERTEX
+void prepareWeatherFog() {
+    // The fog profile and light scattering depend on frame uniforms, not flake position.
+    FogProfile profile = fogProfile();
+    vec3 sun = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    vec3 moon = normalize(mat3(gbufferModelViewInverse) * moonPosition);
+    weatherFog = vec4(fogScattering(profile, sun, moon), fogMorningVariation());
+    weatherFogProfile = vec3(profile.distanceDensity, profile.heightDensity, profile.ceiling);
+}
+#else
 #if SUN_RAYS > 0 && defined(WORLD_LIGHTING)
 #include "/lib/sun_rays.glsl"
 #endif
@@ -77,8 +104,13 @@ vec3 applyCinematicFog(vec3 color, vec3 legacyTint, float legacyFog, vec3 view, 
     if (distanceToEye < 5.0 || exposed < 0.002) return mix(color, legacyTint, legacyFog);
 #endif
 
+#ifdef WEATHER
+    FogProfile profile = FogProfile(vec3(0.0), weatherFogProfile.x, weatherFogProfile.y, weatherFogProfile.z);
+    vec3 displacement = weatherPosition;
+#else
     FogProfile profile = fogProfile();
     vec3 displacement = mat3(gbufferModelViewInverse) * view;
+#endif
     float nearHeight = cameraPosition.y;
     float farHeight = nearHeight + displacement.y;
     float ceiling = profile.ceiling;
@@ -96,9 +128,11 @@ vec3 applyCinematicFog(vec3 color, vec3 legacyTint, float legacyFog, vec3 view, 
 #else
     float layer = midpoint;
 #endif
-    // The pre-dawn buildup and the following morning share the same daily phase.
-    float morningDay = float(worldDay) + step(21500.0, float(worldTime));
-    float morning = fogDawn() * (0.63 + 0.37 * cos(morningDay * 1.71));
+#ifdef WEATHER
+    float morning = weatherFog.w;
+#else
+    float morning = fogMorningVariation();
+#endif
     float weather = 1.0 + 0.63 * rainStrength + 0.61 * thunderStrength;
     float distanceOptics = max(distanceToEye - 17.0, 0.0) * profile.distanceDensity;
     float heightOptics = min(max(distanceToEye - 5.0, 0.0), 148.0) * profile.heightDensity * layer
@@ -112,12 +146,12 @@ vec3 applyCinematicFog(vec3 color, vec3 legacyTint, float legacyFog, vec3 view, 
     depth += winter * smoothstep(5.0, 77.0, distanceToEye);
 #endif
     float extinction = min(1.0 - exp(-depth), 0.76);
+#ifdef WEATHER
+    vec3 scattering = weatherFog.rgb;
+#else
     vec3 sun = normalize(mat3(gbufferModelViewInverse) * sunPosition);
     vec3 moon = normalize(mat3(gbufferModelViewInverse) * moonPosition);
     vec3 scattering = fogScattering(profile, sun, moon);
-#if WINTER_WEATHER > 0
-    vec3 stormTint = mix(vec3(0.29, 0.35, 0.47), vec3(0.69, 0.76, 0.83), smoothstep(-0.2, 0.22, sun.y));
-    scattering = mix(scattering, stormTint, storm * 0.40);
 #endif
     // Blend once. Retain only the engine's far-plane fade on top of the new optical depth.
     float combined = extinction + legacyFog * (1.0 - extinction);
@@ -127,3 +161,4 @@ vec3 applyCinematicFog(vec3 color, vec3 legacyTint, float legacyFog, vec3 view, 
 #endif
     return color * (1.0 - combined) + inscatter;
 }
+#endif

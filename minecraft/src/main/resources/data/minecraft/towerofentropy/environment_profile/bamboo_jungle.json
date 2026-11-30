@@ -1,0 +1,34 @@
+{
+  "identity": "bamboo_jungle",
+  "colors": [
+    "maple_gold",
+    "pearl",
+    "teal",
+    "azure",
+    "magenta",
+    "pearl"
+  ],
+  "trees": [
+    "minecraft:jungle_tree"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_bamboo_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w004_silk",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "marfim e safira"
+}

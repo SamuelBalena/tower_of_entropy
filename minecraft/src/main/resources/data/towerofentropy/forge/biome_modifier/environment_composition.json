@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:environment_profiles",
+  "features": "towerofentropy:environment_composition",
+  "step": "top_layer_modification"
+}

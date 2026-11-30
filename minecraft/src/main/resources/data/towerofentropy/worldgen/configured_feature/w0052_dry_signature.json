@@ -1,0 +1,19 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 5,
+    "spread": 4,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:suncrest"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

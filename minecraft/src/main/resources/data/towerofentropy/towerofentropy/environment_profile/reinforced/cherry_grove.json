@@ -1,0 +1,50 @@
+{
+  "identity": "cherry_grove",
+  "colors": [
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "rose",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "lilac",
+    "lilac"
+  ],
+  "trees": [
+    "minecraft:cherry",
+    "minecraft:cherry",
+    "minecraft:cherry_bees_005"
+  ],
+  "tree_attempts": 2,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_cherry_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_light_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_light_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_light_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "rosa e branco difuso"
+}

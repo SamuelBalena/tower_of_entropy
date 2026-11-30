@@ -1,0 +1,22 @@
+{
+  "identity": "windswept_savanna",
+  "colors": [
+    "maple_red",
+    "ember",
+    "maple_gold",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_mesa_stone",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "cobre seco"
+}

@@ -1,0 +1,54 @@
+{
+  "identity": "taiga",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "ink",
+    "ink",
+    "pearl"
+  ],
+  "trees": [
+    "towerofentropy:scots_pine_0",
+    "towerofentropy:scots_pine_1",
+    "minecraft:spruce"
+  ],
+  "tree_attempts": 3,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_sapphire_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_deadwood",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "safira e violeta frio"
+}

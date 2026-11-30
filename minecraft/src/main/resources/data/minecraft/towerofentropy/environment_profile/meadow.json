@@ -1,0 +1,32 @@
+{
+  "identity": "meadow",
+  "colors": [
+    "pearl",
+    "pearl",
+    "lilac",
+    "azure",
+    "rose",
+    "maple_gold"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_meadow",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_flower_ivory",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_flower_lilac",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 4
+    }
+  ],
+  "atmosphere": "marfim e violeta alpino"
+}

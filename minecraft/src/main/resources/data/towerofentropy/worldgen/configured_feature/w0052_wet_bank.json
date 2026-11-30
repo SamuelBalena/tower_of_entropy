@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "bank",
+    "tries": 17,
+    "spread": 6,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:tidal_reed"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:pearl_sedge"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:jade_spire"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

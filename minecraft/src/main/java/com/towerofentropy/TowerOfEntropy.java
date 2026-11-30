@@ -7,6 +7,14 @@ public final class TowerOfEntropy {
     public static final String MOD_ID = "towerofentropy";
 
     public TowerOfEntropy() {
+        com.towerofentropy.world.TreeFoundation.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.world.FloraGeology.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.world.ReforgedBiomes.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.world.ExclusiveOverworld.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.animation.ActionNetwork.register();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
             com.towerofentropy.client.camera.CameraSettings.SPEC, "towerofentropy-camera-client.toml");

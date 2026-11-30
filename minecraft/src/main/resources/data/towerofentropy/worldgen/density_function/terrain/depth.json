@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:add",
+  "argument1": "minecraft:overworld/depth",
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": "towerofentropy:terrain/relief_offset",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": -24,
+        "to_y": 32,
+        "from_value": 0,
+        "to_value": 1
+      },
+      "argument2": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": 208,
+        "to_y": 248,
+        "from_value": 1,
+        "to_value": 0
+      }
+    }
+  }
+}

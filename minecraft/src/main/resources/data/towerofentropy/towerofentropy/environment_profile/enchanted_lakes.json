@@ -1,0 +1,57 @@
+{
+  "identity": "enchanted_lakes",
+  "tree_attempts": 5,
+  "trees": [
+    "towerofentropy:w006_enchanted_lakes_tree_0",
+    "towerofentropy:w006_enchanted_lakes_tree_1"
+  ],
+  "atmosphere": "enchanted_lakes",
+  "colors": [
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "emerald",
+    "emerald"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_enchanted_lakes_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_enchanted_lakes_geology",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_bank",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_float",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_wet_curtain",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w006_lake_sedge",
+      "chance": 1
+    }
+  ]
+}

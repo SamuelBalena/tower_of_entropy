@@ -1,0 +1,35 @@
+{
+  "identity": "sparse_jungle",
+  "colors": [
+    "ember",
+    "maple_gold",
+    "maple_red",
+    "rose",
+    "magenta",
+    "amethyst"
+  ],
+  "trees": [
+    "minecraft:jungle_tree",
+    "minecraft:jungle_bush"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 7
+    },
+    {
+      "feature": "towerofentropy:w005_jungle_log",
+      "chance": 12
+    }
+  ],
+  "atmosphere": "cobre tropical"
+}

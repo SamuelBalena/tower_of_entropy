@@ -1,0 +1,58 @@
+{
+  "identity": "old_growth_spruce_taiga",
+  "colors": [
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "teal",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "emerald",
+    "emerald",
+    "pearl"
+  ],
+  "trees": [
+    "minecraft:mega_spruce",
+    "minecraft:mega_spruce",
+    "towerofentropy:scots_pine_1"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_glacier_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_giant_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_deadwood",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "lilas frio e prata"
+}

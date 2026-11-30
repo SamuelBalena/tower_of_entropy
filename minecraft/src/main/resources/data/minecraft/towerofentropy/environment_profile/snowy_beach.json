@@ -1,0 +1,21 @@
+{
+  "identity": "snowy_beach",
+  "colors": [
+    "pearl",
+    "azure",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "prata e gelo"
+}

@@ -1,0 +1,49 @@
+{
+  "identity": "forest",
+  "colors": [
+    "rose",
+    "rose",
+    "rose",
+    "lilac",
+    "lilac",
+    "amethyst",
+    "pearl",
+    "pearl",
+    "azure",
+    "magenta"
+  ],
+  "trees": [
+    "towerofentropy:natural_oak_0",
+    "towerofentropy:natural_oak_1",
+    "towerofentropy:amethyst_0",
+    "towerofentropy:ancient_0"
+  ],
+  "tree_attempts": 3,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_rose_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_violet_stone",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_forest_log",
+      "chance": 9
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 5
+    },
+    {
+      "feature": "towerofentropy:w004_silk",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w004_banks",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "rosa, violeta e luz filtrada"
+}

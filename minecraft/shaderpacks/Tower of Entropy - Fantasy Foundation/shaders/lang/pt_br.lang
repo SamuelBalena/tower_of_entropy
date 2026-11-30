@@ -134,3 +134,23 @@ value.EQUIPMENT_PBR.1=Ligado
 option.PUDDLE_REFLECTIONS=Reflexos em poças
 value.PUDDLE_REFLECTIONS.0=Desligado
 value.PUDDLE_REFLECTIONS.1=Ligado
+
+screen.ESTRELAS=Estrelas
+option.STAR_SIZE=Tamanho das estrelas
+option.STAR_TWINKLE=Cintilação das estrelas
+option.STAR_TWINKLE_STRENGTH=Intensidade da cintilação
+option.AURORA_COLOR=Saturação das cores da aurora
+option.RAIN_OPACITY=Opacidade das gotas
+option.RAIN_SIZE=Tamanho das gotas
+option.RAIN_WIND=Influência do vento na chuva
+
+option.PRECIPITATION_QUALITY=Qualidade da precipitação
+value.PRECIPITATION_QUALITY.1=Leve
+value.PRECIPITATION_QUALITY.2=Equilibrado
+value.PRECIPITATION_QUALITY.3=Alto
+
+screen.CEU_FANTASIA=Céu de Fantasia
+option.COSMIC_SKY=Céu cósmico
+option.COSMIC_NEBULA=Nebulosas
+option.COSMIC_BAND=Faixa galáctica
+option.FANTASY_CHROMA=Intensidade cromática

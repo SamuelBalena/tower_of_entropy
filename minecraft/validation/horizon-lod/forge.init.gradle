@@ -1,0 +1,40 @@
+gradle.beforeProject { p ->
+    p.pluginManager.withPlugin('net.minecraftforge.gradle') {
+        def path = p.findProperty('toeHorizonArtifact')
+        if (!path || !p.hasProperty('toeS001Bench')) {
+            throw new GradleException('Horizon QA needs -PtoeHorizonArtifact and an isolated -PtoeS001Bench directory.')
+        }
+        def archive = p.file(path)
+        if (!archive.isFile() || archive.name != 'distanthorizons-3.3.2.jar') {
+            throw new GradleException('Expected the verified Distant Horizons 3.3.2 Forge 1.20.1 archive.')
+        }
+        def hash = java.security.MessageDigest.getInstance('SHA-256')
+        archive.withInputStream { stream ->
+            byte[] bytes = new byte[65536]
+            for (int size = stream.read(bytes); size >= 0; size = stream.read(bytes)) {
+                hash.update(bytes, 0, size)
+            }
+        }
+        if (hash.digest().encodeHex().toString() != '84d1477e04eacf61142dde72b5fcfa9f4e0e7ea673753d157f3f5b175155a8d8') {
+            throw new GradleException('Distant Horizons archive SHA-256 did not match the pinned release.')
+        }
+        p.repositories.flatDir {
+            dirs archive.parentFile
+            content { includeGroup 'toe.horizon.qa' }
+        }
+        p.dependencies.add('runtimeOnly', p.fg.deobf('toe.horizon.qa:distanthorizons:3.3.2'))
+    }
+    p.afterEvaluate {
+        if (p.hasProperty('toeR3')) {
+            def productionResources = p.file('animation_pipeline/converted/m002_r4/resources')
+            def resources = p.sourceSets.main.resources
+            resources.setSrcDirs(resources.srcDirs - productionResources)
+            p.tasks.named('processResources').configure {
+                from(productionResources) {
+                    // The legacy R3 fixture uses the pose table that matches its own meshes.
+                    exclude 'assets/towerofentropy/r3-poses.json'
+                }
+            }
+        }
+    }
+}

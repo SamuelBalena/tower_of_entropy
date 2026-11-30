@@ -1,0 +1,17 @@
+{
+  "identity": "jagged_peaks",
+  "colors": [
+    "pearl",
+    "pearl",
+    "azure"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_high_stone",
+      "chance": 3
+    }
+  ],
+  "atmosphere": "marfim mineral"
+}

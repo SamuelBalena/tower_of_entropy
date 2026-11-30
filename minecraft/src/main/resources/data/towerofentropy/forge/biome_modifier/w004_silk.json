@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:w004_silk",
+  "features": [
+    "towerofentropy:w004_silk"
+  ],
+  "step": "top_layer_modification"
+}

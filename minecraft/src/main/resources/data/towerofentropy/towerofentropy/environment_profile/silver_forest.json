@@ -1,0 +1,41 @@
+{
+  "identity": "silver_forest",
+  "tree_attempts": 5,
+  "trees": [
+    "towerofentropy:w006_silver_forest_tree_0",
+    "towerofentropy:w006_silver_forest_tree_1"
+  ],
+  "atmosphere": "silver_forest",
+  "colors": [
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "lilac",
+    "lilac"
+  ],
+  "details": [
+    {
+      "feature": "towerofentropy:w006_silver_forest_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w006_silver_forest_geology",
+      "chance": 3
+    }
+  ]
+}

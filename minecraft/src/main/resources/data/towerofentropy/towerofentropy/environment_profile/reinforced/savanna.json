@@ -1,0 +1,48 @@
+{
+  "identity": "savanna",
+  "colors": [
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "maple_gold",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "ember",
+    "maple_red",
+    "maple_red",
+    "pearl"
+  ],
+  "trees": [
+    "minecraft:acacia"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_savanna_floor",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_outcrops",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_hot_deadwood",
+      "chance": 8
+    }
+  ],
+  "atmosphere": "ambar e ouro"
+}

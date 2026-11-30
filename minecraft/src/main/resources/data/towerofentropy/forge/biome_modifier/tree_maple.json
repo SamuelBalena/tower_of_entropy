@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:tree_maple",
+  "features": [
+    "towerofentropy:maple_0",
+    "towerofentropy:maple_1"
+  ],
+  "step": "top_layer_modification"
+}

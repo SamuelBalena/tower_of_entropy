@@ -1,0 +1,30 @@
+{
+  "identity": "plains",
+  "colors": [
+    "maple_gold",
+    "pearl",
+    "pearl",
+    "rose",
+    "rose",
+    "ember"
+  ],
+  "trees": [
+    "towerofentropy:natural_oak_0"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_prairie",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w005_meadow",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w005_clear_stone",
+      "chance": 9
+    }
+  ],
+  "atmosphere": "clara, dourado e rosa"
+}

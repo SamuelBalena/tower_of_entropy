@@ -1,0 +1,26 @@
+{
+  "identity": "river",
+  "colors": [
+    "rose",
+    "pearl",
+    "azure",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w004_banks",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w004_pools",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 9
+    }
+  ],
+  "atmosphere": "marfim e ciano"
+}

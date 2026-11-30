@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "towerofentropy:block/violet_fern",
+    "particle": "towerofentropy:block/violet_fern"
+  }
+}

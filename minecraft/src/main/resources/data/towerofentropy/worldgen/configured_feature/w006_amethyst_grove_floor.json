@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 11,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:amethyst_lantern"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:lilac_orchid"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:rose_cap"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

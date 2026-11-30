@@ -1,0 +1,21 @@
+{
+  "identity": "windswept_gravelly_hills",
+  "colors": [
+    "azure",
+    "lilac",
+    "pearl"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_coast_stone",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_cold_stone",
+      "chance": 7
+    }
+  ],
+  "atmosphere": "ardosia e ciano"
+}

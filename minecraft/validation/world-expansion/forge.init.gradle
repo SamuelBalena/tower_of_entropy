@@ -1,0 +1,17 @@
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        p.sourceSets.main.java.setSrcDirs(['validation/world-expansion/java'])
+        p.minecraft.runs.client.property('toe.world.trial', p.findProperty('toeWorldTrial') ?: '0')
+        p.minecraft.runs.client.property('toe.world.refined', p.findProperty('toeWorldRefined') ?: 'false')
+        p.minecraft.runs.client.property('toe.world.captureTicks', p.findProperty('toeWorldCaptureTicks') ?: '75')
+        p.minecraft.runs.client.property('toe.world.skipTerrainAudit', p.findProperty('toeWorldSkipTerrainAudit') ?: 'false')
+        p.minecraft.runs.client.property('toe.world.reopen', p.findProperty('toeWorldReopen') ?: 'false')
+        p.minecraft.runs.client.property('toe.world.horizonPanorama', p.findProperty('toeWorldHorizonPanorama') ?: 'false')
+        p.tasks.named('processResources') {
+            from('src/main/resources') {
+                include 'data/**/worldgen/**', 'assets/towerofentropy/lang/**'
+            }
+        }
+        p.tasks.withType(JavaCompile).configureEach { options.incremental = false }
+    }
+}

@@ -33,6 +33,9 @@ import org.lwjgl.opengl.GL11;
 @Mod.EventBusSubscriber(modid = "towerofentropy", value = Dist.CLIENT)
 public final class ShaderBenchmark {
     private static final boolean ATMOSPHERE = Boolean.getBoolean("toe.atmosphere.qa");
+    private static final boolean FULLSCREEN = Boolean.getBoolean("toe.benchmark.fullscreen");
+    private static final int DISPLAY_WIDTH = Integer.getInteger("toe.s0016.width", 1920);
+    private static final int DISPLAY_HEIGHT = Integer.getInteger("toe.s0016.height", 1080);
     private static final String EFFECT_PLAN = System.getProperty("toe.atmosphere.effects", "");
     private static final String[] EFFECT_TRIALS = EFFECT_PLAN.isBlank() ? new String[0] : EFFECT_PLAN.split(",");
     private static java.util.Properties referenceEffects;
@@ -112,7 +115,10 @@ public final class ShaderBenchmark {
                 return;
             }
             mc.options.pauseOnLostFocus = false;
-            if ((S0016 || LAVA || MATERIALS || UNIVERSAL || ATMOSPHERE) && System.getProperty("toe.s0016.width") != null) {
+            if (FULLSCREEN) {
+                BenchmarkDisplay.select(mc, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+            } else if ((S0016 || LAVA || MATERIALS || UNIVERSAL || ATMOSPHERE) && System.getProperty("toe.s0016.width") != null) {
+                if (mc.getWindow().isFullscreen()) mc.getWindow().toggleFullScreen();
                 mc.getWindow().setWindowed(Integer.getInteger("toe.s0016.width"), Integer.getInteger("toe.s0016.height"));
             }
             mc.createWorldOpenFlows().loadLevel(mc.screen, "Global Survival one");
@@ -124,6 +130,7 @@ public final class ShaderBenchmark {
             mc.options.enableVsync().set(false);
             mc.options.framerateLimit().set(260);
             mc.options.hideGui = true;
+            if (!FULLSCREEN) BenchmarkDisplay.logWindow(mc, DISPLAY_WIDTH, DISPLAY_HEIGHT);
             LogUtils.getLogger().info("TOE_S001_SETUP shader={} gpu={} gl={} size={}x{} distance={} vsync={}",
                     shaderActive(), GL11.glGetString(GL11.GL_RENDERER), GL11.glGetString(GL11.GL_VERSION),
                     mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.renderDistance().get(),
@@ -133,6 +140,21 @@ public final class ShaderBenchmark {
         }
         if (!ready || scene >= SCENES.length) return;
         ++tick;
+        if (ATMOSPHERE) {
+            String name = SCENES[scene];
+            if (name.equals("expansion_rain_motion") || name.equals("expansion_snow_motion")) {
+                mc.player.setYRot(-91.0F + 20.0F * (float)Math.sin(tick * 0.06));
+            }
+            if (name.equals("expansion_rain_transition") && (tick == WARMUP || tick == (WARMUP + END) / 2)) {
+                var server = mc.getSingleplayerServer();
+                var playerId = mc.player.getUUID();
+                boolean raining = tick == WARMUP;
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(playerId);
+                    if (player != null) AtmosphereGallery.transitionRain(player, raining);
+                });
+            }
+        }
         if (ATMOSPHERE && SCENES[scene].equals("aurora_boundary")) {
             if (tick == 25 || tick == 45 || tick == 95) {
                 Screenshot.grab(new File("."), "s002-boundary-" + tick + ".png", mc.getMainRenderTarget(), ignored -> {});
@@ -206,6 +228,7 @@ public final class ShaderBenchmark {
             if (attackTick == 43 || attackTick == 65 || attackTick == 86) attack();
         }
         if (tick == WARMUP) {
+            if (FULLSCREEN) BenchmarkDisplay.verify(mc, DISPLAY_WIDTH, DISPLAY_HEIGHT);
             samples.clear();
             if (LIGHT_PROFILE) lightingProfile.reset();
             lastFrame = 0;
@@ -219,6 +242,7 @@ public final class ShaderBenchmark {
             initialOculusBinds = counter("ContextualPlayerLayer", "oculusCaptureBinds");
         }
         if (tick == END) {
+            if (FULLSCREEN) BenchmarkDisplay.verify(mc, DISPLAY_WIDTH, DISPLAY_HEIGHT);
             report(mc);
             Screenshot.grab(new File("."), "s001-" + SCENES[scene] + effectSuffix + ".png",
                     mc.getMainRenderTarget(), ignored -> {});
@@ -351,6 +375,13 @@ public final class ShaderBenchmark {
         double worst = samples.subList(n - tail, n).stream().mapToDouble(Double::doubleValue).average().orElseThrow();
         double p95 = samples.get((int)Math.ceil(n * .95) - 1);
         double p99 = samples.get((int)Math.ceil(n * .99) - 1);
+        if (FULLSCREEN || ATMOSPHERE) {
+            int tailPointOne = (int)Math.ceil(n * .001);
+            double lowPointOne = n < 1000 ? Double.NaN
+                    : 1000 / samples.subList(n - tailPointOne, n).stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+            LogUtils.getLogger().info("TOE_BENCH_FRAME {} meanMs={} p95Ms={} p99Ms={} lowPointOne={}",
+                    SCENES[scene] + effectSuffix, average, p95, p99, lowPointOne);
+        }
         LogUtils.getLogger().info("TOE_S001_RESULT {} n={} fps={} low={} p95={} opacity={} armor={} composites={} dimension={}",
                 SCENES[scene] + effectSuffix, n, 1000 / average, 1000 / worst, p95, opacity(mc),
                 delta("PlayerRendererR3", "armorDraws", initialArmor), delta("ContextualPlayerLayer", "composites", initialComposites),

@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:w004_deadwood",
+  "features": [
+    "towerofentropy:w004_deadwood"
+  ],
+  "step": "top_layer_modification"
+}

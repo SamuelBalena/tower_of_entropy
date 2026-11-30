@@ -1,0 +1,42 @@
+{
+  "identity": "windswept_hills",
+  "colors": [
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "azure",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "pearl",
+    "lilac",
+    "lilac"
+  ],
+  "trees": [],
+  "tree_attempts": 0,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_meadow",
+      "chance": 4
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_signature",
+      "chance": 1
+    },
+    {
+      "feature": "towerofentropy:w0052_cool_outcrops",
+      "chance": 5
+    }
+  ],
+  "atmosphere": "lilas e prata"
+}

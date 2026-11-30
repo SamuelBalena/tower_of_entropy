@@ -1,0 +1,31 @@
+{
+  "identity": "wooded_badlands",
+  "colors": [
+    "ember",
+    "ember",
+    "maple_gold",
+    "maple_red",
+    "rose",
+    "pearl"
+  ],
+  "trees": [
+    "towerofentropy:maple_0",
+    "minecraft:oak"
+  ],
+  "tree_attempts": 1,
+  "details": [
+    {
+      "feature": "towerofentropy:w005_mesa_stone",
+      "chance": 3
+    },
+    {
+      "feature": "towerofentropy:w005_mesa_floor",
+      "chance": 2
+    },
+    {
+      "feature": "towerofentropy:w005_roots",
+      "chance": 6
+    }
+  ],
+  "atmosphere": "cobre sobre terracota"
+}

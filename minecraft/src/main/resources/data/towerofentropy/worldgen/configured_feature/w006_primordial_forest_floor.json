@@ -1,0 +1,31 @@
+{
+  "type": "towerofentropy:surface_decoration",
+  "config": {
+    "habitat": "signature",
+    "tries": 11,
+    "spread": 5,
+    "palette": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "towerofentropy:elder_fern"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:violet_fern"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "towerofentropy:jade_spire"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

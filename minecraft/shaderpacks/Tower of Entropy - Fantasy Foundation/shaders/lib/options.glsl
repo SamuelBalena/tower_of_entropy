@@ -31,6 +31,14 @@ const bool shadowtex0Nearest = true;
 #define AURORA_INTENSITY 0.85 // [0.45 0.60 0.75 0.85 1.00 1.20]
 #define AURORA_SPEED 1.0 // [0.5 0.75 1.0 1.25 1.5]
 #define AURORA_QUALITY 2 // [1 2 3]
+#define AURORA_COLOR 1.0 // [0.65 0.80 1.0 1.15]
+#define STAR_SIZE 0.70 // [0.65 0.70 0.75 0.85 1.00]
+#define STAR_TWINKLE 1 // [0 1]
+#define STAR_TWINKLE_STRENGTH 1.0 // [0.50 0.75 1.0 1.25]
+#define RAIN_OPACITY 0.38 // [0.22 0.30 0.38 0.48 0.60]
+#define RAIN_SIZE 1.0 // [0.75 0.90 1.0 1.10 1.20]
+#define RAIN_WIND 1.0 // [0.0 0.50 1.0 1.25]
+#define PRECIPITATION_QUALITY 2 // [1 2 3]
 
 // Atmospheric extinction
 #define FOG_MODE 4 // [0 1 2 3 4]
@@ -51,3 +59,8 @@ const bool shadowtex0Nearest = true;
 #define PUDDLE_REFLECTIONS 1 // [0 1]
 const float wetnessHalflife = 4.0;
 const float drynessHalflife = 14.0;
+
+#define COSMIC_SKY 1 // [0 1]
+#define COSMIC_NEBULA 0.65 // [0.0 0.35 0.65 1.0]
+#define COSMIC_BAND 0.65 // [0.0 0.35 0.65 1.0]
+#define FANTASY_CHROMA 0.65 // [0.0 0.35 0.65 1.0]

@@ -1,5 +1,23 @@
 # Tower of Entropy — Minecraft
 
+**W001 World Expansion:** preset experimental de terreno do Overworld para mundos novos. [Ativação, arquitetura e QA](docs/W001_WORLD_EXPANSION.md).
+
+**W001.1 Mountain Refinement:** preset experimental com compressão da altura relativa das montanhas. [Seleção, reversão e QA](docs/W001_1_MOUNTAIN_REFINEMENT.md).
+
+**W002 Horizon LOD:** adoção reprovada em teste manual. [Retirada do cliente jogável](docs/W002_RETIREMENT.md) · [Histórico de QA](docs/W002_HORIZON_LOD.md).
+
+**S007 Fantasy Sky:** [refinamento do céu cósmico e controles](docs/S007_SKY_REFINEMENT.md) · [S007 original](docs/S007_FANTASY_SKY.md).
+
+**S008 Cosmic Sky Expansion:** [faixa galáctica, nebulosas e planetas](docs/S008_COSMIC_SKY_EXPANSION.md).
+
+**W003 Tree Foundation:** [Color Lock e galeria](docs/W003_COLOR_LOCK.md) · [Refinamento anterior](docs/W003_FOLIAGE_REFINEMENT.md) · [Roadmap](docs/ROADMAP.md) · [Checklist de entrega](../AGENTS.md).
+
+**W004 Flora e Geologia** adiciona um preset experimental de flora e geologia e a galeria `/toe_flora_gallery`. [Ativação e validação](docs/W004_FLORA_GEOLOGY.md).
+
+**W005 Vanilla Biomes Reforged** oferece perfis ambientais integrados à geração padrão pela W005.1. [Ativação, perfis e validação](docs/W005_VANILLA_BIOMES_REFORGED.md). [Integração padrão W005.1](docs/W005_1_WORLD_GENERATION_UNIFICATION.md). [Paletas, flora e geologia W005.2 / W004.1](docs/W005_2_BIOME_PALETTE_SEGMENTATION.md).
+
+**W006** adiciona sete biomas exclusivos e ajusta o topo das copas naturais. [Integração e testes](docs/W006_EXCLUSIVE_BIOMES_AND_TREE_CANOPY_FIX.md).
+
 **M002.A3.3:** avanços A/B/C/pesado de 0,40/0,50/0,60/0,70 bloco, pesado com recuperação final de 250 ms e duração efetiva de 1,75 s. Pulo não cancela ataques; exige soltar e pressionar novamente. Roll continua cancelando. [Ajustes](docs/M002_A3_3_COMBAT_REFINEMENTS.md) e [testes/limites](docs/TEST_LOG_M002_A3_3.md). Rede: protocolo 8; cliente e servidor devem usar a mesma versão.
 
 **M002.A3.2 (histórico):** Roll permite Sprint, devolve controle após 14 passos físicos e usa saída visual de 80 ms. Ataques de espada comprometem WASD e avançam nominalmente 0,18/0,22/0,28/0,32 bloco, com validação do servidor. [Movimento de combate](docs/M002_A3_2_COMBAT_MOVEMENT.md), [Roll](docs/M002_A3_2_ROLL_RECOVERY.md) e [testes/limites](docs/TEST_LOG_M002_A3_2.md). Protocolo histórico 7 (atual: 8). A arquitetura global Classic/Slim continua vigente.

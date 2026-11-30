@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#towerofentropy:tree_ancient",
+  "features": [
+    "towerofentropy:ancient_0",
+    "towerofentropy:ancient_1"
+  ],
+  "step": "top_layer_modification"
+}
