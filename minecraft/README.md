@@ -8,7 +8,7 @@
 
 **S007 Fantasy Sky:** [refinamento do céu cósmico e controles](docs/S007_SKY_REFINEMENT.md) · [S007 original](docs/S007_FANTASY_SKY.md).
 
-**S008 Cosmic Sky Expansion:** [faixa galáctica, nebulosas e planetas](docs/S008_COSMIC_SKY_EXPANSION.md).
+**S008 Cosmic Sky Expansion:** [faixa galáctica, nebulosas e planetas](docs/S008_COSMIC_SKY_EXPANSION.md). [Densidade e silhuetas S008.1](docs/S008_1_COSMIC_SKY_DENSITY.md).
 
 **W003 Tree Foundation:** [Color Lock e galeria](docs/W003_COLOR_LOCK.md) · [Refinamento anterior](docs/W003_FOLIAGE_REFINEMENT.md) · [Roadmap](docs/ROADMAP.md) · [Checklist de entrega](../AGENTS.md).
 

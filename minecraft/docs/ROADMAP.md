@@ -5,7 +5,11 @@
 | W001 e W001.1 | Presets disponíveis, com geografia de referência |
 | W002 e W002.1 | Adoção reprovada, laboratório e evidências arquivados |
 | S007 Fantasy Sky | Base atmosférica preservada na S008 |
-| S008 Cosmic Sky Expansion | Faixa galáctica, nebulosas e planetas disponíveis no Fantasy Foundation, aguardando aprovação manual |
+| S008 Cosmic Sky Expansion | Direção cósmica e faixa roxa validadas manualmente |
+| S008.1 Cosmic Sky Density | Aprovada visualmente pelo desenvolvedor |
+| UI001 + UI002 | [Fundação e HUD do jogador](UI_ROADMAP.md) disponíveis para avaliação manual |
+| UI002.1 + UI004.1 | [HUD compacta](UI002_1_HUD_SIMPLIFICATION.md) e [inventário de personagem](UI004_1_INVENTORY_STRUCTURE_FOUNDATION.md), aguardando avaliação manual |
+| UI002.2 + UI004.2 | [Refinamento de HUD e inventário](UI002_2_UI004_2_HUD_AND_INVENTORY_POLISH.md), aguardando avaliação manual |
 | W003 Tree Foundation | Color Lock em geração nova e galeria atualizada, aguardando aprovação manual |
 | W004 Flora e Geologia | Preset experimental e galeria disponíveis para aprovação manual |
 | W005 Vanilla Biomes Reforged | 41 perfis preservados. A integração ao padrão foi reprovada no teste manual |
@@ -13,6 +17,8 @@
 | W005.2 / W004.1 | Paletas por bioma e reforço de flora e geologia revisados manualmente antes da W006 |
 | W006 | Sete biomas exclusivos e correção de copas disponíveis no padrão, aguardando aprovação manual |
 | W007 | Fauna reservada para etapa futura |
+
+A expansão do mundo está temporariamente pausada. A frente ativa é a interface Fantasy Arcane.
 
 ## Diretriz permanente da fauna
 

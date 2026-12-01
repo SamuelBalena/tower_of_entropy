@@ -7,5 +7,6 @@
   "towerofentropy_player_fade_oculus": "coremods/player_fade_oculus.js",
   "towerofentropy_equipped_light_collision": "coremods/equipped_light_collision.js",
   "towerofentropy_w003_color_lock": "coremods/w003_color_lock.js",
-  "towerofentropy_w005_crown": "coremods/w005_crown.js"
+  "towerofentropy_w005_crown": "coremods/w005_crown.js",
+  "towerofentropy_quick_slots": "coremods/quick_slots.js"
 }

@@ -63,33 +63,33 @@ function write(relative, data) {
     fs.writeFileSync(target, data);
 }
 
-const size = 512;
-write('shaderpacks/Tower of Entropy - Fantasy Foundation/shaders/textures/fantasy/cosmos-s008.png',
-    png(size, size, (u,v) => {
-        const a = 2*(u+0.5)/size-1, b = 2*(v+0.5)/size-1;
-        const h = Math.max(0,1-Math.abs(a)-Math.abs(b));
-        const length = Math.hypot(a,h,b);
-        const x = a/length, y = h/length, z = b/length;
-        const flow = detail(x*3.8+11,y*3.8-8,z*3.8);
-        const curls = detail(x*7.7+flow*2.1,y*7.7+7,z*7.7-flow*2.7);
-        const grains = detail(x*23+3,y*23+2,z*23-11);
-        // Great-circle distance with two warped lanes and a discontinuous dust rift.
-        const plane = 0.48*x+0.42*y-0.77*z+(flow-0.48)*0.31;
-        const halo = 1-smooth(0.02,0.29,Math.abs(plane));
-        const lane = Math.exp(-43*(plane+0.035)**2);
-        const rift = Math.exp(-390*(plane-0.006-(curls-0.48)*0.19)**2);
-        const band = halo*(0.29+0.71*lane)*(0.31+0.69*smooth(0.32,0.64,curls))*(1-0.64*rift);
-        const ridge = smooth(0.44,0.72,flow)*smooth(0.30,0.69,curls)*(0.34+0.66*grains);
-        const nebula = ridge*(0.40+0.60*halo);
-        const pigment = smooth(0.24,0.74,noise(2.1*x+26,2.1*y-7,2.1*z));
-        const nucleus = Math.exp(-10*((x+0.63)**2+(y-0.55)**2+(z+0.08)**2));
-        const secondary = Math.exp(-19*((x-0.18)**2+(y-0.68)**2+(z-0.70)**2));
-        const clusters = halo*smooth(0.50,0.68,curls)*(0.62*nucleus+0.40*secondary+0.22*lane*grainBoost(grains));
-        return [nebula*255,band*255,pigment*255,clusters*255];
-    }));
+module.exports = { png, smooth, detail, write };
+if (require.main === module) {
+    const size = 512;
+    write('shaderpacks/Tower of Entropy - Fantasy Foundation/shaders/textures/fantasy/cosmos-s008.png',
+        png(size, size, (u,v) => {
+            const a = 2*(u+0.5)/size-1, b = 2*(v+0.5)/size-1;
+            const h = Math.max(0,1-Math.abs(a)-Math.abs(b));
+            const length = Math.hypot(a,h,b);
+            const x = a/length, y = h/length, z = b/length;
+            const flow = detail(x*3.8+11,y*3.8-8,z*3.8);
+            const curls = detail(x*7.7+flow*2.1,y*7.7+7,z*7.7-flow*2.7);
+            const grains = detail(x*23+3,y*23+2,z*23-11);
+            // Great-circle distance with two warped lanes and a discontinuous dust rift.
+            const plane = 0.48*x+0.42*y-0.77*z+(flow-0.48)*0.31;
+            const halo = 1-smooth(0.02,0.29,Math.abs(plane));
+            const lane = Math.exp(-43*(plane+0.035)**2);
+            const rift = Math.exp(-390*(plane-0.006-(curls-0.48)*0.19)**2);
+            const band = halo*(0.29+0.71*lane)*(0.31+0.69*smooth(0.32,0.64,curls))*(1-0.64*rift);
+            const ridge = smooth(0.44,0.72,flow)*smooth(0.30,0.69,curls)*(0.34+0.66*grains);
+            const nebula = ridge*(0.40+0.60*halo);
+            const pigment = smooth(0.24,0.74,noise(2.1*x+26,2.1*y-7,2.1*z));
+            const nucleus = Math.exp(-10*((x+0.63)**2+(y-0.55)**2+(z+0.08)**2));
+            const secondary = Math.exp(-19*((x-0.18)**2+(y-0.68)**2+(z-0.70)**2));
+            const clusters = halo*smooth(0.50,0.68,curls)*(0.62*nucleus+0.40*secondary+0.22*lane*smooth(0.47,0.72,grains));
+            return [nebula*255,band*255,pigment*255,clusters*255];
+        }));
 
-function grainBoost(value) {
-    return smooth(0.47,0.72,value);
+    write('shaderpacks/Tower of Entropy - Fantasy Foundation/shaders/textures/fantasy/cosmos-s008.png.mcmeta',
+        JSON.stringify({texture:{blur:true,clamp:true}}) + '\n');
 }
-write('shaderpacks/Tower of Entropy - Fantasy Foundation/shaders/textures/fantasy/cosmos-s008.png.mcmeta',
-    JSON.stringify({texture:{blur:true,clamp:true}}) + '\n');

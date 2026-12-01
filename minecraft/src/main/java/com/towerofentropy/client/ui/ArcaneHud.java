@@ -1,0 +1,106 @@
+package com.towerofentropy.client.ui;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.level.GameType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
+
+@Mod.EventBusSubscriber(modid = "towerofentropy", bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ArcaneHud {
+    private static final Set<ResourceLocation> REPLACED = Set.of(
+            VanillaGuiOverlay.HOTBAR.id(), VanillaGuiOverlay.PLAYER_HEALTH.id(),
+            VanillaGuiOverlay.ARMOR_LEVEL.id(), VanillaGuiOverlay.FOOD_LEVEL.id(),
+            VanillaGuiOverlay.AIR_LEVEL.id(), VanillaGuiOverlay.EXPERIENCE_BAR.id(),
+            VanillaGuiOverlay.POTION_ICONS.id(), VanillaGuiOverlay.JUMP_BAR.id());
+    private static final HudData DATA = new HudData();
+    private static final HudMotion MOTION = new HudMotion();
+    private static final PlayerResources RESOURCES = new PlayerResources();
+    private static final PlayerHotbar HOTBAR = new PlayerHotbar();
+    private static final PlayerEffects EFFECTS = new PlayerEffects();
+
+    @SubscribeEvent
+    public static void register(RegisterGuiOverlaysEvent event) {
+        event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "arcane_hud", ArcaneHud::render);
+    }
+
+    private static boolean activePlayer(Minecraft mc) {
+        return mc.player != null && mc.gameMode != null
+                && mc.getCameraEntity() == mc.player && mc.gameMode.getPlayerMode() != GameType.SPECTATOR;
+    }
+
+    private static void render(ForgeGui forge, GuiGraphics gui, float partialTick, int width, int height) {
+        Minecraft mc = forge.getMinecraft();
+        if (mc.options.hideGui || !activePlayer(mc)) {
+            MOTION.reset();
+            DATA.player = null;
+            return;
+        }
+        DATA.read(mc.player);
+        boolean detailedHud = HudDiagnostics.enabled(HudConfig.ENABLED.get());
+        boolean reduced = HudConfig.REDUCED.get();
+        MOTION.update(DATA, System.nanoTime(), reduced ? 0 : HudConfig.MOTION.get().floatValue(), mc.isPaused());
+        float scale = Math.min(HudConfig.SCALE.get().floatValue(), Math.max(.05f, (width - 14f) / PlayerHotbar.FOOTPRINT));
+        float lowerScale = Math.min(scale, 1);
+        int margin = ArcaneTheme.MARGIN;
+
+        gui.flush();
+        forge.setupOverlayRenderState(true, false);
+        var art = new ArcaneGraphics(gui, mc.font, HudConfig.OPACITY.get().floatValue(),
+                HudConfig.ORNAMENT.get().floatValue());
+        var pose = gui.pose();
+        try {
+            if (detailedHud && forge.shouldDrawSurvivalElements()) {
+                pose.pushPose();
+                try {
+                    float resourceScale = Math.min(scale, width * .13f / PlayerResources.WIDTH);
+                    GuiAnchor.TOP_LEFT.place(pose, width, height, PlayerResources.WIDTH, PlayerResources.HEIGHT, resourceScale, margin);
+                    RESOURCES.render(art, DATA, MOTION);
+                } finally {
+                    pose.popPose();
+                }
+            }
+            if (!(mc.screen instanceof ArcaneInventory)) {
+                pose.pushPose();
+                try {
+                    GuiAnchor.BOTTOM_CENTER.place(pose, width, height,
+                            PlayerHotbar.FOOTPRINT, PlayerHotbar.HEIGHT, lowerScale, 3);
+                    HOTBAR.render(mc, art, DATA, MOTION, partialTick);
+                } finally {
+                    pose.popPose();
+                }
+            }
+            if (detailedHud) EFFECTS.render(mc, art, DATA, width, height, scale);
+        } finally {
+            gui.flush();
+            gui.setColor(1, 1, 1, 1);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.enableDepthTest();
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = "towerofentropy", value = Dist.CLIENT)
+    public static final class Events {
+        @SubscribeEvent
+        public static void suppress(RenderGuiOverlayEvent.Pre event) {
+            var id = event.getOverlay().id();
+            if (activePlayer(Minecraft.getInstance()) && REPLACED.contains(id)
+                    && (id.equals(VanillaGuiOverlay.HOTBAR.id()) || id.equals(VanillaGuiOverlay.JUMP_BAR.id())
+                        || id.equals(VanillaGuiOverlay.EXPERIENCE_BAR.id()) || HudDiagnostics.enabled(HudConfig.ENABLED.get()))) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    private ArcaneHud() {}
+}

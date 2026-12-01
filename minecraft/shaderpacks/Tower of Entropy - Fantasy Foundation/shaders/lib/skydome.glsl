@@ -32,8 +32,9 @@ vec3 renderSkydome(vec3 ray, vec3 sun, vec3 moon) {
     dome = mix(dome, mix(vec3(0.25, 0.25, 0.49), vec3(0.63, 0.38, 0.51), warmSide), twilight * 0.60);
     vec3 sky = mix(mix(horizon, dome, smoothstep(0.0, 0.42, up)), zenith, smoothstep(0.19, 1.0, up));
     sky = mix(sky, mix(vec3(0.12, 0.15, 0.23), vec3(0.43, 0.51, 0.62), day), rain * 0.82);
+    float starField = 0.0;
 #if defined(TOE_MAIN_SKY)
-    if (toeOverworld > 0.5) sky = fantasySky(sky, ray, sun, day, twilight, rain);
+    if (toeOverworld > 0.5) sky = fantasySky(sky, ray, sun, day, twilight, rain, starField);
 #endif
     float night = (1.0 - smoothstep(-0.29, -0.08, sun.y)) * (1.0 - rain);
 #if defined(TOE_MAIN_SKY) && AURORA == 1
@@ -44,14 +45,16 @@ vec3 renderSkydome(vec3 ray, vec3 sun, vec3 moon) {
 #endif
 #endif
     float stellarDensity = 0.0;
+    bool fineStars = true;
 #if defined(TOE_MAIN_SKY) && COSMIC_SKY == 1
     if (toeOverworld > 0.5) {
-        stellarDensity = 0.025;
+        stellarDensity = 0.040 + 0.067 * starField;
+        fineStars = sun.y < 0.18;
         float solarGlare = smoothstep(0.88, 0.995, dot(ray, sun));
         night = night * 1.21 + (0.10 * day + 0.13 * twilight) * (1.0 - rain) * (1.0 - solarGlare);
     }
 #endif
-    if (night > 0.001) sky += starLight(ray, night, stellarDensity);
+    if (night > 0.001) sky += starLight(ray, night, stellarDensity, fineStars);
     sky = celestialLight(sky, ray, sun, moon, 1.0 - rain);
 #ifdef REFLECTION_SKY_WITHOUT_CLOUDS
     return sky;

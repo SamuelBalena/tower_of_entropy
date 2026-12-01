@@ -32,10 +32,10 @@ float starLayer(vec3 ray, float scale, float cutoff) {
     return coverage * pixelEnergy * pixelEnergy * step(cutoff, seed) * light;
 }
 
-vec3 starLight(vec3 ray, float night, float densityBoost) {
+vec3 starLight(vec3 ray, float night, float densityBoost, bool fineStars) {
     float stars = starLayer(ray, 45.0, 0.85 - densityBoost);
 #if SHADOW_RESOLUTION > 512
-    stars += starLayer(ray.yzx + vec3(0.17, 0.31, 0.23), 94.0, 0.95 - densityBoost * 0.5) * 0.31;
+    if (fineStars) stars += starLayer(ray.yzx + vec3(0.17, 0.31, 0.23), 94.0, 0.95 - densityBoost * 0.5) * 0.31;
 #endif
     float band = exp(-9.0 * abs(dot(ray, normalize(vec3(0.42, 0.76, 0.49)))));
     vec3 dust = vec3(0.043, 0.039, 0.092) * band * MAGIC;

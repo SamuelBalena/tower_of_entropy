@@ -17,6 +17,8 @@ public final class TowerOfEntropy {
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.animation.ActionNetwork.register();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
+            com.towerofentropy.client.ui.HudConfig.SPEC, "towerofentropy-hud-client.toml");
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
             com.towerofentropy.client.camera.CameraSettings.SPEC, "towerofentropy-camera-client.toml");
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
             com.towerofentropy.movement.SprintJump.SPEC, "towerofentropy-jump-server.toml");
