@@ -60,6 +60,10 @@ public final class TreeFoundation {
         return new CanopyTip(leaf);
     }
 
+    static TreeDecorator recolorCrown(TreeDecorator decorator, net.minecraft.world.level.block.state.BlockState leaf) {
+        return decorator instanceof CanopyTip ? crown(leaf) : decorator;
+    }
+
     static {
         for (String color : List.of("maple_red", "maple_gold", "amethyst", "lilac", "pearl", "ink",
                 "rose", "ember", "azure", "teal", "magenta", "emerald")) {

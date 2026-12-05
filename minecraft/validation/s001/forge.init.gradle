@@ -60,6 +60,7 @@ gradle.beforeProject { p ->
             if (p.hasProperty('toeS0013Qa')) p.minecraft.runs.client.property('toe.s0013.qa', 'true')
             if (p.hasProperty('toeS001Scene')) p.minecraft.runs.client.property('toe.s001.scene', p.property('toeS001Scene'))
             if (p.hasProperty('toeS001OneScene')) p.minecraft.runs.client.property('toe.s001.oneScene', 'true')
+            if (p.hasProperty('toeS001Repeat')) p.minecraft.runs.client.property('toe.s001.repeat', p.property('toeS001Repeat'))
         }
         if (p.hasProperty('toeS001Loader') && p.hasProperty('toeC0021Qa')) {
             p.minecraft.runs.client.property('toe.s0011.qa', 'true')

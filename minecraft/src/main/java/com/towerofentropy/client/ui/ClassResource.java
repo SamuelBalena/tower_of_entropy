@@ -4,7 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 
 record ClassResource(Kind kind, float current, float capacity) {
     enum Kind {
-        MANA(0x72B9D2), STAMINA(0x52C095), VIGOR(0xD7B66B);
+        MANA(0x3B70BC), STAMINA(0x568E43), VIGOR(0xD77E27);
 
         final int color;
 
@@ -14,8 +14,14 @@ record ClassResource(Kind kind, float current, float capacity) {
     }
 
     static ClassResource from(LocalPlayer player) {
-        // Connect the player's synchronized class resource here when a gameplay system supplies one.
-        return null;
+        var role = ClientRpg.role();
+        if (role == null) return null;
+        Kind kind = switch (role) {
+            case WARRIOR -> Kind.VIGOR;
+            case ARCHER -> Kind.STAMINA;
+            case MAGE -> Kind.MANA;
+        };
+        return new ClassResource(kind, ClientRpg.amount("resource"), ClientRpg.capacity());
     }
 
     void draw(ArcaneGraphics art, int x, int y, int width) {

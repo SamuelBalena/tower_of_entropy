@@ -1,0 +1,8 @@
+{
+  "type": "towerofentropy:dungeon_cave_formation",
+  "config": {
+    "state": {
+      "Name": "minecraft:orange_terracotta"
+    }
+  }
+}

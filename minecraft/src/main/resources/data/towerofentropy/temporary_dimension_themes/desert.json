@@ -1,0 +1,25 @@
+{
+  "biome": "towerofentropy:dungeon_desert",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 24,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:sand",
+  "cave": "minecraft:sandstone",
+  "amplified": false,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:husk",
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:creeper",
+    "minecraft:enderman"
+  ],
+  "boss": {
+    "type": "minecraft:husk",
+    "size": 1,
+    "health": 115,
+    "damage": 9
+  }
+}

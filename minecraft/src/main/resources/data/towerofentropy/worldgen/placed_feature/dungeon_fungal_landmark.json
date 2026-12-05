@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_fungal_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  14
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

@@ -26,6 +26,10 @@ public final class ForestPalette {
         return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("towerofentropy", path));
     }
 
+    static String primary(net.minecraft.core.Holder<Biome> biome) {
+        return biome.is(SHADOW) ? SHADOW_COLORS[0] : biome.is(COOL) ? COOL_COLORS[0] : LIGHT_COLORS[0];
+    }
+
     // Invoked only for block writes in a WorldGenRegion. Already-colored leaves pass through.
     public static BlockState lockLeaves(WorldGenRegion region, BlockPos pos, BlockState state, ChunkAccess chunk) {
         if (!(state.getBlock() instanceof LeavesBlock)
@@ -46,6 +50,7 @@ public final class ForestPalette {
         if (reforged) {
             String selected = ReforgedBiomes.leafColor(region, biome, pos);
             if (selected != null) color = selected;
+            else if (ReforgedBiomes.macro(generator)) color = primary(biome);
         }
         return TreeFoundation.foliage(color).defaultBlockState()
                 .setValue(LeavesBlock.DISTANCE, state.getValue(LeavesBlock.DISTANCE))

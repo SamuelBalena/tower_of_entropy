@@ -3,6 +3,7 @@ package com.towerofentropy.client.studio;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import com.towerofentropy.client.ui.ArcaneFont;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,6 +26,7 @@ final class StudioDialog extends Screen {
         this.accept = accept;
     }
     @Override protected void init() {
+        font = ArcaneFont.get();
         var values = fields.isEmpty() ? defaults : fields.stream().map(EditBox::getValue).toList();
         fields.clear();
         x = (width - 226) / 2;

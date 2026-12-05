@@ -15,6 +15,7 @@ public final class StudioProjectCases {
         rotations();
         rings();
         paste();
+        poseLimit();
         System.out.println("TOE_STUDIO_PROJECT_CASES PASS");
     }
 
@@ -36,6 +37,40 @@ public final class StudioProjectCases {
 
     private static void close(float actual, float expected) {
         if (!Float.isFinite(actual) || Math.abs(actual - expected) > .00001f) throw new AssertionError(actual + " != " + expected);
+    }
+
+    private static void poseLimit() {
+        var pose = StudioProject.Transform.IDENTITY;
+        var session = new StudioSession(new StudioProject(1, "Cap", "model", "rig", false, 60, 30, false, List.of()));
+        session.autoKey = true;
+        for (int at = 0; at < 32; at++) {
+            session.seek(at);
+            session.edit("root", pose);
+            session.edit("leg", pose);
+        }
+        if (session.poses().size() != 32 || session.project.keys().size() != 64)
+            throw new AssertionError("count distinct timestamps across tracks");
+        session.seek(32);
+        var capped = session.project;
+        try {
+            session.edit("root", pose);
+            throw new AssertionError("33rd timestamp");
+        } catch (IllegalArgumentException expected) {
+            if (!session.project.equals(capped) || !session.edits.isEmpty())
+                throw new AssertionError("rejected edit changed state");
+        }
+        session.project = session.project.withoutPose(10);
+        session.edit("root", pose);
+        if (session.poses().size() != 32 || session.poses().contains(10) || !session.poses().contains(32))
+            throw new AssertionError("deleting a pose frees one timestamp");
+
+        session.seek(16);
+        session.autoKey = false;
+        session.edit("root", new StudioProject.Transform(1, 0, 0, 0, 0, 0, 1));
+        session.seek(12);
+        session.history(false);
+        if (session.frame != 16 || session.edits.isEmpty())
+            throw new AssertionError("undo restores the timestamp of the pending pose");
     }
 
     private static void rotations() {

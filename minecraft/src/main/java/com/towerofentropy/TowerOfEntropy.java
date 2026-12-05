@@ -7,7 +7,24 @@ public final class TowerOfEntropy {
     public static final String MOD_ID = "towerofentropy";
 
     public TowerOfEntropy() {
+        com.towerofentropy.dimensions.NaturalScatterFeature.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.dimensions.DungeonLandmarkFeature.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.dimensions.DungeonCaveFeature.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.dimensions.DimensionPortals.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.dimensions.DungeonEntryMenu.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.combat.ClassArsenal.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.rpg.GearLoot.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.inventory.BackpackSlot.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.world.TreeFoundation.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.world.VineFoundation.register(
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.world.FloraGeology.register(
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
@@ -16,6 +33,14 @@ public final class TowerOfEntropy {
         com.towerofentropy.world.ExclusiveOverworld.register(
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.animation.ActionNetwork.register();
+        com.towerofentropy.exploration.WaypointNetwork.register();
+        com.towerofentropy.rpg.RpgNetwork.register();
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
+            com.towerofentropy.rpg.RpgConfig.SPEC,"towerofentropy-rpg-server.toml");
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
+            com.towerofentropy.inventory.DeathEquipment.SPEC, "towerofentropy-death-server.toml");
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
+            com.towerofentropy.exploration.Waypoints.SPEC, "towerofentropy-waypoints-server.toml");
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
             com.towerofentropy.client.ui.HudConfig.SPEC, "towerofentropy-hud-client.toml");
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,

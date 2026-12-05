@@ -1,0 +1,103 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0.2,
+  "effects": {
+    "fog_color": 4272973,
+    "sky_color": 4272973,
+    "water_color": 4220267,
+    "water_fog_color": 2309703
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_coal_upper",
+      "towerofentropy:dungeon_bonus_ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "towerofentropy:dungeon_bonus_ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "towerofentropy:dungeon_bonus_ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "towerofentropy:dungeon_bonus_ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "towerofentropy:dungeon_bonus_ore_iron_small",
+      "minecraft:ore_gold",
+      "towerofentropy:dungeon_bonus_ore_gold",
+      "minecraft:ore_gold_lower",
+      "towerofentropy:dungeon_bonus_ore_gold_lower",
+      "minecraft:ore_redstone",
+      "towerofentropy:dungeon_bonus_ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "towerofentropy:dungeon_bonus_ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "towerofentropy:dungeon_bonus_ore_diamond",
+      "minecraft:ore_diamond_large",
+      "towerofentropy:dungeon_bonus_ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "towerofentropy:dungeon_bonus_ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "towerofentropy:dungeon_bonus_ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "towerofentropy:dungeon_bonus_ore_lapis_buried",
+      "minecraft:ore_copper",
+      "towerofentropy:dungeon_bonus_ore_copper"
+    ],
+    [],
+    [],
+    [
+      "towerofentropy:dungeon_dark_forest_vegetation",
+      "towerofentropy:dungeon_dark_forest_formation",
+      "towerofentropy:dungeon_dark_forest_landmark",
+      "towerofentropy:natural_dark_forest_micro",
+      "towerofentropy:natural_dark_forest_meso"
+    ],
+    []
+  ],
+  "spawners": {
+    "monster": [
+      {
+        "type": "minecraft:enderman",
+        "weight": 18,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:spider",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:creeper",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ]
+  },
+  "spawn_costs": {}
+}

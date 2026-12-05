@@ -1,0 +1,10 @@
+Actually 3D Equipment! (3D Tools & Weapons), r1.0-beta1
+Author: Matt_Crowberry
+Source: https://modrinth.com/resourcepack/3d-equipment
+Version: https://modrinth.com/resourcepack/3d-equipment/version/VWdKm3Nx
+License: Creative Commons Attribution 4.0 International
+License text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Tower of Entropy redistributes adapted axe, hoe, shovel and sword models and
+their 3D textures for six vanilla material tiers. Changes include conversion
+or approximation of element rotations and legacy 1.20.1 item-model transforms.

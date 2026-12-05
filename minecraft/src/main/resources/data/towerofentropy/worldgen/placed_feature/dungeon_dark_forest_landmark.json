@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_dark_forest_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  40
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

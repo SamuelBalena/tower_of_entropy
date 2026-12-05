@@ -1,0 +1,17 @@
+{
+    "replace":  false,
+    "values":  [
+                   "towerofentropy:maple_red_vine",
+                   "towerofentropy:maple_gold_vine",
+                   "towerofentropy:amethyst_vine",
+                   "towerofentropy:lilac_vine",
+                   "towerofentropy:pearl_vine",
+                   "towerofentropy:ink_vine",
+                   "towerofentropy:rose_vine",
+                   "towerofentropy:ember_vine",
+                   "towerofentropy:azure_vine",
+                   "towerofentropy:teal_vine",
+                   "towerofentropy:magenta_vine",
+                   "towerofentropy:emerald_vine"
+               ]
+}

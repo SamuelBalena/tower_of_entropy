@@ -1,0 +1,58 @@
+import groovy.json.JsonSlurper
+
+def lock = new JsonSlurper().parse(file('gradle/external-mods.lock.json'))
+def cache = file('.downloads/toe-integrations')
+def normalClient = file(minecraft.runs.client.workingDirectory) == file('run') &&
+        gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runClient' }
+def stage = (findProperty('toeExternalStage') ?: (normalClient ? '5' : '0')).toString().toInteger()
+if (stage < 0 || stage > 5) throw new GradleException('toeExternalStage must be between 0 and 5.')
+if (stage == 0) return
+
+repositories {
+    flatDir {
+        dirs cache
+        content { includeGroup 'toe.external.local' }
+    }
+}
+def artifacts = lock.take(stage + 1).findAll {
+    it.slug != 'entityculling' || !project.hasProperty('toeSkipEntityCulling')
+}
+def beltMods = new JsonSlurper().parse(file('gradle/belt-mods.lock.json'))
+if (project.hasProperty('toeBeltLanternQa')) {
+    artifacts.addAll(beltMods)
+} else if (normalClient || project.hasProperty('toeCuriosBelt')) {
+    artifacts.addAll(beltMods.findAll { it.slug == 'curios' })
+}
+if (project.hasProperty('toeExtraPerfQa')) {
+    artifacts.addAll(new JsonSlurper().parse(file('gradle/extra-performance.lock.json')))
+}
+def wingsFile = 'elytra_ender_dragon-1.0.1-mc1.20.1.zip'
+def wingsCache = new File(cache, wingsFile)
+def wingsSource = wingsCache.isFile() ? wingsCache : file("run/resourcepacks/${wingsFile}")
+def loadWings = tasks.register('prepareDefaultElytra', Copy) {
+    from wingsSource
+    into new File(file(minecraft.runs.client.workingDirectory), 'config/towerofentropy')
+    doFirst {
+        def actual = java.security.MessageDigest.getInstance('SHA-512').digest(wingsSource.bytes).encodeHex().toString()
+        if (actual != '9bdf8575cb77904530e871942cbf9c236c7a536a5b240b7ee17860e3f96eaa3421ded9a276cb91e1af3a91b6ee7ef414b869bdc49bc1d84c3b2350120e9d0ce1') {
+            throw new GradleException('Dragon Elytra resource pack failed SHA-512 verification.')
+        }
+    }
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+    if (project.hasProperty('toeVanillaElytra')) {
+        minecraft.runs.client.property('toe.elytra.vanilla', 'true')
+    } else if (normalClient || project.hasProperty('toePlacementElytra')) {
+        if (!wingsSource.isFile()) throw new GradleException('Run scripts/install-external-mods.ps1 to download the default Elytra resource pack.')
+        dependsOn loadWings
+    }
+}
+artifacts.each { entry ->
+    def jar = new File(cache, entry.file as String)
+    if (!jar.isFile()) throw new GradleException("Download ${entry.file} with scripts/install-external-mods.ps1.")
+    def hash = java.security.MessageDigest.getInstance('SHA-512').digest(jar.bytes).encodeHex().toString()
+    if (hash != entry.sha512) throw new GradleException("SHA-512 mismatch for ${entry.file}.")
+    def filename = jar.name[0..-5]
+    int separator = filename.lastIndexOf('-')
+    dependencies.add('runtimeOnly', fg.deobf("toe.external.local:${filename.substring(0, separator)}:${filename.substring(separator + 1)}"))
+}

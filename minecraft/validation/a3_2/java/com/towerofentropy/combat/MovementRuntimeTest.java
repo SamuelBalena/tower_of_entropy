@@ -51,7 +51,7 @@ public final class MovementRuntimeTest {
   var a=CombatController.status(p.getUUID());var motion=AttackMovement.status(p.getUUID());
   check(name+"_errors",PlayerRendererR3.errors==0,"Polymesh errors="+PlayerRendererR3.errors);
   check(name+"_clear",!ClientAttackMotion.active()&&!ClientRollMotion.busy(),"released after action");
-  if(name.startsWith("roll_")){var r=RollController.status(p.getUUID());check(name+"_started",r!=null&&r.started(),r);if(name.equals("roll_tamper"))check("roll_tamper_rejected",r!=null&&r.reason().equals("movement bounds")&&Math.abs(p.getX()-.5)<.02,r+" position="+p.position());else check(name+"_distance",r!=null&&(name.equals("roll_wall")?r.distance()<.3:Math.abs(r.distance()-2.5)<.09),r);return;}
+  if(name.startsWith("roll_")){var r=RollController.status(p.getUUID());check(name+"_started",r!=null&&r.started(),r);if(name.equals("roll_tamper"))check("roll_tamper_rejected",r!=null&&r.reason().equals("movement bounds")&&Math.abs(p.getX()-.5)<.02,r+" position="+p.position());else check(name+"_distance",r!=null&&(name.equals("roll_wall")?r.distance()<.3:Math.abs(r.distance()-RollRules.DISTANCE)<.09),r);return;}
   if(name.startsWith("cancel_")){var r=RollController.status(p.getUUID());check(name+"_roll",r!=null&&r.started(),r);if(name.equals("cancel_back"))check("cancel_back_direction",r!=null&&r.z()<-.99,"raw remapped backward key survives attack input suppression");check(name+"_queue_clear",CombatController.actionStatus(p).queued()==0,CombatController.actionStatus(p));return;}
   check(name+"_committed",lock>0,"locked client ticks="+lock);
   check(name+"_server_validation",motion!=null&&motion.corrections()==(name.equals("tamper")?1:0),motion);

@@ -2,12 +2,18 @@ package com.towerofentropy.combat;
 
 /** Server-owned sword clips. Other weapon categories remain reserved. */
 public enum CombatMove {
-    LIGHT_ATTACK_A("sword",9,4), LIGHT_ATTACK_B("sword_b",11,5), LIGHT_ATTACK_C("sword_c",26,14), HEAVY_ATTACK("heavy",25,12);
+    LIGHT_ATTACK_A("sword",9,4), LIGHT_ATTACK_B("sword_b",11,5), LIGHT_ATTACK_C("sword_c",26,14),
+    LIGHT_ATTACK_D("sword_b",11,5), HEAVY_ATTACK("heavy",25,12);
     public enum WeaponCategory { SWORD, SPEAR, AXE, BOW, UNARMED, UNSUPPORTED }
     public final String clip;
     public final int durationTicks,impactTicks;
     CombatMove(String clip,int duration,int impact){this.clip=clip;durationTicks=duration;impactTicks=impact;}
-    public CombatMove next(){return this==LIGHT_ATTACK_A?LIGHT_ATTACK_B:this==LIGHT_ATTACK_B?LIGHT_ATTACK_C:LIGHT_ATTACK_A;}
+    public CombatMove next(){return switch(this){
+        case LIGHT_ATTACK_A -> LIGHT_ATTACK_B;
+        default -> LIGHT_ATTACK_A;
+    };}
+    int activeStart(){return impactTicks-1;}
+    int activeEnd(){return impactTicks+2;}
     /** Keep the strike window at original speed and retime only the return to the ready pose. */
     public static float visualTime(String clip,float seconds){
         // Keep the first three/four ticks beyond impact at authored playback speed.

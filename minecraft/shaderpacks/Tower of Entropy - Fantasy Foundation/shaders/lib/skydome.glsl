@@ -1,4 +1,5 @@
 uniform float frameTimeCounter;
+#include "/lib/dungeon_profile.glsl"
 #include "/lib/celestial.glsl"
 #include "/lib/cloudscape.glsl"
 #ifdef TOE_MAIN_SKY
@@ -22,6 +23,11 @@ vec3 renderSkydome(vec3 ray, vec3 sun, vec3 moon) {
     float day = smoothstep(-0.17, 0.24, sun.y);
     float twilight = (1.0 - smoothstep(0.07, 0.56, abs(sun.y))) * smoothstep(-0.32, -0.07, sun.y);
     float up = smoothstep(-0.03, 0.88, ray.y);
+    if (toeDungeonAtmosphere > 0) {
+        DungeonAtmosphere profile = dungeonAtmosphere();
+        vec3 sky = mix(profile.horizon, profile.zenith, up) * mix(0.36, 1.0, day);
+        return sky + profile.horizon * twilight * 0.17;
+    }
     vec3 horizon = mix(vec3(0.19, 0.21, 0.34), vec3(0.65, 0.86, 0.94), day);
     vec3 dome = mix(vec3(0.083, 0.10, 0.24), vec3(0.25, 0.65, 0.88), day);
     vec3 zenith = mix(vec3(0.034, 0.059, 0.16), vec3(0.11, 0.36, 0.69), day);

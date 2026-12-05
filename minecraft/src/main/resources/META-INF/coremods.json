@@ -8,5 +8,20 @@
   "towerofentropy_equipped_light_collision": "coremods/equipped_light_collision.js",
   "towerofentropy_w003_color_lock": "coremods/w003_color_lock.js",
   "towerofentropy_w005_crown": "coremods/w005_crown.js",
-  "towerofentropy_quick_slots": "coremods/quick_slots.js"
+  "towerofentropy_quick_slots": "coremods/quick_slots.js",
+  "towerofentropy_arcane_inventory": "coremods/arcane_inventory.js",
+  "towerofentropy_core_rpg": "coremods/core_rpg.js",
+  "towerofentropy_class_equipment": "coremods/class_equipment.js",
+  "towerofentropy_regional_mob_textures": "coremods/regional_mob_textures.js",
+  "towerofentropy_dimension_atmospheres": "coremods/dimension_atmospheres.js",
+  "towerofentropy_dungeon_border_visual": "coremods/dungeon_border_visual.js",
+  "towerofentropy_context_music": "coremods/context_music.js",
+  "towerofentropy_gear_wear": "coremods/gear_wear.js",
+  "towerofentropy_dungeon_sun": "coremods/dungeon_sun.js",
+  "towerofentropy_overworld_passive": "coremods/overworld_passive_spawns.js",
+  "towerofentropy_bow_visual": "coremods/bow_visual.js",
+  "towerofentropy_dragon_elytra": "coremods/dragon_elytra.js",
+  "towerofentropy_curios_key": "coremods/curios_key.js",
+  "towerofentropy_combat_impact": "coremods/combat_impact.js",
+  "towerofentropy_temporary_dimension_seed": "coremods/temporary_dimension_seed.js"
 }

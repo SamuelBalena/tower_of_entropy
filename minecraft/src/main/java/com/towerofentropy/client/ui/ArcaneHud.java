@@ -26,11 +26,22 @@ public final class ArcaneHud {
     private static final HudMotion MOTION = new HudMotion();
     private static final PlayerResources RESOURCES = new PlayerResources();
     private static final PlayerHotbar HOTBAR = new PlayerHotbar();
+    private static final ExplorationHud EXPLORATION = new ExplorationHud();
     private static final PlayerEffects EFFECTS = new PlayerEffects();
 
     @SubscribeEvent
     public static void register(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "arcane_hud", ArcaneHud::render);
+        event.registerAboveAll("region_title", RegionTitles::render);
+        event.registerAboveAll("rpg_level_up", LevelUpNotice::render);
+        event.registerAboveAll("unlocked_title",TitleNotice::render);
+        event.registerAboveAll("bow_charge",(forge,gui,partial,width,height)->{
+            float charge=com.towerofentropy.client.CombatInput.bowCharge();
+            if (charge<0 || net.minecraft.client.Minecraft.getInstance().options.hideGui) return;
+            int x=width/2-12, y=height/2+12;
+            gui.fill(x,y,x+24,y+2,0x99584734);
+            gui.fill(x,y,x+Math.round(24*charge),y+2,0xFFE4BD84);
+        });
     }
 
     private static boolean activePlayer(Minecraft mc) {
@@ -41,6 +52,7 @@ public final class ArcaneHud {
     private static void render(ForgeGui forge, GuiGraphics gui, float partialTick, int width, int height) {
         Minecraft mc = forge.getMinecraft();
         if (mc.options.hideGui || !activePlayer(mc)) {
+            if (mc.level == null) EXPLORATION.clear();
             MOTION.reset();
             DATA.player = null;
             return;
@@ -50,21 +62,20 @@ public final class ArcaneHud {
         boolean reduced = HudConfig.REDUCED.get();
         MOTION.update(DATA, System.nanoTime(), reduced ? 0 : HudConfig.MOTION.get().floatValue(), mc.isPaused());
         float scale = Math.min(HudConfig.SCALE.get().floatValue(), Math.max(.05f, (width - 14f) / PlayerHotbar.FOOTPRINT));
-        float lowerScale = Math.min(scale, 1);
+        float lowerScale = Math.min(scale, width * .235f / ArcaneTheme.HOTBAR);
         int margin = ArcaneTheme.MARGIN;
 
         gui.flush();
         forge.setupOverlayRenderState(true, false);
-        var art = new ArcaneGraphics(gui, mc.font, HudConfig.OPACITY.get().floatValue(),
-                HudConfig.ORNAMENT.get().floatValue());
+        var art = new ArcaneGraphics(gui,HudConfig.OPACITY.get().floatValue());
         var pose = gui.pose();
         try {
             if (detailedHud && forge.shouldDrawSurvivalElements()) {
                 pose.pushPose();
                 try {
-                    float resourceScale = Math.min(scale, width * .13f / PlayerResources.WIDTH);
-                    GuiAnchor.TOP_LEFT.place(pose, width, height, PlayerResources.WIDTH, PlayerResources.HEIGHT, resourceScale, margin);
-                    RESOURCES.render(art, DATA, MOTION);
+                    float resourceScale = Math.min(scale, width * .19f / PlayerResources.WIDTH);
+                    GuiAnchor.BOTTOM_LEFT.place(pose, width, height, PlayerResources.WIDTH, RESOURCES.contentHeight(DATA), resourceScale, margin);
+                    RESOURCES.render(art, DATA, MOTION, 1, 1);
                 } finally {
                     pose.popPose();
                 }
@@ -73,13 +84,18 @@ public final class ArcaneHud {
                 pose.pushPose();
                 try {
                     GuiAnchor.BOTTOM_CENTER.place(pose, width, height,
-                            PlayerHotbar.FOOTPRINT, PlayerHotbar.HEIGHT, lowerScale, 3);
-                    HOTBAR.render(mc, art, DATA, MOTION, partialTick);
+                            PlayerHotbar.FOOTPRINT, PlayerHotbar.HEIGHT, lowerScale, margin);
+                    HOTBAR.render(mc, art, DATA, partialTick);
                 } finally {
                     pose.popPose();
                 }
             }
-            if (detailedHud) EFFECTS.render(mc, art, DATA, width, height, scale);
+            if (detailedHud) {
+                int mapBottom = EXPLORATION.render(mc, art, width, height, partialTick);
+                EFFECTS.render(mc, art, DATA, width, height, scale, mapBottom);
+            } else {
+                EXPLORATION.clear();
+            }
         } finally {
             gui.flush();
             gui.setColor(1, 1, 1, 1);

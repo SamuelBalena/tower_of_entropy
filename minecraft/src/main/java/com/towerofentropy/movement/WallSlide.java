@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class WallSlide {
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue ENABLED;
-    private static final ForgeConfigSpec.IntValue VIGOR_TICKS;
+    private static final ForgeConfigSpec.IntValue VIGOR_TICKS, ELYTRA_HOLD_TICKS;
     private static final ForgeConfigSpec.DoubleValue FALL_SPEED;
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 
@@ -32,12 +32,15 @@ public final class WallSlide {
         var builder = new ForgeConfigSpec.Builder();
         ENABLED = builder.define("enabled", true);
         VIGOR_TICKS = builder.comment("Ticks of adhesion per airborne period").defineInRange("vigorTicks", 35, 1, 200);
+        ELYTRA_HOLD_TICKS = builder.defineInRange("elytra_activation_hold_ticks", 5, 2, 40);
         FALL_SPEED = builder.comment("Maximum falling speed in blocks per tick during adhesion")
                 .defineInRange("fallSpeed", .065, .025, .25);
         SPEC = builder.build();
     }
 
-    static boolean engaged(ServerPlayer player) {
+    public static int elytraHoldTicks() { return SPEC.isLoaded() ? ELYTRA_HOLD_TICKS.get() : 5; }
+
+    public static boolean engaged(ServerPlayer player) {
         var session = SESSIONS.get(player.getUUID());
         return session != null && session.pose != ParkourPose.NONE;
     }
@@ -51,11 +54,13 @@ public final class WallSlide {
     private static final int WALL_JUMP_COST = 8;
     private static final int LEAVE_COOLDOWN = 12;
     record Contact(Direction side, BlockPos block) {}
+    public enum Input { PRESS, RELEASE, CANCEL, WALL_ACTION, GLIDE_GRAB }
 
     private static final class Session {
         int remaining = VIGOR_TICKS.get();
         long started, resumeAt;
-        double lastY = Double.NaN, jumpY;
+        long pressedAt = -1;
+        double jumpY;
         boolean jumped;
         ParkourPose pose = ParkourPose.NONE;
         Ledge ledge;
@@ -65,23 +70,27 @@ public final class WallSlide {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
-        if (!player.isAlive() || !ENABLED.get()) {
+        if (!player.isAlive()) {
             clear(player);
             return;
         }
         var session = SESSIONS.computeIfAbsent(player.getUUID(), id -> new Session());
         long now = player.level().getGameTime();
+        if (session.pressedAt >= 0) {
+            if (!aerialInputAllowed(player)) session.pressedAt = -1;
+            else if (now - session.pressedAt + 1 >= elytraHoldTicks()) {
+                session.pressedAt = -1;
+                if (!player.horizontalCollision) player.tryToStartFallFlying();
+            }
+        }
         if (player.onGround() && session.ledge == null) {
             pose(player, session, ParkourPose.NONE, now);
-            session.lastY = player.getY();
             session.remaining = VIGOR_TICKS.get();
             session.jumped = false;
             session.resumeAt = 0;
             return;
         }
-        boolean rising = player.getY() > session.lastY + .001;
-        session.lastY = player.getY();
-        if (!eligible(player)) {
+        if (!ENABLED.get() || !eligible(player) || player.isFallFlying()) {
             release(player, session, now);
             return;
         }
@@ -89,10 +98,10 @@ public final class WallSlide {
             tickLedge(player, session, now);
             return;
         }
-        Contact contact = session.remaining > 0 ? contact(player) : null;
-        boolean jumping = session.pose == ParkourPose.JUMP && now < session.resumeAt;
-        boolean canCatch = jumping ? player.getY() > session.jumpY + .48 : now >= session.resumeAt;
-        if (contact != null && canCatch && !player.isShiftKeyDown()) {
+        if (session.pose == ParkourPose.JUMP && now >= session.resumeAt) pose(player, session, ParkourPose.NONE, now);
+        if (session.pose != ParkourPose.SLIDE) return;
+        Contact contact = session.remaining > 0 && !player.isShiftKeyDown() ? contact(player) : null;
+        if (contact != null) {
             var ledge = Ledge.find(player, contact);
             if (ledge != null) {
                 session.side = contact.side;
@@ -101,11 +110,6 @@ public final class WallSlide {
                 tickLedge(player, session, now);
                 return;
             }
-        }
-        if (jumping) return;
-        if (rising && session.pose != ParkourPose.SLIDE) {
-            pose(player, session, ParkourPose.NONE, now);
-            return;
         }
         if (contact != null && now >= session.resumeAt) {
             session.remaining--;
@@ -120,9 +124,72 @@ public final class WallSlide {
         }
     }
 
+    public static void input(ServerPlayer player, Input input, float strafe, float forward) {
+        var session = SESSIONS.computeIfAbsent(player.getUUID(), id -> new Session());
+        long now = player.level().getGameTime();
+        switch (input) {
+            case PRESS -> {
+                if (aerialInputAllowed(player) && session.pressedAt < 0) session.pressedAt = now;
+            }
+            case RELEASE -> {
+                long start = session.pressedAt;
+                session.pressedAt = -1;
+                if (start >= 0 && now - start < elytraHoldTicks() && aerialInputAllowed(player)) grab(player, false);
+            }
+            case CANCEL -> session.pressedAt = -1;
+            case WALL_ACTION -> {
+                session.pressedAt = -1;
+                jump(player, strafe, forward);
+            }
+            case GLIDE_GRAB -> {
+                session.pressedAt = -1;
+                grab(player, true);
+            }
+        }
+    }
+
+    private static boolean aerialInputAllowed(ServerPlayer player) {
+        return player.isAlive() && !player.onGround() && !player.isFallFlying() && eligible(player)
+                && !holdsPlayer(player) && player.containerMenu == player.inventoryMenu
+                && !com.towerofentropy.rpg.Gathering.active(player);
+    }
+
+    public static boolean vanillaFlightRequest(net.minecraft.world.entity.player.Player player) {
+        return !(player instanceof ServerPlayer) && player.tryToStartFallFlying();
+    }
+
+    public static void cancelPending(ServerPlayer player) {
+        var session = SESSIONS.get(player.getUUID());
+        if (session != null) session.pressedAt = -1;
+    }
+    private static void grab(ServerPlayer player, boolean fromGlide) {
+        if (!ENABLED.get() || !player.isAlive() || player.onGround() || player.isFallFlying() != fromGlide
+                || player.isShiftKeyDown() || !eligible(player) || player.containerMenu != player.inventoryMenu) return;
+        var session = SESSIONS.computeIfAbsent(player.getUUID(), id -> new Session());
+        long now = player.level().getGameTime();
+        if (holdsPlayer(player) || session.remaining <= 0
+                || (session.pose == ParkourPose.JUMP && now < session.resumeAt
+                        ? player.getY() <= session.jumpY + .48 : now < session.resumeAt)) return;
+        var contact = contact(player);
+        if (contact == null) return;
+        session.side = contact.side;
+        // Enter slide at the current position. An intentional mantle still uses the existing ledge route.
+        session.ledge = fromGlide ? null : Ledge.find(player, contact);
+        if (fromGlide) player.stopFallFlying();
+        if (session.ledge != null) {
+            pose(player, session, ParkourPose.HANG, now);
+            tickLedge(player, session, now);
+        } else {
+            var velocity = player.getDeltaMovement();
+            push(player, fromGlide ? new Vec3(0, Math.min(0, Math.max(velocity.y,-FALL_SPEED.get())), 0)
+                    : new Vec3(velocity.x, -FALL_SPEED.get(), velocity.z));
+            pose(player, session, ParkourPose.SLIDE, now);
+        }
+    }
+
     public static void jump(ServerPlayer player, float strafe, float forward) {
         var session = SESSIONS.get(player.getUUID());
-        if (session == null || player.onGround() || !eligible(player) || !ENABLED.get()
+        if (session == null || player.onGround() || player.isFallFlying() || !eligible(player) || !ENABLED.get()
                 || !Float.isFinite(strafe) || !Float.isFinite(forward)
                 || Math.abs(strafe) > 1 || Math.abs(forward) > 1) return;
         long now = player.level().getGameTime();
@@ -190,7 +257,7 @@ public final class WallSlide {
     }
 
     private static boolean eligible(ServerPlayer p) {
-        if (p.isSpectator() || p.getAbilities().flying || p.isFallFlying()
+        if (p.isSpectator() || p.getAbilities().flying
                 || p.isPassenger() || p.isInWaterOrBubble() || p.isInLava() || p.onClimbable()
                 || p.isUsingItem() || p.hurtTime > 0 || RollController.busy(p.getUUID())) return false;
         return !AttackMovement.committed(p.getUUID()) && !HeavyAirLock.active(p);
@@ -215,7 +282,7 @@ public final class WallSlide {
             for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(probe.minX), Mth.floor(probe.minY),
                     Mth.floor(probe.minZ), Mth.floor(probe.maxX - 1e-7), Mth.floor(probe.maxY - 1e-7),
                     Mth.floor(probe.maxZ - 1e-7))) {
-                if ((topBlock == null || pos.getY() > topBlock.getY())
+                if ((topBlock == null || pos.getY() > topBlock.getY()) && level.hasChunkAt(pos)
                         && level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) topBlock = pos.immutable();
             }
             if (topBlock != null) return new Contact(side, topBlock);

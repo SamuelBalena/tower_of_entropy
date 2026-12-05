@@ -1,0 +1,25 @@
+{
+  "biome": "towerofentropy:dungeon_primordial_jungle",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 65,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:grass_block",
+  "cave": "minecraft:moss_block",
+  "amplified": true,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:spider",
+    "minecraft:creeper",
+    "minecraft:zombie",
+    "minecraft:skeleton",
+    "minecraft:parrot"
+  ],
+  "boss": {
+    "type": "minecraft:ravager",
+    "size": 1,
+    "health": 130,
+    "damage": 10
+  }
+}

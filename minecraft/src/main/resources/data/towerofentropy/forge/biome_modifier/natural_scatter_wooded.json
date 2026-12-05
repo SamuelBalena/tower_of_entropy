@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:old_growth_pine_taiga",
+    "towerofentropy:primordial_forest"
+  ],
+  "features": [
+    "towerofentropy:natural_ancestral_forest_micro",
+    "towerofentropy:natural_ancestral_forest_meso"
+  ],
+  "step": "vegetal_decoration"
+}

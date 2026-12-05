@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "towerofentropy:enchanted_lakes"
+  ],
+  "features": [
+    "towerofentropy:natural_swamp_micro",
+    "towerofentropy:natural_swamp_meso"
+  ],
+  "step": "vegetal_decoration"
+}

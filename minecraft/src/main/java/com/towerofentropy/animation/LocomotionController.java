@@ -51,7 +51,7 @@ public final class LocomotionController {
         return player.isAlive()&&!player.isSpectator()&&!player.isCrouching()
             &&!player.isInWaterOrBubble()&&!player.isInLava()&&!player.onClimbable()&&!player.isPassenger()
             &&!player.isFallFlying()&&!player.getAbilities().flying
-            &&player.getPose()==Pose.STANDING&&!player.isUsingItem()&&!player.swinging&&player.hurtTime==0;
+            &&player.getPose()==Pose.STANDING&&!player.isUsingItem()&&!player.swinging;
     }
     public static void cancelAction(ServerPlayer player) {
         cancelAction(player,true);
@@ -94,6 +94,9 @@ public final class LocomotionController {
     public static void stop(ServerPlayer player) {
         com.towerofentropy.combat.RollController.cancel(player,"animation stopped");
         com.towerofentropy.combat.CombatController.cancel(player);
+        removeVisualSession(player);
+    }
+    private static void removeVisualSession(ServerPlayer player) {
         Session s = SESSIONS.remove(player.getUUID());
         if(s!=null&&ToeCpmPlugin.common!=null){var cancelled=s.actions.cancel();if(cancelled!=null)ToeCpmPlugin.common.playAnimation(Player.class,player,cancelled.animation,0);}
         if (s != null && s.attached && ToeCpmPlugin.common != null)
@@ -111,7 +114,7 @@ public final class LocomotionController {
         double forward = speed > 1e-8 ? (-Math.sin(yaw) * dx + Math.cos(yaw) * dz) / speed : 1;
         if(com.towerofentropy.combat.RollController.busy(player.getUUID()))forward=1; // Roll direction is authoritative, not a forward-Jog classification.
         boolean unsupported = !supported(player)
-            || speed > (com.towerofentropy.combat.RollController.busy(player.getUUID())?.8:.5); // Roll uses its stricter cumulative envelope as well.
+            || speed > com.towerofentropy.combat.RollController.maximumStep(player.getUUID());
         var previous = s.machine.state();
         var state = s.machine.update(new LocomotionStateMachine.Motion(speed, forward, unsupported));
         // A strafe/backstep may have left the observer in fallback before V arrived.
@@ -125,8 +128,7 @@ public final class LocomotionController {
                 if(combat!=null&&combat.attacking())LOG.info("TOE_A1 ATTACK_FALLBACK unsupported={} speed={} ground={} swing={} hurt={}",unsupported,speed,player.onGround(),player.swinging,player.hurtTime);
                 com.towerofentropy.combat.RollController.cancel(player,"locomotion fallback");
                 boolean independentSword = combat != null && combat.attacking()
-                    && com.towerofentropy.combat.CombatController.valid(player)
-                    && (!player.onGround() || !com.towerofentropy.combat.AttackMovement.committed(player.getUUID()));
+                    && com.towerofentropy.combat.CombatController.valid(player);
                 if (!independentSword) com.towerofentropy.combat.CombatController.cancel(player);
                 var cancelled=s.actions.cancel();
                 if(cancelled!=null){ToeCpmPlugin.common.playAnimation(Player.class,player,cancelled.animation,0);LOG.info("TOE_M001_3 ACTION_CANCEL {} fallback",cancelled);}
@@ -169,7 +171,10 @@ public final class LocomotionController {
             s.status = new Status(effective, s.attached, s.poseCommands, s.assignments, speed, forward,s.actionCommands);
         } catch (Exception ex) {
             LOG.error("TOE_M001_2 CONTROLLER_DISABLED_ON_ERROR", ex);
-            stop(player);
+            // The optional CPM registry has no authority over an accepted Polymesh strike.
+            if (combat!=null&&combat.attacking()&&com.towerofentropy.combat.CombatController.valid(player))
+                removeVisualSession(player);
+            else stop(player);
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { SESSIONS.remove(event.getEntity().getUUID()); }

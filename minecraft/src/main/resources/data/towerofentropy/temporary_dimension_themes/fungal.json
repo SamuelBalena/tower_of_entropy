@@ -1,0 +1,25 @@
+{
+  "biome": "towerofentropy:dungeon_fungal",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 54,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:mycelium",
+  "cave": "minecraft:mushroom_stem",
+  "amplified": false,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:zombie",
+    "minecraft:spider",
+    "minecraft:creeper",
+    "minecraft:skeleton",
+    "minecraft:slime"
+  ],
+  "boss": {
+    "type": "minecraft:spider",
+    "size": 1,
+    "health": 106,
+    "damage": 8
+  }
+}

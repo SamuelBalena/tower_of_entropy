@@ -1,0 +1,25 @@
+{
+  "biome": "towerofentropy:dungeon_drowned",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 74,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:sandstone",
+  "cave": "minecraft:prismarine",
+  "amplified": false,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:drowned",
+    "minecraft:guardian",
+    "minecraft:skeleton",
+    "minecraft:cod",
+    "minecraft:squid"
+  ],
+  "boss": {
+    "type": "minecraft:drowned",
+    "size": 1,
+    "health": 133,
+    "damage": 10
+  }
+}

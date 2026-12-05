@@ -16,3 +16,17 @@ Este fluxo vale para mods, dependências, shaders, terreno, conteúdo, animaçõ
 ## Geração principal
 
 As funcionalidades principais devem estar integradas e ativas por padrão no `runClient` habitual. Criar um mundo normalmente deve oferecer a geração consolidada. Presets de QA e legados são controles de desenvolvimento e reabertura. Antes de uma entrega de worldgen, valide a criação padrão pela interface real, registre os recursos efetivamente carregados e preserve os saves anteriores.
+
+## Interface, cartografia e equipamento
+
+Use referências oficiais como base para comparar capturas reais da instância jogável. Em mudanças de capacidade ou equipamento, registre os índices persistidos, valide um save anterior em cópia e teste concessões iniciais com um personagem novo. Para cartografia, registre a resolução interna e o consumo do cache em disco junto com os benchmarks em janela.
+
+Apresente atributos do personagem como inteiros na interface. Preserve a precisão dos valores usados pelo gameplay e mostre pelo menos um ponto de vida enquanto ela for positiva. Use textos arcanos sem sombra.
+
+### Política obrigatória de tipografia e interfaces
+
+Use fontes Bold verdadeiras em todas as interfaces personalizadas do Tower of Entropy. Renderize cada texto uma vez, sem sombra, contorno artificial ou repetição de glifos para simular negrito. Reuse `ArcaneFont` em HUDs, telas, widgets e indicadores novos.
+
+Use os algarismos arábicos de 0 a 9 para níveis RPG. Reserve algarismos romanos para usos aprovados explicitamente.
+
+Priorize a legibilidade. Preserve as fontes aprovadas e evite adicionar divisórias, molduras, ornamentos, sombras ou outros elementos decorativos sem solicitação.

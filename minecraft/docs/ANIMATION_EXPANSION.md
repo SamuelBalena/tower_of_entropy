@@ -1,5 +1,7 @@
 # Expansão das animações do Steve
 
+Para autoria dentro do jogo, veja o [Tower Animation Studio com até 32 poses](A007_ANIMATION_EDITOR_EXPANSION.md).
+
 19 de novembro de 2026
 
 ## Resultado

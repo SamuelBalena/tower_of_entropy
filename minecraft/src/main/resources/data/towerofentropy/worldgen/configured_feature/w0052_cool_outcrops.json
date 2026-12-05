@@ -9,24 +9,6 @@
       "entries": [
         {
           "data": {
-            "Name": "towerofentropy:rime_outcrop"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:gloam_outcrop"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:azure_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
             "Name": "towerofentropy:slate_pebbles"
           },
           "weight": 1

@@ -9,7 +9,7 @@ public final class DirectionalSprint {
     private DirectionalSprint() {}
 
     public static boolean canStart(boolean vanilla, LocalPlayer player) {
-        return vanilla || (CombatSprint.down(Minecraft.getInstance().options.keySprint)
+        return vanilla || (Minecraft.getInstance().options.keySprint.isDown()
                 && (sidewaysOrBackward(player.input, player) || player.isUnderWater() && aquaticImpulse(player.input)));
     }
 

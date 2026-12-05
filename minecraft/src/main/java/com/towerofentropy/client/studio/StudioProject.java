@@ -8,6 +8,8 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
                      int frames, int fps, boolean loop, List<Key> keys, Origin origin) {
     enum Curve { LINEAR, STEP, SMOOTH }
     enum Origin { NEW, IMPORTED, DUPLICATED }
+    static final int MAX_POSES = 32;
+    static final String POSE_LIMIT = "Limite de 32 poses · edite uma pose existente ou remova uma chave";
 
     StudioProject(int schema, String name, String model, String skeleton, boolean idle,
                   int frames, int fps, boolean loop, List<Key> keys) {
@@ -55,19 +57,39 @@ record StudioProject(int schema, String name, String model, String skeleton, boo
             copy.removeIf(key -> key.bone.equals(next.bone) && key.frame == next.frame);
             copy.add(next);
         }
-        return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, copy, origin);
+        return withEditedKeys(copy);
     }
 
     StudioProject withPose(int at, java.util.Map<String, Transform> pose) {
+        return withPose(at, pose, null);
+    }
+
+    StudioProject withPose(int at, java.util.Map<String, Transform> pose, Curve curve) {
         var copy = new ArrayList<Key>(keys.size() + pose.size());
         var pending = new java.util.HashMap<>(pose);
         for (var key : keys) {
             Transform value = key.frame == at ? pending.remove(key.bone) : null;
-            copy.add(value == null ? key : new Key(key.bone, at, value, key.curve));
+            copy.add(value == null ? key : new Key(key.bone, at, value, curve == null ? key.curve : curve));
         }
-        pending.forEach((bone, value) -> copy.add(new Key(bone, at, value, Curve.LINEAR)));
+        pending.forEach((bone, value) -> copy.add(new Key(bone, at, value, curve == null ? Curve.LINEAR : curve)));
+        return withEditedKeys(copy);
+    }
+
+    StudioProject withoutPose(int frame) {
+        return withEditedKeys(keys.stream().filter(key -> key.frame != frame).toList());
+    }
+
+    private StudioProject withEditedKeys(List<Key> copy) {
         if (copy.size() > 6000) throw new IllegalArgumentException("Limite de 6.000 chaves");
+        long poses = copy.stream().mapToInt(Key::frame).distinct().count();
+        if (poses > MAX_POSES && poses > poseCount()) throw new IllegalArgumentException(POSE_LIMIT);
         return new StudioProject(schema, name, model, skeleton, idle, frames, fps, loop, copy, origin);
+    }
+
+    int poseCount() { return (int) keys.stream().mapToInt(Key::frame).distinct().count(); }
+
+    boolean acceptsPose(int frame) {
+        return poseCount() < MAX_POSES || keys.stream().anyMatch(key -> key.frame == frame);
     }
 
     StudioProject retime(int duration, int rate, boolean idleReference) {

@@ -23,7 +23,10 @@ public final class ExclusiveOverworld extends BiomeSource {
             .flatXmap(ExclusiveOverworld::validateRegions, ExclusiveOverworld::validateRegions);
     private static final Codec<ExclusiveOverworld> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BiomeSource.CODEC.fieldOf("base").forGetter(source -> source.base),
-            REGISTRY.fieldOf("regions").forGetter(source -> source.regions)).apply(instance, ExclusiveOverworld::new));
+            REGISTRY.fieldOf("regions").forGetter(source -> source.regions),
+            Codec.intRange(0, 12000).optionalFieldOf("surface_biome_target_extent", 0).forGetter(source -> source.extent),
+            Codec.unboundedMap(Codec.STRING, Biome.CODEC).optionalFieldOf("caves", Map.of())
+                    .forGetter(source -> source.caves)).apply(instance, ExclusiveOverworld::new));
     private static final DeferredRegister<Codec<? extends BiomeSource>> SOURCES =
             DeferredRegister.create(Registries.BIOME_SOURCE, "towerofentropy");
 
@@ -40,16 +43,23 @@ public final class ExclusiveOverworld extends BiomeSource {
 
     private final BiomeSource base;
     private final Map<String, Holder<Biome>> regions;
+    private final Map<String, Holder<Biome>> caves;
+    private final int extent;
 
-    private ExclusiveOverworld(BiomeSource base, Map<String, Holder<Biome>> regions) {
+    private ExclusiveOverworld(BiomeSource base, Map<String, Holder<Biome>> regions, int extent,
+                               Map<String, Holder<Biome>> caves) {
         this.base = base;
         this.regions = Map.copyOf(regions);
+        this.extent = extent;
+        this.caves = Map.copyOf(caves);
     }
 
     static boolean isRegion(String name) { return REGIONS.contains(name); }
 
     public static void register(IEventBus bus) {
         SOURCES.register(bus);
+        CaveDensity.register(bus);
+        CaveDecoration.register(bus);
     }
 
     @Override
@@ -59,15 +69,24 @@ public final class ExclusiveOverworld extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(base.possibleBiomes().stream(), REGIONS.stream().map(regions::get)).distinct();
+        return Stream.concat(Stream.concat(base.possibleBiomes().stream(), REGIONS.stream().map(regions::get)),
+                caves.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue)).distinct();
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        if (!caves.isEmpty() && y < 9) {
+            var cave = CaveRegions.sample(x * 4, y * 4, z * 4, sampler.temperature());
+            if (cave != null) {
+                var biome = caves.get(cave.biome().id);
+                if (biome != null) return biome;
+            }
+        }
         Holder<Biome> original = base.getNoiseBiome(x, y, z, sampler);
         if (y < 12) return original;
         ResourceLocation key = original.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
         if (key == null || !key.getNamespace().equals("minecraft")) return original;
+        if (extent >= 400) return macroBiome(original, key.getPath(), x, z, sampler);
         // Quart coordinates. The smooth warp keeps coherent stands across chunk seams.
         int patchX = Math.floorDiv(x + (int) (11 * Mth.sin(z * 0.061F)), 54);
         int patchZ = Math.floorDiv(z + (int) (11 * Mth.sin(x * 0.054F)), 54);
@@ -86,5 +105,42 @@ public final class ExclusiveOverworld extends BiomeSource {
             default -> null;
         };
         return replacement == null ? original : regions.get(replacement);
+    }
+
+    private Holder<Biome> macroBiome(Holder<Biome> original, String id, int x, int z, Climate.Sampler sampler) {
+        if (id.contains("ocean") || id.contains("river") || id.contains("beach") || id.equals("stony_shore")
+                || id.equals("desert") || id.equals("ice_spikes") || id.equals("badlands")
+                || id.equals("snowy_slopes") || id.endsWith("_peaks") || id.endsWith("_caves") || id.equals("deep_dark"))
+            return original;
+        int width = extent / 4;
+        int warpedX = x + (int)(width * (.12 * Math.sin(z * .010) + .05 * Math.sin(z * .027)));
+        int warpedZ = z + (int)(width * (.12 * Math.sin(x * .008) + .05 * Math.sin(x * .023)));
+        int cellX = Math.floorDiv(warpedX, width), cellZ = Math.floorDiv(warpedZ, width);
+        long nearest = Long.MAX_VALUE, region = 0;
+        int centerX = 0, centerZ = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            int cx = cellX + dx, cz = cellZ + dz;
+            long hash = RandomSupport.mixStafford13(cx * 341873128712L ^ cz * 132897987541L);
+            int px = cx * width + width / 4 + (int)(hash & 255) * width / 512;
+            int pz = cz * width + width / 4 + (int)(hash >>> 8 & 255) * width / 512;
+            long vx = (long)warpedX - px, vz = (long)warpedZ - pz;
+            long distance = vx * vx + vz * vz;
+            if (distance < nearest) {
+                nearest = distance;
+                region = hash;
+                centerX = px;
+                centerZ = pz;
+            }
+        }
+        if (nearest > (long)width * width * .27 && (id.equals("plains") || id.equals("taiga")
+                || id.equals("savanna") || id.equals("snowy_plains") || id.equals("meadow") || id.equals("swamp")))
+            return original;
+        var climate = new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(centerX * 4, 64, centerZ * 4);
+        double heat = sampler.temperature().compute(climate), damp = sampler.humidity().compute(climate);
+        int pick = (int)Long.remainderUnsigned(RandomSupport.mixStafford13(region ^ Math.round(damp * 65536)), 7);
+        String theme = heat < -.42 ? (pick % 2 == 0 ? "silver_forest" : "crystal_valley")
+                : heat > .46 ? (damp > .15 ? "primordial_forest" : "amber_forest")
+                : damp > .45 ? (pick % 2 == 0 ? "enchanted_lakes" : "primordial_forest") : REGIONS.get(pick);
+        return regions.get(theme);
     }
 }

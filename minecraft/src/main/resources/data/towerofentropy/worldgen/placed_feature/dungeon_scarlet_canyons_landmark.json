@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_scarlet_canyons_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  16
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

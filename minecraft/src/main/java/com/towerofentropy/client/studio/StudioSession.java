@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 final class StudioSession {
-    private record State(StudioProject project, Map<String, StudioProject.Transform> edits) {}
+    private record State(StudioProject project, Map<String, StudioProject.Transform> edits, double frame) {}
     StudioProject project;
     final Map<String, StudioProject.Transform> edits = new HashMap<>();
     double frame;
@@ -18,17 +18,14 @@ final class StudioSession {
     private StudioProject saved;
     private StudioProject indexed;
     private final Map<String, List<StudioProject.Key>> tracks = new HashMap<>();
+    private List<Integer> poses = List.of();
 
     StudioSession(StudioProject project) { this.project = saved = project; }
     boolean dirty() { return !project.equals(saved) || !edits.isEmpty(); }
     void saved(StudioProject snapshot) { saved = snapshot; }
     void recovered() { saved = null; }
     StudioProject recoverySnapshot() {
-        var result = project;
-        int at = (int) Math.round(frame);
-        for (var entry : edits.entrySet())
-            result = result.replace(null, new StudioProject.Key(entry.getKey(), at, entry.getValue(), currentCurve(entry.getKey())));
-        return result;
+        return edits.isEmpty() ? project : project.withPose((int) Math.round(frame), edits);
     }
     void pastePose(Map<String, StudioProject.Transform> pose) {
         var next = project.withPose((int) Math.round(frame), pose);
@@ -40,13 +37,7 @@ final class StudioSession {
     StudioProject.Transform transform(String bone) {
         var edited = edits.get(bone);
         if (edited != null) return edited;
-        if (indexed != project) {
-            tracks.clear();
-            for (var key : project.keys()) tracks.computeIfAbsent(key.bone(), ignored -> new java.util.ArrayList<>()).add(key);
-            indexed = project;
-        }
-        var keys = tracks.get(bone);
-        if (keys == null) return StudioProject.Transform.IDENTITY;
+        var keys = track(bone);
         int low = 0, high = keys.size();
         while (low < high) {
             int middle = (low + high) >>> 1;
@@ -55,7 +46,16 @@ final class StudioSession {
         }
         return StudioProject.interpolate(low == 0 ? null : keys.get(low - 1), low == keys.size() ? null : keys.get(low), frame);
     }
-    private State snapshot() { return new State(project, Map.copyOf(edits)); }
+    private void index() {
+        if (indexed == project) return;
+        tracks.clear();
+        for (var key : project.keys()) tracks.computeIfAbsent(key.bone(), ignored -> new java.util.ArrayList<>()).add(key);
+        poses = project.keys().stream().map(StudioProject.Key::frame).distinct().sorted().toList();
+        indexed = project;
+    }
+    List<Integer> poses() { index(); return poses; }
+    List<StudioProject.Key> track(String bone) { index(); return tracks.getOrDefault(bone, List.of()); }
+    private State snapshot() { return new State(project, Map.copyOf(edits), frame); }
     void checkpoint() {
         undo.push(snapshot());
         if (undo.size() > 48) undo.removeLast();
@@ -69,7 +69,7 @@ final class StudioSession {
         project = state.project;
         edits.clear();
         edits.putAll(state.edits);
-        frame = Math.min(frame, project.frames());
+        frame = state.frame;
         playing = false;
     }
     void seek(double at) {
@@ -95,18 +95,26 @@ final class StudioSession {
         else { frame = project.frames(); playing = false; }
     }
     void edit(String bone, StudioProject.Transform value) {
+        if (!project.acceptsPose((int) Math.round(frame))) throw new IllegalArgumentException(StudioProject.POSE_LIMIT);
         playing = false;
-        edits.put(bone, value);
-        if (autoKey) key(bone, currentCurve(bone));
-    }
-    void key(String bone, StudioProject.Curve curve) {
-        project = project.replace(null, new StudioProject.Key(bone, (int) Math.round(frame), transform(bone), curve));
-        edits.remove(bone);
+        if (autoKey) {
+            project = project.replace(null, new StudioProject.Key(bone, (int) Math.round(frame), value, currentCurve(bone)));
+            edits.remove(bone);
+        } else {
+            if (project.keys().size() + edits.size() >= 6000) {
+                var pending = new HashMap<>(edits);
+                pending.put(bone, value);
+                project.withPose((int) Math.round(frame), pending);
+            }
+            edits.put(bone, value);
+        }
     }
     void captureEdits() {
         if (edits.isEmpty()) return;
+        var next = recoverySnapshot();
         checkpoint();
-        for (String bone : List.copyOf(edits.keySet())) key(bone, currentCurve(bone));
+        project = next;
+        edits.clear();
     }
     private StudioProject.Curve currentCurve(String bone) {
         int at = (int) Math.round(frame);

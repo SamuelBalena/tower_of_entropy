@@ -32,6 +32,7 @@ if (project.hasProperty('toeA11Test')) sourceSets.main.java.srcDir 'validation/a
 if (project.hasProperty('toeA1Test')) sourceSets.main.java.srcDir 'validation/a1/java'
 if (project.hasProperty('toeR4Test')) sourceSets.main.java.srcDir 'validation/r4/java'
 if (project.hasProperty('toeRollTest')) sourceSets.main.java.srcDir 'validation/roll/java'
+if (project.hasProperty('toePlacementTest')) sourceSets.main.java.srcDir 'validation/placement/java'
 if (project.hasProperty('toeQA') && ['toeR1','toeR1FullMotion','toeR2','toeR3','toeR31'].any { project.hasProperty(it) }) throw new GradleException('QA requires its isolated profile.');
 if (project.hasProperty('toeQA')) {
     sourceSets.main.java.srcDir 'experiments/m002_r3_qa/java'
@@ -103,6 +104,9 @@ minecraft {
         // applies to all the run configs below
         configureEach {
             workingDirectory project.file('run')
+            if (project.hasProperty('toeGatheringTrace')) property 'toe.gathering.trace', 'true'
+            if (project.hasProperty('toeSwordSweepDebug')) property 'toe.combat.sweepDebug', 'true'
+            if (project.hasProperty('toeSwordSweepTrace')) property 'toe.combat.sweepTrace', 'true'
             if (project.hasProperty('toeGlobalTest')) { workingDirectory project.file('run-global'); property 'toe.global.test','true' }
             if (project.hasProperty('toeGlobalFresh')) property 'toe.global.session','two'
             if (project.hasProperty('toeGlobalCoverage')) {
@@ -392,9 +396,55 @@ minecraft {
         }
 
         client {
+            if (project.hasProperty('toePlacementTest')) {
+                workingDirectory project.file('run-placement-qa')
+                if (!project.hasProperty('toeD008SoundQa')) property 'toe.placement.test', 'true'
+                if (project.hasProperty('toeTemporaryDimensionQa')) property 'toe.temporary.qa', 'true'
+                if (project.hasProperty('toeTemporaryDimensionReopen')) {
+                    property 'toe.temporary.reopen', project.property('toeTemporaryDimensionReopen').toString()
+                }
+                if (project.hasProperty('toeMacroWorldQa')) property 'toe.macro.world.qa', 'true'
+                if (project.hasProperty('toeMacroWorldSmoke')) property 'toe.macro.world.smoke', 'true'
+                if (project.hasProperty('toeD008WorldQa')) {
+                    property 'toe.macro.world.qa', 'true'
+                    property 'toe.macro.world.smoke', 'true'
+                    property 'toe.d008.world.qa', 'true'
+                }
+                if (project.hasProperty('toeReleaseGallery')) property 'toe.release.gallery', 'true'
+                if (project.hasProperty('toeMacroWorldReopen')) property 'toe.macro.world.reopen', 'true'
+                if (project.hasProperty('toeD008LegacySave')) {
+                    property 'toe.macro.world.qa', 'true'
+                    property 'toe.macro.world.reopen', 'true'
+                    property 'toe.d008.legacy.save', project.property('toeD008LegacySave').toString()
+                }
+                if (project.hasProperty('toeD008VisualQa')) property 'toe.d008.visual.qa', 'true'
+                if (project.hasProperty('toeD008SoundQa')) property 'toe.d008.sound.qa', 'true'
+                if (project.hasProperty('toeD009Qa') || project.hasProperty('toeD011Qa')) {
+                    property 'toe.macro.world.qa', 'true'
+                    property 'toe.d009.qa', 'true'
+                    if (project.hasProperty('toeD011Qa')) property 'toe.d011.qa', 'true'
+                }
+                if (project.hasProperty('toeD010Qa') || project.hasProperty('toeBalanceQa')) {
+                    property 'toe.macro.world.qa', 'true'
+                    property 'toe.d010.qa', 'true'
+                    if (project.hasProperty('toeBalanceQa')) property 'toe.balance.qa', 'true'
+                }
+                if (project.hasProperty('toeMacroWorldGallery')) property 'toe.macro.world.gallery', 'true'
+                if (project.hasProperty('toePlacementMigration')) property 'toe.placement.migration', 'true'
+                if (project.hasProperty('toeBeltMigration')) property 'toe.belt.migration', 'true'
+                if (project.hasProperty('toeBeltLifecycle')) property 'toe.belt.lifecycle', 'true'
+                if (project.hasProperty('toeEquipmentCapture')) property 'toe.equipment.capture', 'true'
+                if (project.hasProperty('toePlacementKitClass')) {
+                    property 'toe.placement.kitClass', project.property('toePlacementKitClass').toString()
+                }
+                if (project.hasProperty('toePlacementElytra')) property 'toe.placement.elytra', 'true'
+                args '--width', '1280', '--height', '720'
+            }
             if (project.hasProperty('toeR4Test')) property 'toe.r4.test', 'true'
             if (project.hasProperty('toeR4Restart')) property 'toe.r4.restart', 'true'
             if (project.hasProperty('toeRollTest')) property 'toe.roll.test', 'true'
+            if (project.hasProperty('toeRollReport')) property 'toe.roll.report', project.property('toeRollReport').toString()
+            if (project.hasProperty('toeRollInputQa')) property 'toe.roll.input.qa', 'true'
             if (project.hasProperty('toeRollRestart')) property 'toe.roll.restart', 'true'
             if (project.hasProperty('toeRollUpgrade')) property 'toe.roll.upgrade', 'true'
             if (project.hasProperty('toeQA')) {
@@ -469,6 +519,13 @@ minecraft {
 
 tasks.matching { it.name == 'runClient' }.configureEach {
     dependsOn 'createSrgToMcp'
+    if (project.hasProperty('toePlacementTest')) doFirst {
+        def options = project.file('run-placement-qa/options.txt')
+        if (!options.exists()) {
+            options.parentFile.mkdirs()
+            options.text = 'onboardAccessibility:false\nfullscreen:false\n'
+        }
+    }
 }
 
 // Include resources generated by data generators.
@@ -568,8 +625,19 @@ tasks.register('prepareWallPrototypesR3', Exec) {
 tasks.named('processResources').configure { dependsOn 'prepareWallPrototypesR3' }
 
 apply from: 'gradle/run-client-shaders.gradle'
+apply from: 'gradle/external-mods.gradle'
 
 repositories {
+    flatDir {
+        dirs '.downloads/toe-integrations'
+        content { includeGroup 'toe.infiniverse.local' }
+        content { includeGroup 'toe.tumbleweed.local' }
+        content { includeGroup 'toe.footsteps.local' }
+    }
+    maven {
+        url 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
     flatDir { dirs 'dependencies/cpm' }
     if (project.hasProperty('toeR1FullMotion')) flatDir { dirs '.downloads/m002_r1' }
     flatDir { dirs '.downloads/m002_r2' }
@@ -590,6 +658,32 @@ dependencies {
     // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    def infiniverseLock = new groovy.json.JsonSlurper().parse(file('gradle/infiniverse.lock.json'))
+    def infiniverse = file(".downloads/toe-integrations/${infiniverseLock.file}")
+    if (infiniverse.isFile()) {
+        def sha512 = java.security.MessageDigest.getInstance('SHA-512').digest(infiniverse.bytes).encodeHex().toString()
+        if (sha512 != infiniverseLock.sha512) {
+            throw new GradleException('Infiniverse 1.20.1 failed SHA-512 verification.')
+        }
+        implementation fg.deobf('toe.infiniverse.local:infiniverse-1.20.1:1.0.0.5')
+    } else {
+        implementation fg.deobf('curse.maven:infiniverse-568341:4597298')
+    }
+    def tumbleweed = file('.downloads/toe-integrations/tumbleweed-forge-1.20.1-0.5.5.jar')
+    if (tumbleweed.isFile()) {
+        def expected = '7f00bba1fe340f52428263e9f12db5a7674ae055ce218dc71d828d5ff1413258e7043d92ce624e6246e607a9f119418d62f66f8b550d934c05834dc96c213fee'
+        def actual = java.security.MessageDigest.getInstance('SHA-512').digest(tumbleweed.bytes).encodeHex().toString()
+        if (actual != expected) throw new GradleException('Tumbleweed 0.5.5 failed SHA-512 verification.')
+        runtimeOnly fg.deobf('toe.tumbleweed.local:tumbleweed-forge-1.20.1:0.5.5')
+    }
+    def footstepsLock = new groovy.json.JsonSlurper().parse(file('gradle/presence-footsteps.lock.json'))
+    def footsteps = file(".downloads/toe-integrations/${footstepsLock.file}")
+    def wantsClient = gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runClient' }
+    if (wantsClient && !project.hasProperty('toeDisablePresenceFootsteps') && footsteps.isFile()) {
+        def actual = java.security.MessageDigest.getInstance('SHA-512').digest(footsteps.bytes).encodeHex().toString()
+        if (actual != footstepsLock.sha512) throw new GradleException('Presence Footsteps failed SHA-512 verification.')
+        runtimeOnly fg.deobf('toe.footsteps.local:PresenceFootsteps:1.20.1-1.9.1-beta.1')
+    }
     // Local official CPM release, remapped by ForgeGradle for the dev runtime.
     // A dependency only: never embedded in the Tower of Entropy JAR.
     implementation fg.deobf('local:CustomPlayerModels:1.20-0.6.26a')

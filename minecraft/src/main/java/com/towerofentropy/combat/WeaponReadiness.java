@@ -12,7 +12,6 @@ import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
@@ -31,11 +30,10 @@ import net.minecraftforge.fml.common.Mod;
 public final class WeaponReadiness {
     public enum WeaponState { SHEATHED, DRAWING, DRAWN, SHEATHING }
     public enum ThreatMode { EXPLORATION, ARMED, COMBAT }
-    private static final int TRANSITION_TICKS = 6, SCAN_TICKS = 5;
+    public static final int TRANSITION_TICKS = 6;
+    private static final int SCAN_TICKS = 5;
     private static final double THREAT_RADIUS = 24;
     private static final UUID SPEED_ID = UUID.fromString("8debd63c-858f-4b46-bcb4-5b5eb5488712");
-    private static final AttributeModifier SPEED = new AttributeModifier(SPEED_ID, "TOE combat travel", -.05,
-            AttributeModifier.Operation.MULTIPLY_TOTAL);
     private static final Map<UUID, Session> PLAYERS = new HashMap<>();
 
     private static final EntityTypeTest<net.minecraft.world.entity.Entity, Mob> MOBS = EntityTypeTest.forClass(Mob.class);
@@ -67,28 +65,28 @@ public final class WeaponReadiness {
     private WeaponReadiness() {}
 
     public static boolean canUse(ServerPlayer player, InteractionHand hand) {
-        if (hand == InteractionHand.OFF_HAND) return !WeaponTags.isWeapon(player.getOffhandItem());
-        return !WeaponTags.isWeapon(EffectiveEquipment.selected(player)) || posture(player) == WeaponState.DRAWN;
+        if (hand == InteractionHand.OFF_HAND) return !WeaponTags.isEquippedWeapon(player.getOffhandItem());
+        return !WeaponTags.isEquippedWeapon(EffectiveEquipment.selected(player)) || posture(player) == WeaponState.DRAWN;
     }
 
     public static WeaponState posture(ServerPlayer player) {
         var s = PLAYERS.get(player.getUUID());
         return s != null && s.equipped == EffectiveEquipment.selected(player)
-                && s.slot == player.getInventory().selected ? s.weapon : WeaponState.SHEATHED;
+                && s.slot == com.towerofentropy.inventory.QuickSlots.WEAPON ? s.weapon : WeaponState.SHEATHED;
     }
 
     public static ThreatMode threat(ServerPlayer player) {
         var s = PLAYERS.get(player.getUUID());
-        return s != null && s.equipped == EffectiveEquipment.selected(player) && s.slot == player.getInventory().selected
+        return s != null && s.equipped == EffectiveEquipment.selected(player) && s.slot == com.towerofentropy.inventory.QuickSlots.WEAPON
                 ? s.threat : ThreatMode.EXPLORATION;
     }
 
     private static Session equipment(ServerPlayer p) {
         var s = PLAYERS.computeIfAbsent(p.getUUID(), ignored -> new Session(p));
         ItemStack equipped = EffectiveEquipment.selected(p);
-        int slot = p.getInventory().selected;
-        if (s.equipped != equipped || s.slot != slot || (s.weapon != WeaponState.SHEATHED && !WeaponTags.isWeapon(equipped))) {
-            if (WeaponTags.isWeapon(s.equipped)) CombatController.cancel(p);
+        int slot = com.towerofentropy.inventory.QuickSlots.WEAPON;
+        if (s.equipped != equipped || s.slot != slot || (s.weapon != WeaponState.SHEATHED && !WeaponTags.isEquippedWeapon(equipped))) {
+            if (WeaponTags.isEquippedWeapon(s.equipped)) CombatController.cancel(p);
             s.equipped = equipped;
             s.slot = slot;
             s.weapon = WeaponState.SHEATHED;
@@ -98,14 +96,19 @@ public final class WeaponReadiness {
     }
 
     public static void toggle(ServerPlayer p) {
+        com.towerofentropy.rpg.Gathering.cancel(p);
         var diagnostics = CombatDiagnostics.of(p);
         if (diagnostics != null) diagnostics.toggleRequest();
         if (!p.isAlive() || p.isSpectator() || p.containerMenu != p.inventoryMenu || p.isUsingItem()
-                || RollController.busy(p.getUUID()) || WallSlide.holdsPlayer(p)) return;
+                || p.isFallFlying() || RollController.busy(p.getUUID()) || WallSlide.holdsPlayer(p)) return;
         var attack = CombatController.status(p.getUUID());
         if (attack != null && attack.attacking()) return;
         var s = equipment(p);
-        if (!WeaponTags.isWeapon(s.equipped) || s.weapon == WeaponState.DRAWING || s.weapon == WeaponState.SHEATHING) return;
+        if (!WeaponTags.isEquippedWeapon(s.equipped)) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("toe.weapon.missing"),true);
+            return;
+        }
+        if (s.weapon == WeaponState.DRAWING || s.weapon == WeaponState.SHEATHING) return;
         s.weapon = s.weapon == WeaponState.DRAWN ? WeaponState.SHEATHING : WeaponState.DRAWING;
         if (diagnostics != null) diagnostics.toggleAccepted();
         WeaponBlockProtection.abort(p);
@@ -167,9 +170,8 @@ public final class WeaponReadiness {
         if (diagnostics != null) diagnostics.state();
         if (combatChanged) {
             var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (speed != null) {
-                if (next == ThreatMode.COMBAT) speed.addTransientModifier(SPEED);
-                else speed.removeModifier(SPEED_ID);
+            if (speed != null && speed.getModifier(SPEED_ID) != null) {
+                speed.removeModifier(SPEED_ID);
                 if (diagnostics != null) diagnostics.speedChange();
                 p.level().getProfiler().incrementCounter("toeCombatSpeedChange");
             }
@@ -182,7 +184,7 @@ public final class WeaponReadiness {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void use(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() instanceof ServerPlayer p && !canUse(p, event.getHand())) {
+        if (event.getEntity() instanceof ServerPlayer p && !EffectiveEquipment.canUse(p, event.getHand())) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
             event.setCanceled(true);
         }
@@ -190,7 +192,7 @@ public final class WeaponReadiness {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer p && !canUse(p, event.getHand())) event.setUseItem(Event.Result.DENY);
+        if (event.getEntity() instanceof ServerPlayer p && !EffectiveEquipment.canUse(p, event.getHand())) event.setUseItem(Event.Result.DENY);
     }
 
     private static void reset(ServerPlayer p, boolean notify) {

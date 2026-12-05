@@ -90,6 +90,12 @@ public final class CameraInput {
 
     @Mod.EventBusSubscriber(modid = "towerofentropy", value = Dist.CLIENT)
     public static final class InGame {
+        @SubscribeEvent
+        public static void enter(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
+            Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            ShoulderCamera.reset();
+        }
+
         private static final ZoomKey IN = new ZoomKey(), OUT = new ZoomKey();
         @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent event) {

@@ -62,7 +62,7 @@ public final class GlobalRuntimeTest {
             if(ticks==218)check("packaged_sword_animation",ClientCombatState.clip().equals("sword")&&PlayerRendererR3.controller().getAnimationName().equals("UAL_sword"),"server intent -> client timeline -> packaged model");
             if(ticks==260){rollX=mc.player.getX();rollZ=mc.player.getZ();ActionNetwork.requestRoll(0,1);}
             if(ticks==268)check("packaged_roll_animation",ClientRollMotion.busy()&&PlayerRendererR3.controller().getAnimationName().equals("UAL_roll"),"server validated Roll");
-            if(ticks==300){double distance=Math.hypot(mc.player.getX()-rollX,mc.player.getZ()-rollZ);check("packaged_roll_distance",Math.abs(distance-2.5)<.08&&!ClientRollMotion.busy(),"distance="+distance);}
+            if(ticks==300){double distance=Math.hypot(mc.player.getX()-rollX,mc.player.getZ()-rollZ);check("packaged_roll_distance",Math.abs(distance-RollRules.DISTANCE)<.08&&!ClientRollMotion.busy(),"distance="+distance);}
         }
         if(ticks==(Boolean.getBoolean("toe.global.packaged")&&visit==0?320:200)){
             check("visit_"+visit+"_skin_switch",PlayerRendererR3.drawCalls>before,"R3 resumes after Slim fallback");

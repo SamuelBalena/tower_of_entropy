@@ -33,7 +33,10 @@ import net.minecraftforge.registries.DeferredRegister;
 
 public final class ReforgedBiomes {
     private static final ResourceLocation EXCLUSIVE = id("exclusive_overworld");
+    private static final ResourceLocation MACRO = id("macro_overworld");
     private static final ResourceLocation REINFORCED = id("biomes_reinforced");
+    private static final net.minecraft.tags.TagKey<Biome> REDUCED_TREE_DENSITY =
+            net.minecraft.tags.TagKey.create(Registries.BIOME,id("reduced_tree_density"));
     private static final String REINFORCED_PATH = "reinforced/";
     static final ResourceLocation SETTINGS = id("biomes_reforged");
     private static final ResourceKey<net.minecraft.core.Registry<Profile>> PROFILES =
@@ -66,17 +69,22 @@ public final class ReforgedBiomes {
 
     static boolean active(Level level, ChunkGenerator generator) {
         return level.dimension() == Level.OVERWORLD && generator instanceof NoiseBasedChunkGenerator noise
-                && noise.generatorSettings().unwrapKey().filter(key -> (key.location().equals(SETTINGS) || key.location().equals(REINFORCED) || key.location().equals(EXCLUSIVE))).isPresent();
+                && noise.generatorSettings().unwrapKey().filter(key -> (key.location().equals(SETTINGS) || key.location().equals(REINFORCED) || key.location().equals(EXCLUSIVE) || key.location().equals(MACRO))).isPresent();
     }
 
     private static boolean reinforced(ChunkGenerator generator) {
         return generator instanceof NoiseBasedChunkGenerator noise
-                && noise.generatorSettings().unwrapKey().filter(key -> key.location().equals(REINFORCED) || key.location().equals(EXCLUSIVE)).isPresent();
+                && noise.generatorSettings().unwrapKey().filter(key -> key.location().equals(REINFORCED) || key.location().equals(EXCLUSIVE) || key.location().equals(MACRO)).isPresent();
     }
 
     private static boolean exclusive(ChunkGenerator generator) {
         return generator instanceof NoiseBasedChunkGenerator noise
-                && noise.generatorSettings().unwrapKey().filter(key -> key.location().equals(EXCLUSIVE)).isPresent();
+                && noise.generatorSettings().unwrapKey().filter(key -> key.location().equals(EXCLUSIVE) || key.location().equals(MACRO)).isPresent();
+    }
+
+    static boolean macro(ChunkGenerator generator) {
+        return generator instanceof NoiseBasedChunkGenerator noise && noise.generatorSettings().is(
+                ResourceKey.create(Registries.NOISE_SETTINGS, MACRO));
     }
 
     private static ResourceLocation profileId(ResourceLocation biome, boolean revised) {
@@ -90,7 +98,9 @@ public final class ReforgedBiomes {
 
     static String leafColor(WorldGenRegion level, Holder<Biome> biome, BlockPos pos) {
         var profile = profile(level.getLevel(), biome);
-        return profile == null ? null : color(profile, level.getSeed(), pos, reinforced(level.getLevel().getChunkSource().getGenerator()));
+        var generator = level.getLevel().getChunkSource().getGenerator();
+        return profile == null ? null : macro(generator) ? profile.colors().get(0)
+                : color(profile, level.getSeed(), pos, reinforced(generator));
     }
 
     private static String color(Profile profile, long seed, BlockPos pos, boolean revised) {
@@ -102,31 +112,33 @@ public final class ReforgedBiomes {
         return profile.colors().get((int) Long.remainderUnsigned(patch, profile.colors().size()));
     }
 
-    // Called once per natural TreeFeature, before its foliage placer runs.
+    // Called before foliage placement in natural generation and sapling growth.
     public static FeaturePlaceContext<net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration> colorTree(
             FeaturePlaceContext<net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration> context) {
-        if (!(context.level() instanceof WorldGenRegion level) || !active(level.getLevel(), context.chunkGenerator())) {
+        var level = context.level();
+        if (!active(level.getLevel(), context.chunkGenerator())) {
             return context;
         }
-        var profile = profile(level.getLevel(), level.getBiome(context.origin()));
-        if (profile == null) return context;
+        boolean singlePalette = macro(context.chunkGenerator());
+        var biome = level.getBiome(context.origin());
+        var profile = profile(level.getLevel(), biome);
+        if (profile == null && !singlePalette) return context;
+        String selected = profile == null ? ForestPalette.primary(biome) : singlePalette ? profile.colors().get(0)
+                : color(profile, level.getSeed(), context.origin(), reinforced(context.chunkGenerator()));
         return new FeaturePlaceContext<>(context.topFeature(), context.level(), context.chunkGenerator(),
-                context.random(), context.origin(), coloredConfiguration(context.config(),
-                        color(profile, level.getSeed(), context.origin(), reinforced(context.chunkGenerator())), exclusive(context.chunkGenerator())));
+                context.random(), context.origin(), coloredConfiguration(context.config(), selected, singlePalette));
     }
 
     private static net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration coloredConfiguration(
-            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration original, String color, boolean crown) {
+            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration original, String color,
+            boolean singlePalette) {
         var leaf = TreeFoundation.foliage(color).defaultBlockState();
         var leaves = net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider.simple(leaf);
         var builder = new net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder(
                 original.trunkProvider, original.trunkPlacer, leaves, original.foliagePlacer,
-                original.rootPlacer, original.minimumSize).dirt(original.dirtProvider).decorators(original.decorators);
-        if (crown) {
-            var decorators = new java.util.ArrayList<>(original.decorators);
-            decorators.add(TreeFoundation.crown(leaf));
-            builder.decorators(decorators);
-        }
+                original.rootPlacer, original.minimumSize).dirt(original.dirtProvider)
+                .decorators(singlePalette ? original.decorators.stream()
+                        .map(decorator -> TreeFoundation.recolorCrown(decorator,leaf)).toList() : original.decorators);
         if (original.forceDirt) builder.forceDirt();
         if (original.ignoreVines) builder.ignoreVines();
         return builder.build();
@@ -182,7 +194,10 @@ public final class ReforgedBiomes {
             boolean placed = false;
             float density = Mth.sin(x * 0.028F + Mth.sin(z * 0.037F)) + Mth.sin(z * 0.039F);
             if (density > -0.6F && !structureReference) {
+                boolean thinTrees = biome.is(REDUCED_TREE_DENSITY);
+                var thinning = thinTrees ? random.fork() : null;
                 for (int i = 0; i < profile.treeAttempts(); i++) {
+                    if (thinTrees && thinning.nextFloat() >= .65F) continue;
                     var sample = surface(level, center, random);
                     if (!level.getBiome(sample).equals(biome) || !level.isEmptyBlock(sample)
                             || !level.getBlockState(sample.below()).is(BlockTags.DIRT)
@@ -256,7 +271,8 @@ public final class ReforgedBiomes {
         long registeredProfiles = profiles.keySet().stream().filter(key -> {
             if (key.getNamespace().equals("minecraft")) return !revised;
             return revised && key.getPath().startsWith(REINFORCED_PATH)
-                    || hasExclusiveBiomes && ExclusiveOverworld.isRegion(key.getPath());
+                    || hasExclusiveBiomes && ExclusiveOverworld.isRegion(key.getPath())
+                    || macro(generator) && CaveRegions.isBiome(key.getPath());
         }).count();
         var version = net.minecraftforge.fml.ModList.get().getModContainerById("towerofentropy")
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("?");
@@ -272,7 +288,8 @@ public final class ReforgedBiomes {
     }
 
     private static ResourceLocation biomeId(String name) {
-        return ExclusiveOverworld.isRegion(name) ? id(name) : ResourceLocation.withDefaultNamespace(name);
+        return ExclusiveOverworld.isRegion(name) || CaveRegions.isBiome(name)
+                ? id(name) : ResourceLocation.withDefaultNamespace(name);
     }
 
     private static int sample(net.minecraft.commands.CommandSourceStack source, String name) {
@@ -299,7 +316,7 @@ public final class ReforgedBiomes {
         for (int i = 0; i < families.size(); i++) {
             var tree = families.get(i).value();
             if (tree.config() instanceof net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration config
-                    && Feature.TREE.place(coloredConfiguration(config, colors.get(i % colors.size()), exclusive(generator)),
+                    && Feature.TREE.place(coloredConfiguration(config, colors.get(i % colors.size()), false),
                             level, generator, random, center.offset((i - 1) * 8, 0, -5))) placed++;
         }
         for (int i = 0; i < profile.details().size(); i++) {

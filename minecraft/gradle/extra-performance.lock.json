@@ -1,0 +1,31 @@
+[
+    {
+        "slug":  "fastfurnace",
+        "version":  "8.0.2",
+        "versionId":  "EYjcGdw1",
+        "file":  "FastFurnace-1.20.1-8.0.2.jar",
+        "url":  "https://cdn.modrinth.com/data/9X0318ev/versions/EYjcGdw1/FastFurnace-1.20.1-8.0.2.jar",
+        "sha512":  "4f11c4871ba88d10c07a295b84632e97ce417489c091c69873bc749dd11947413e907a55125e1529bd3a7a859dd8b8ba44857693fbbef74154ff14fb8d3d1c2e",
+        "license":  "LicenseRef-All-Rights-Reserved",
+        "deps":  [
+                     {
+                         "version_id":  null,
+                         "project_id":  "tCkE8p2N",
+                         "file_name":  null,
+                         "dependency_type":  "required"
+                     }
+                 ]
+    },
+    {
+        "slug":  "placebo",
+        "version":  "8.6.3",
+        "versionId":  "6SkuAGoz",
+        "file":  "Placebo-1.20.1-8.6.3.jar",
+        "url":  "https://cdn.modrinth.com/data/tCkE8p2N/versions/6SkuAGoz/Placebo-1.20.1-8.6.3.jar",
+        "sha512":  "c23990465e26336f476c3b05a897bcf0c8660ae7338756b325f6bf81d0dee34b609474c62293f394acac818637ab03f92c776d104c8b8e86f3786395f5c4d623",
+        "license":  "MIT",
+        "deps":  [
+
+                 ]
+    }
+]

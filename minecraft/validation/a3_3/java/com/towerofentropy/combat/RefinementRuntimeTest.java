@@ -58,7 +58,7 @@ public final class RefinementRuntimeTest {
  static void verify(ServerPlayer p,String n,double moved,double during,double held,double after,int age,int count){
   var a=CombatController.status(p.getUUID());var motion=AttackMovement.status(p.getUUID());
   check(n+"_renderer",PlayerRendererR3.errors==0,"errors="+PlayerRendererR3.errors);check(n+"_released",!ClientAttackMotion.active()&&!ClientRollMotion.busy(),"no stuck action");
-  if(n.equals("roll_sprint")||n.startsWith("cancel_")){var r=RollController.status(p.getUUID());check(n+"_roll",r!=null&&r.started()&&Math.abs(r.distance()-2.5)<.08,r);check(n+"_queue_clear",CombatController.actionStatus(p).queued()==0,CombatController.actionStatus(p));return;}
+  if(n.equals("roll_sprint")||n.startsWith("cancel_")){var r=RollController.status(p.getUUID());check(n+"_roll",r!=null&&r.started()&&Math.abs(r.distance()-RollRules.DISTANCE)<.08,r);check(n+"_queue_clear",CombatController.actionStatus(p).queued()==0,CombatController.actionStatus(p));return;}
   check(n+"_authorized",a!=null&&a.accepted()>0&&count>0,a+" locked="+count);
   check(n+"_no_horizontal_reconcile",motion!=null&&motion.corrections()==0,motion);
   if(Set.of("A","combo","heavy","slim").contains(n)){double expected=n.equals("combo")?1.5:n.equals("heavy")?.7:.4;check(n+"_distance",Math.abs(moved-expected)<.035,"measured="+moved+" expected="+expected);}

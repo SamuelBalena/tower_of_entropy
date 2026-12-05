@@ -1,0 +1,74 @@
+{
+  "structures": [
+    {
+      "structure": "towerofentropy:dungeon_tower_volcanic",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_swamp",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_fungal",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_crystal",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_putrid",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_desert",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_ancestral_forest",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_glacial",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_dark_forest",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_crimson",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_primordial_jungle",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_drowned",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_scarlet_canyons",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_corrupted",
+      "weight": 1
+    },
+    {
+      "structure": "towerofentropy:dungeon_tower_titan_peaks",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 16,
+    "salt": 9382711,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 5
+    }
+  }
+}

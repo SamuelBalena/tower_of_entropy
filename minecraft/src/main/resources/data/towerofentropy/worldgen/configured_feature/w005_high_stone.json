@@ -18,12 +18,6 @@
             "Name": "towerofentropy:veilstone"
           },
           "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:pearl_crystal"
-          },
-          "weight": 1
         }
       ]
     }

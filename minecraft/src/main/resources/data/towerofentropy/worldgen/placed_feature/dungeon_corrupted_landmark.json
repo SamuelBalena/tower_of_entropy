@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_corrupted_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  18
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

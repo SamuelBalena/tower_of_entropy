@@ -12,18 +12,6 @@
             "Name": "towerofentropy:silverstone"
           },
           "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:pearl_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:moon_outcrop"
-          },
-          "weight": 1
         }
       ]
     }

@@ -2,8 +2,9 @@ import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 
-def developmentDirectory = file('run')
-def primaryClient = file(minecraft.runs.client.workingDirectory) == developmentDirectory
+def developmentDirectory = file(minecraft.runs.client.workingDirectory)
+def primaryClient = developmentDirectory == file('run') ||
+        (project.hasProperty('toePlacementTest') && project.hasProperty('toePlacementShaders'))
 def clientRequested = gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'runClient' }
 def isolatedShaderProfile = ['toeS001Loader', 'toeS001Embeddium', 'toeS001Bench', 'toeS001Standalone'].any {
     project.hasProperty(it)

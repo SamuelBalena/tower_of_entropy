@@ -32,10 +32,6 @@
     {
       "feature": "towerofentropy:w006_crystal_valley_floor",
       "chance": 1
-    },
-    {
-      "feature": "towerofentropy:w006_crystal_valley_geology",
-      "chance": 1
     }
   ]
 }

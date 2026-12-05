@@ -15,9 +15,10 @@ final class PlayerHotbar {
     static final int HEIGHT = 32;
     private static final int OFFSET = (FOOTPRINT - HOTBAR) / 2;
 
-    void render(Minecraft mc, ArcaneGraphics art, HudData data, HudMotion motion, float partialTick) {
+    void render(Minecraft mc, ArcaneGraphics art, HudData data, float partialTick) {
         LocalPlayer player = data.player;
-        art.panel(OFFSET, 5, HOTBAR, 26);
+        ArcaneSkin.inset(art.gui, OFFSET + 2, 5, HOTBAR - 4, 26);
+        ArcaneSkin.Sprite.HOTBAR_RAIL.draw(art.gui, OFFSET - 8, 5, HOTBAR + 16, 26);
         boolean jumping = player.jumpableVehicle() != null;
         if (jumping) art.bar(OFFSET + 8, -5, HOTBAR - 16, player.getJumpRidingScale(), 0, AMBER);
 
@@ -25,21 +26,19 @@ final class PlayerHotbar {
         int first = OFFSET + 3;
         for (int i = 0; i < QuickSlots.COUNT; i++) {
             int x = first + i * SLOT;
-            art.slot(x, 7, i == selected, false);
+            (i == selected ? ArcaneSkin.Sprite.SELECTED : ArcaneSkin.Sprite.SLOT).draw(art.gui, x, 7, SLOT, SLOT);
             item(art, player, player.getInventory().getItem(i), x + 3, 10, partialTick, i + 1);
             if (HudConfig.KEYS.get() && mc.gameMode.canHurtPlayer() && player.getVehicle() == null) {
                 String key = mc.options.keyHotbarSlots[i].getTranslatedKeyMessage().getString();
                 if (art.font.width(key) <= 18) art.centered(key, x + 11, -15, MUTED);
             }
         }
-        art.crystal(first + Math.round(motion.selection() * SLOT) + 6, 25);
 
         boolean offhandLeft = player.getMainArm() == HumanoidArm.RIGHT;
         ItemStack offhand = player.getOffhandItem();
         if (!offhand.isEmpty()) {
             int x = offhandLeft ? 4 : FOOTPRINT - SLOT - 4;
             art.slot(x, 7, false, false);
-            art.icon(ArcaneGraphics.OFFHAND, x + 6, -4, SILVER);
             item(art, player, offhand, x + 3, 10, partialTick, 10);
         }
         if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
@@ -64,11 +63,20 @@ final class PlayerHotbar {
                 gui.pose().scale(1 / factor, (factor + 1) / 2, 1);
                 gui.pose().translate(-x - 8, -y - 12, 0);
             }
+            SlotItemScale.shrink(gui, x, y);
             gui.renderItem(player, stack, x, y, seed);
+            gui.renderItemDecorations(art.font, stack, x, y, "");
+            if(stack.getCount()>1) {
+                var count=net.minecraft.network.chat.Component.literal(Integer.toString(stack.getCount()));
+                gui.pose().pushPose();
+                try {
+                    gui.pose().translate(0,0,260);
+                    gui.drawString(art.font,count,x+17-art.font.width(count),y+8,IVORY,false);
+                } finally { gui.pose().popPose(); }
+            }
         } finally {
             gui.pose().popPose();
         }
-        gui.renderItemDecorations(art.font, stack, x, y);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }

@@ -14,6 +14,9 @@ public final class RollDamageFilter {
   var source=event.getSource();var attacker=source.getEntity();
   if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
   boolean projectile=source.is(DamageTypeTags.IS_PROJECTILE);
-  if(projectile?attacker instanceof Enemy:attacker instanceof LivingEntity&&source.getDirectEntity()==attacker)event.setCanceled(true);
+  if(event.getAmount()>0 && (projectile?attacker instanceof Enemy:attacker instanceof LivingEntity&&source.getDirectEntity()==attacker)) {
+   event.setCanceled(true);
+   com.towerofentropy.rpg.Titles.add(p,"dodge",1);
+  }
  }
 }

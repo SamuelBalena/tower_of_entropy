@@ -1,0 +1,23 @@
+{
+  "biome": "towerofentropy:dungeon_titan_peaks",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 45,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:andesite",
+  "cave": "minecraft:tuff",
+  "amplified": true,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:goat"
+  ],
+  "boss": {
+    "type": "minecraft:iron_golem",
+    "size": 1,
+    "health": 142,
+    "damage": 11
+  }
+}

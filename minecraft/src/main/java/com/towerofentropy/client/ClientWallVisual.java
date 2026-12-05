@@ -1,6 +1,5 @@
 package com.towerofentropy.client;
 
-import com.towerofentropy.animation.ActionNetwork;
 import com.towerofentropy.movement.ParkourPose;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -34,7 +33,6 @@ public final class ClientWallVisual {
     private static ParkourPose pose = ParkourPose.NONE;
     private static float facing;
     private static int started;
-    private static boolean held;
 
     private ClientWallVisual() {}
 
@@ -49,6 +47,8 @@ public final class ClientWallVisual {
         started = player == null ? 0 : player.tickCount;
     }
 
+    public static boolean ownsJump() { return pose == ParkourPose.SLIDE || pose == ParkourPose.HANG || pose == ParkourPose.CLIMB; }
+    public static boolean mantling() { return pose == ParkourPose.CLIMB; }
     public static boolean active() { return pose == ParkourPose.SLIDE; }
     public static boolean jumping() { return pose == ParkourPose.JUMP; }
     static float yaw() { return facing; }
@@ -73,15 +73,7 @@ public final class ClientWallVisual {
     public static void input(MovementInputUpdateEvent event) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.player != event.getEntity()) return;
-        boolean jump = mc.options.keyJump.isDown();
         var input = event.getInput();
-        if (jump && !held && (pose == ParkourPose.HANG || pose == ParkourPose.SLIDE)
-                && !ClientRollMotion.busy() && !ClientAttackMotion.active()
-                && !ClientAttackJumpGate.waitingRelease() && mc.screen == null && mc.getConnection() != null
-                && ActionNetwork.ready(mc.getConnection().getConnection())) {
-            ActionNetwork.requestParkour(input.leftImpulse, input.forwardImpulse);
-        }
-        held = jump;
         if (pose == ParkourPose.HANG || pose == ParkourPose.CLIMB) {
             input.jumping = false;
             input.forwardImpulse = 0;
@@ -93,6 +85,5 @@ public final class ClientWallVisual {
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         pose = ParkourPose.NONE;
         profile = Profile.ORIGINAL;
-        held = false;
     }
 }

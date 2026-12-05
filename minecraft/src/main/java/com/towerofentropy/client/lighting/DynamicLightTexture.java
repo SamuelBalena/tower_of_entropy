@@ -10,6 +10,8 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL21;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL45;
 
@@ -78,7 +80,9 @@ public final class DynamicLightTexture {
         if (count == 0 && previousCount == 0) return texture;
         previousCount = count;
         int oldBinding = directUpload ? -1 : GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        var unpack = PixelUnpack.capture();
         try {
+            unpack.tight();
             if (texture == 0) allocate();
             else if (oldBinding >= 0) GlStateManager._bindTexture(texture);
             metadata.clear();
@@ -113,9 +117,42 @@ public final class DynamicLightTexture {
             upload(0, 1 + 2 * MAX_LIGHTS, 1, metadata);
             if (PROFILE) uploadNanos += System.nanoTime() - start;
         } finally {
+            unpack.restore();
             if (oldBinding >= 0) GlStateManager._bindTexture(oldBinding);
         }
         return texture;
+    }
+
+    /** Other renderers can leave a PBO or an atlas stride active while Oculus binds this sampler. */
+    private record PixelUnpack(int buffer,int alignment,int rowLength,int skipRows,int skipPixels,int swapBytes) {
+        static PixelUnpack capture() {
+            return new PixelUnpack(GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING),
+                    GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT),GL11.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH),
+                    GL11.glGetInteger(GL11.GL_UNPACK_SKIP_ROWS),GL11.glGetInteger(GL11.GL_UNPACK_SKIP_PIXELS),
+                    GL11.glGetInteger(GL11.GL_UNPACK_SWAP_BYTES));
+        }
+
+        void tight() {
+            if(buffer!=0) GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER,0);
+            set(GL11.GL_UNPACK_ALIGNMENT,alignment,4);
+            set(GL11.GL_UNPACK_ROW_LENGTH,rowLength,0);
+            set(GL11.GL_UNPACK_SKIP_ROWS,skipRows,0);
+            set(GL11.GL_UNPACK_SKIP_PIXELS,skipPixels,0);
+            set(GL11.GL_UNPACK_SWAP_BYTES,swapBytes,0);
+        }
+
+        void restore() {
+            set(GL11.GL_UNPACK_ALIGNMENT,4,alignment);
+            set(GL11.GL_UNPACK_ROW_LENGTH,0,rowLength);
+            set(GL11.GL_UNPACK_SKIP_ROWS,0,skipRows);
+            set(GL11.GL_UNPACK_SKIP_PIXELS,0,skipPixels);
+            set(GL11.GL_UNPACK_SWAP_BYTES,0,swapBytes);
+            if(buffer!=0) GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER,buffer);
+        }
+
+        private static void set(int parameter,int previous,int next) {
+            if(previous!=next) GL11.glPixelStorei(parameter,next);
+        }
     }
 
     private static void allocate() {

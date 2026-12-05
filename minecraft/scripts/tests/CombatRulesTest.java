@@ -31,8 +31,7 @@ public final class CombatRulesTest {
         recovery(CombatMove.LIGHT_ATTACK_C, 14, 17, 35, 2f);
         recovery(CombatMove.HEAVY_ATTACK, 12, 16, 34, 70f / 30);
         check(CombatMove.LIGHT_ATTACK_A.next() == CombatMove.LIGHT_ATTACK_B
-                && CombatMove.LIGHT_ATTACK_B.next() == CombatMove.LIGHT_ATTACK_C
-                && CombatMove.LIGHT_ATTACK_C.next() == CombatMove.LIGHT_ATTACK_A, "light combo order");
+                && CombatMove.LIGHT_ATTACK_B.next() == CombatMove.LIGHT_ATTACK_A, "two-hit light combo order");
         System.out.println("PASS: "+checks+" combat geometry/timeline rules");
     }
 

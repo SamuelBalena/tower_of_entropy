@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_primordial_jungle_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  20
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

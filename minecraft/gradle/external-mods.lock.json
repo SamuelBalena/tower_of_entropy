@@ -1,0 +1,56 @@
+[
+    {
+        "slug":  "sophisticated-core",
+        "version":  "1.20.1-1.5.42.2509",
+        "versionId":  "XmhNqSlD",
+        "file":  "sophisticatedcore-1.20.1-1.5.42.2509.jar",
+        "url":  "https://cdn.modrinth.com/data/nmoqTijg/versions/XmhNqSlD/sophisticatedcore-1.20.1-1.5.42.2509.jar",
+        "sha512":  "cb24fc04bd6294c27e07881b0882944efaf10b7f1dd7f71dd235cb5fd8416e874d4234dec73c0bfe1578c41da1393d60af88d2b8997127784eed26d5a3fe9486",
+        "license":  "LicenseRef-All-Rights-Reserved"
+    },
+    {
+        "slug":  "sophisticated-backpacks",
+        "version":  "1.20.1-3.26.22.2264",
+        "versionId":  "kHCIrzhV",
+        "file":  "sophisticatedbackpacks-1.20.1-3.26.22.2264.jar",
+        "url":  "https://cdn.modrinth.com/data/TyCTlI4b/versions/kHCIrzhV/sophisticatedbackpacks-1.20.1-3.26.22.2264.jar",
+        "sha512":  "0d18e72e553c16d04ce94e8bbf940bf8c794f624f4ed1ee2571260a7154c641193f4752db40e257ce64e93542150362782d92d5c3e9b4f2d709718fbfb6d8063",
+        "license":  "LicenseRef-All-Rights-Reserved"
+    },
+    {
+        "slug":  "modernfix",
+        "version":  "5.28.9+mc1.20.1",
+        "versionId":  "bN1zN6sT",
+        "file":  "modernfix-forge-5.28.9+mc1.20.1.jar",
+        "url":  "https://cdn.modrinth.com/data/nmDcB62a/versions/bN1zN6sT/modernfix-forge-5.28.9%2Bmc1.20.1.jar",
+        "sha512":  "3030c924c9b059fe7154c06d4c6c061eb152c5c543207cdf1e884775aac34842b8c2d279abf13e97a077a2835b845efddc717f11d6f134c99d5335d120754026",
+        "license":  "LGPL-3.0-only"
+    },
+    {
+        "slug":  "ferrite-core",
+        "version":  "6.0.1",
+        "versionId":  "DG5Fn9Sz",
+        "file":  "ferritecore-6.0.1-forge.jar",
+        "url":  "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+        "sha512":  "a1960a7c03dc32d4ccaccaf28afdd9b078758bbd62d15a91d4039a83fa9397a098e89b69591f6bd5190254d9ee97e502504154b9aec764adb8c65f000b75ba2c",
+        "license":  "MIT"
+    },
+    {
+        "slug":  "entityculling",
+        "version":  "1.7.4",
+        "versionId":  "kMC7OLoZ",
+        "file":  "entityculling-forge-1.7.4-mc1.20.1.jar",
+        "url":  "https://cdn.modrinth.com/data/NNAgCjsB/versions/kMC7OLoZ/entityculling-forge-1.7.4-mc1.20.1.jar",
+        "sha512":  "b9d36a1320dbe41deec4b19b292b6936c3b9f699621beb148330e7dd8b4d63e9107967a6bcd658d89db69e953d8690c33ce686dc17f37862be7e53f200f987c0",
+        "license":  "LicenseRef-tr7zw-Protective-License"
+    },
+    {
+        "slug":  "immediatelyfast",
+        "version":  "1.3.4+1.20.4-forge",
+        "versionId":  "oFstJPTE",
+        "file":  "ImmediatelyFast-Forge-1.3.4+1.20.4.jar",
+        "url":  "https://cdn.modrinth.com/data/5ZwdcRci/versions/oFstJPTE/ImmediatelyFast-Forge-1.3.4%2B1.20.4.jar",
+        "sha512":  "d49bd8c7b1dc722c8370291144ce277e2e1680e3f8efc1ac3e6fcdb4758fc0e5d1858a6cfe76aa3e465a92008d82c49c72ec56b5337be83d6c21cf9dc7c79e39",
+        "license":  "LGPL-3.0-or-later"
+    }
+]

@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_drowned_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  20
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

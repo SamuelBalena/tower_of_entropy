@@ -20,6 +20,7 @@ public final class ClientWeaponState {
     private static ThreatMode threat = ThreatMode.EXPLORATION;
     private static int itemId = -1;
     private static int slot = -1;
+    private static int started;
 
     private ClientWeaponState() {}
 
@@ -36,6 +37,7 @@ public final class ClientWeaponState {
     public static void accept(WeaponState next, ThreatMode mode, int selectedSlot, int selectedItemId) {
         var p = Minecraft.getInstance().player;
         if (p == null) return;
+        if (weapon != next) started = p.tickCount;
         weapon = next;
         threat = mode;
         itemId = selectedItemId;
@@ -44,8 +46,24 @@ public final class ClientWeaponState {
 
     public static boolean canUse(InteractionHand hand) {
         var p = Minecraft.getInstance().player;
-        if (p == null || !WeaponTags.isWeapon((hand == InteractionHand.MAIN_HAND ? EffectiveEquipment.selected(p) : p.getOffhandItem()))) return true;
+        if (p == null || !WeaponTags.isEquippedWeapon((hand == InteractionHand.MAIN_HAND ? EffectiveEquipment.selected(p) : p.getOffhandItem()))) return true;
         return hand == InteractionHand.MAIN_HAND && weapon == WeaponState.DRAWN && selectedWeapon(p);
+    }
+
+    public static boolean drawn() {
+        return posture(Minecraft.getInstance().player) == WeaponState.DRAWN;
+    }
+
+    public static float handProgress(Player player,float partialTick) {
+        if (!selectedWeapon(player)) return 0;
+        float progress=net.minecraft.util.Mth.clamp((player.tickCount-started+partialTick)
+                /com.towerofentropy.combat.WeaponReadiness.TRANSITION_TICKS,0,1);
+        return switch(weapon) {
+            case DRAWING -> progress;
+            case SHEATHING -> 1-progress;
+            case DRAWN -> 1;
+            default -> 0;
+        };
     }
 
     public static boolean inCombat() {
@@ -53,8 +71,8 @@ public final class ClientWeaponState {
     }
 
     private static boolean selectedWeapon(Player p) {
-        return p != null && slot == p.getInventory().selected && itemId == Item.getId(EffectiveEquipment.selected(p).getItem())
-                && WeaponTags.isWeapon(EffectiveEquipment.selected(p));
+        return p != null && slot == com.towerofentropy.inventory.QuickSlots.WEAPON && itemId == Item.getId(EffectiveEquipment.selected(p).getItem())
+                && WeaponTags.isEquippedWeapon(EffectiveEquipment.selected(p));
     }
 
     @SubscribeEvent

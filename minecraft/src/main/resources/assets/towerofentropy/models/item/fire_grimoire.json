@@ -1,0 +1,451 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "minecraft:item/handheld",
+    "gui_light": "front",
+    "textures": {
+      "particle": "minecraft:block/crimson_planks",
+      "cover": "minecraft:block/crimson_planks",
+      "paper": "minecraft:block/birch_planks",
+      "spine": "minecraft:block/dark_oak_planks",
+      "clasp": "minecraft:block/gold_block"
+    },
+    "elements": [
+      {
+        "name": "Pages",
+        "from": [
+          4,
+          3.1,
+          7.1
+        ],
+        "to": [
+          12,
+          13,
+          8.9
+        ],
+        "faces": {
+          "north": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          },
+          "south": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          },
+          "east": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          },
+          "west": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          },
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          },
+          "down": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#paper"
+          }
+        }
+      },
+      {
+        "name": "Front cover",
+        "from": [
+          3.4,
+          2.5,
+          6.35
+        ],
+        "to": [
+          12.5,
+          13.5,
+          7.15
+        ],
+        "faces": {
+          "north": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "south": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "east": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "west": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "down": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          }
+        }
+      },
+      {
+        "name": "Back cover",
+        "from": [
+          3.4,
+          2.5,
+          8.85
+        ],
+        "to": [
+          12.5,
+          13.5,
+          9.65
+        ],
+        "faces": {
+          "north": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "south": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "east": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "west": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          },
+          "down": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#cover"
+          }
+        }
+      },
+      {
+        "name": "Spine",
+        "from": [
+          3.1,
+          2.5,
+          6.4
+        ],
+        "to": [
+          4.25,
+          13.5,
+          9.6
+        ],
+        "faces": {
+          "north": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          },
+          "south": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          },
+          "east": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          },
+          "west": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          },
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          },
+          "down": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#spine"
+          }
+        }
+      },
+      {
+        "name": "Clasp",
+        "from": [
+          11.5,
+          6.8,
+          6.12
+        ],
+        "to": [
+          12.7,
+          8.72,
+          9.86
+        ],
+        "faces": {
+          "north": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          },
+          "south": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          },
+          "east": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          },
+          "west": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          },
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          },
+          "down": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#clasp"
+          }
+        }
+      }
+    ],
+    "display": {
+      "gui": {
+        "rotation": [
+          10,
+          31,
+          -16
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          -70,
+          -12
+        ],
+        "translation": [
+          1.5,
+          2.5,
+          1
+        ],
+        "scale": [
+          0.74,
+          0.74,
+          0.74
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          70,
+          12
+        ],
+        "translation": [
+          1.5,
+          2.5,
+          1
+        ],
+        "scale": [
+          0.74,
+          0.74,
+          0.74
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          -75,
+          45
+        ],
+        "translation": [
+          0,
+          3,
+          1
+        ],
+        "scale": [
+          0.7,
+          0.7,
+          0.7
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          75,
+          -45
+        ],
+        "translation": [
+          0,
+          3,
+          1
+        ],
+        "scale": [
+          0.7,
+          0.7,
+          0.7
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "towerofentropy:item/fire_grimoire"
+      }
+    }
+  }
+}

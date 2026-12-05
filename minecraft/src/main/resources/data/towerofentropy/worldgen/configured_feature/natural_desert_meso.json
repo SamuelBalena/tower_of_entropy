@@ -1,0 +1,8 @@
+{
+  "type": "towerofentropy:natural_scatter",
+  "config": {
+    "state": {
+      "Name": "minecraft:stripped_acacia_log"
+    }
+  }
+}

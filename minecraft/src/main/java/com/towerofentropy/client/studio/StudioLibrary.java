@@ -1,6 +1,7 @@
 package com.towerofentropy.client.studio;
 
 import java.util.List;
+import com.towerofentropy.client.ui.ArcaneFont;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,6 +26,7 @@ final class StudioLibrary extends Screen {
         this.recovery = recovery;
     }
     @Override protected void init() {
+        font = ArcaneFont.get();
         x = Math.max(8, (width - 310) / 2);
         right = width - x;
         var search = new net.minecraft.client.gui.components.EditBox(font, right - 137, 8, 84, 15, Component.literal("Buscar projeto"));

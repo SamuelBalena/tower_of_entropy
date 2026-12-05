@@ -9,24 +9,6 @@
       "entries": [
         {
           "data": {
-            "Name": "towerofentropy:moon_outcrop"
-          },
-          "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:pearl_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:rose_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
             "Name": "towerofentropy:slate_pebbles"
           },
           "weight": 1

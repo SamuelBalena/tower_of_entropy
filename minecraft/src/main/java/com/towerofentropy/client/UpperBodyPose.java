@@ -34,6 +34,17 @@ public final class UpperBodyPose {
   return world;
  }
  private Matrix4f global(int i){if(ready[i])return world[i];int p=model.getNodes().get(i).getParentIndex();if(p>=0)world[i].set(global(p)).mul(local[i]);else world[i].set(local[i]);ready[i]=true;return world[i];}
+ public void holdGrimoire(Matrix4f[] pose) {
+  lower.play("UAL_idle",true);
+  lower.setAnimationTime(0);
+  var rest=lower.computeGlobalTransforms(0);
+  int arm=lower.getNodeIndex("2"), forearm=lower.getNodeIndex("102");
+  int shoulder=model.getNodes().get(arm).getParentIndex();
+  local[arm].set(rest[shoulder]).invert().mul(rest[arm]).rotateX(-.40f);
+  local[forearm].set(rest[arm]).invert().mul(rest[forearm]).rotateX(-.90f);
+  pose[arm].set(pose[shoulder]).mul(local[arm]);
+  pose[forearm].set(pose[arm]).mul(local[forearm]);
+ }
  public static void aim(AnimationController c,Matrix4f[] matrices,float pitch){if(pitch==0)return;var p=matrices[c.getNodeIndex("pelvis")].getTranslation(new Vector3f());var rotation=new Matrix4f().translation(p).rotateX((float)Math.toRadians(-pitch)).translate(-p.x,-p.y,-p.z);for(String name:UPPER){int i=c.getNodeIndex(name);rotation.mul(matrices[i],matrices[i]);}}
  public static float facing(RuntimeModel m,AnimationController c,Matrix4f[] matrices){int h=c.getNodeIndex("0");var skin=m.getSkins().get(0);int[] nodes=skin.getJointNodeIndices();for(int j=0;j<nodes.length;j++)if(nodes[j]==h){var direction=new Matrix4f(matrices[h]).mul(skin.getInverseBindMatrices()[j]).transformDirection(new Vector3f(0,0,-1));return (float)Math.toDegrees(Math.atan2(-direction.x,-direction.z));}return 0;}
 }

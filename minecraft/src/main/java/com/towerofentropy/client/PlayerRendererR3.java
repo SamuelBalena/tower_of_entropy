@@ -39,7 +39,7 @@ public final class PlayerRendererR3 {
     public static UUID selected;
     public static String forcedClip;
     public static float frozenTime=-1;
-    public static long drawCalls,attachmentDraws,localPosts,otherPre,otherCanceled,renderNanos,maxNanos;
+    public static long drawCalls,attachmentDraws,backpackDraws,localPosts,otherPre,otherCanceled,renderNanos,maxNanos;
     public static int errors,lastLight,lastVertices;
     public static float lastYaw;
     public static String fallbackReason="";
@@ -72,6 +72,11 @@ public final class PlayerRendererR3 {
     private static final class SkinRenderer extends GltfModelRenderer {
         private R3Armor armor;
         private PlayerRenderer armorParent;
+        private net.minecraft.client.renderer.entity.layers.ElytraLayer<AbstractClientPlayer,
+                net.minecraft.client.model.PlayerModel<AbstractClientPlayer>> wings;
+        private PlayerRenderer wingsParent;
+        private R3GlidePose glide;
+        R3ActionPose actionPose;
         SkinRenderer(ResourceLocation model){super(model);}
         @Override protected ResourceLocation resolveTexture(RuntimeMaterial material){return skin;}
     }
@@ -116,12 +121,12 @@ public final class PlayerRendererR3 {
         if(PREVIOUS||VisualContext.PREVIOUS){if(player.getPose()!=net.minecraft.world.entity.Pose.STANDING||player.isPassenger()||player.isFallFlying()
             ||player.isInWaterOrBubble()||player.isInLava()||player.onClimbable()||player.getAbilities().flying
             ||player.isUsingItem()||player.swinging||player.hurtTime>0||(PREVIOUS&&player.isSprinting())||(forcedClip==null&&!player.onGround()&&!ClientRollMotion.visual()))return;}
-        else if(!player.isDeadOrDying()&&forcedClip==null&&VisualContext.unsupported()){fallbackReason="vanilla context";return;}
+        else if(!player.isDeadOrDying()&&!player.isFallFlying()&&forcedClip==null&&VisualContext.unsupported()){fallbackReason="vanilla context";return;}
         if(VisualContext.PREVIOUS&&!PREVIOUS&&forcedClip==null&&!ClientRollMotion.busy()&&ClientCombatState.clip().isEmpty()&&HorizontalLocomotion.MOTION.directionalFallback()){fallbackReason="directional clip pending: "+HorizontalLocomotion.MOTION.state();return;}
         var mc=Minecraft.getInstance();
         // The local first-person body is not replaced. Vanilla/CPM hands remain the fallback.
         if(player==mc.player&&mc.options.getCameraType().isFirstPerson())return;
-        String wanted=desired();
+        String wanted=player.isFallFlying() && forcedClip==null ? "idle" : desired();
         if(!PREVIOUS&&!VisualContext.PREVIOUS&&forcedClip==null&&!ClientRollMotion.busy()
                 &&ClientCombatState.clip().isEmpty()&&!wanted.startsWith("sword")&&!wanted.equals("roll")&&!wanted.equals("heavy")
                 &&VisualContext.vanillaSwing(wanted)){
@@ -167,7 +172,19 @@ public final class PlayerRendererR3 {
             if(!R3VisualPose.LEGACY&&Double.isFinite(lastClock)&&(wanted.equals("jog")||Math.hypot(player.getX()-player.xo,player.getZ()-player.zo)>.025))jogClock+=Math.max(0,Math.min(.25,(now-lastClock)/20));
             if(forcedClip==null&&ClientRollMotion.busy()&&ClientRollMotion.pending()&&!R3VisualPose.LEGACY)c.setAnimationTime(0);
             else if(forcedClip==null&&ClientRollMotion.visual())c.setAnimationTime(ClientRollMotion.visualTime(event.getPartialTick()));
-            else if(forcedClip==null&&!ClientCombatState.clip().isEmpty())c.setAnimationTime(com.towerofentropy.combat.CombatMove.visualTime(ClientCombatState.clip(),ClientCombatState.time(event.getPartialTick())));
+            else if (forcedClip == null && !ClientCombatState.clip().isEmpty()) {
+                String clip = ClientCombatState.clip();
+                float elapsed = ClientCombatState.time(event.getPartialTick());
+                if (clip.equals("bow_hold")) {
+                    elapsed %= c.getCurrentAnimation().getDuration();
+                } else if (clip.startsWith("bow_") || clip.equals("punch_cross")) {
+                    elapsed = Math.min(1, elapsed * 20 / Math.max(1, ClientCombatState.durationTicks()))
+                            * c.getCurrentAnimation().getDuration();
+                } else {
+                    elapsed = com.towerofentropy.combat.CombatMove.visualTime(clip, elapsed);
+                }
+                c.setAnimationTime(elapsed);
+            }
             else if(swordBlock){
                 if(!c.isPlaying())c.play("UAL_"+wanted,false);
                 c.setAnimationTime(ClientSwingPose.time(local,c.getCurrentAnimation().getDuration(),event.getPartialTick()));
@@ -181,11 +198,17 @@ public final class PlayerRendererR3 {
             if(frozenTime<0&&!loop&&!c.isPlaying()&&!swordBlock&&!VisualContext.own(wanted)){c.play("UAL_"+base(),true);forcedClip=null;}
             Matrix4f[] globals=c.computeGlobalTransforms(0);
             if((swordBlock&&ClientSwingPose.swordBlockLeft(local))||(forcedClip==null&&wanted.startsWith("punch_")&&ClientSwingPose.mirrored(local)))upperBody.mirrorUpperBody(globals);
-            if(!PREVIOUS&&!VisualContext.PREVIOUS&&wanted.startsWith("bow_"))UpperBodyPose.aim(c,globals,player.getXRot());
+            boolean bowAim=wanted.startsWith("bow_")&&!wanted.equals("bow_idle");
+            if(!PREVIOUS&&!VisualContext.PREVIOUS&&bowAim)UpperBodyPose.aim(c,globals,player.getXRot());
             boolean airSword=forcedClip==null&&!player.onGround()&&!ClientCombatState.clip().isEmpty()&&wanted.equals(ClientCombatState.clip());
-            if(!PREVIOUS&&!VisualContext.PREVIOUS&&(airSword||swordBlock||VisualContext.upper(wanted))&&!wanted.startsWith("bow_")){String lower=player.isCrouching()?(HorizontalLocomotion.MOTION.speed()>.012?"crouch_move":"crouch_idle"):!player.onGround()?(airSword?VisualContext.airbornePose():"jump_loop"):HorizontalLocomotion.gait();globals=upperBody.compose(globals,lower,(float)cyclePhase,0,event.getPartialTick());}
+            boolean bowMoving=bowAim&&(!player.onGround()||player.isCrouching()||HorizontalLocomotion.MOTION.speed()>.025);
+            if(!PREVIOUS&&!VisualContext.PREVIOUS&&(airSword||swordBlock||VisualContext.upper(wanted)&&!wanted.startsWith("bow_")||bowMoving)){String lower=player.isCrouching()?(HorizontalLocomotion.MOTION.speed()>.012?"crouch_move":"crouch_idle"):!player.onGround()?(airSword||bowAim?VisualContext.airbornePose():"jump_loop"):HorizontalLocomotion.gait();globals=upperBody.compose(globals,lower,(float)cyclePhase,0,event.getPartialTick());}
             Matrix4f anchorTransform=null;
             if(!R3VisualPose.LEGACY){anchorTransform=sampleAnchor(wanted,c.getAnimationTime());globals=visualPose.apply(globals,wanted,ClientCombatState.started(),c.getAnimationTime(),now/20,anchorTransform,player.onGround());anchorTransform=visualPose.anchor();}
+            if (forcedClip==null && wanted.equals("punch_cross")
+                    && player.getMainHandItem().is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
+                upperBody.holdGrimoire(globals);
+            }
             boolean studioPose = false;
             if (!R3VisualPose.LEGACY && forcedClip == null) {
                 var replacement = com.towerofentropy.client.studio.StudioWorld.pose(local, model, slim, wanted,
@@ -194,6 +217,15 @@ public final class PlayerRendererR3 {
                 if (studioPose) anchorTransform = sampleAnchor("idle", 0);
                 globals = replacement;
             }
+            if (!PREVIOUS && !VisualContext.PREVIOUS && forcedClip==null && (R3ActionPose.climbing() || R3ActionPose.tooling())) {
+                if (renderer.actionPose==null) renderer.actionPose=new R3ActionPose(model);
+                renderer.actionPose.apply(globals,R3ActionPose.chopping()?HumanoidArm.RIGHT:player.getMainArm(),
+                        event.getPartialTick(),upperBody);
+            }
+            if (player.isFallFlying()) {
+                if (renderer.glide == null) renderer.glide = new R3GlidePose(model);
+                globals = renderer.glide.transforms();
+            }
             profiler.pop();profilingPose=false;
             displayed=globals;poseNanos+=System.nanoTime()-pipelineStart;
             skin=player.getSkinTextureLocation();lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
@@ -201,11 +233,20 @@ public final class PlayerRendererR3 {
             if(!VisualContext.PREVIOUS&&(wanted.equals("backward")||wanted.startsWith("strafe_")))lastYaw=player.getYRot();
             if(!PREVIOUS&&!VisualContext.PREVIOUS&&forcedClip==null&&(airSword||wanted.equals("idle")||wanted.equals("walk")||wanted.equals("jog")||wanted.equals("sprint")||wanted.startsWith("jump_")||wanted.startsWith("swim")))
                 lastYaw=HorizontalLocomotion.travelYaw(event.getPartialTick(),lastYaw);
+            if (player.isFallFlying()) lastYaw=player.getViewYRot(event.getPartialTick());
+            if (forcedClip==null && R3ActionPose.tooling()) {
+                lastYaw=ClientGathering.active()?ClientGathering.targetYaw():player.getViewYRot(event.getPartialTick());
+            }
             long start=System.nanoTime();var ps=event.getPoseStack();ps.pushPose();
             Matrix4f lightRoot = EquippedLightSources.needsAttachments(player) ? new Matrix4f(ps.last().pose()).invert() : null;
             try{
                 // glTF is Y-up. Reflect X to preserve the original Minecraft model handedness.
                 ps.mulPose(Axis.YP.rotationDegrees(180-lastYaw));ps.scale(-.9375f,.9375f,.9375f);
+                if (player.isFallFlying()) {
+                    ps.translate(0,.95,0);
+                    ps.mulPose(Axis.XP.rotationDegrees(-90-player.getViewXRot(event.getPartialTick())));
+                    ps.translate(0,-.95,0);
+                }
                 if(wanted.startsWith("swim"))ps.translate(0,-.40,0);
                 ps.last().pose().normal(ps.last().normal()); // exact inverse transpose for the handedness reflection
                 if (lightRoot != null) {
@@ -213,7 +254,9 @@ public final class PlayerRendererR3 {
                     EquippedLightSources.captureBody(player, lightRoot, torso);
                 }
                 long skinStart = STUDIO_PROFILE ? System.nanoTime() : 0;
-                renderer.renderModel(model,globals,ps.last(),event.getMultiBufferSource(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,0xffffffff);
+                int hitOverlay=player.hurtTime>=8
+                        ? OverlayTexture.pack(0,OverlayTexture.v(true)) : OverlayTexture.NO_OVERLAY;
+                renderer.renderModel(model,globals,ps.last(),event.getMultiBufferSource(),event.getPackedLight(),hitOverlay,0xffffffff);
                 if (STUDIO_PROFILE) skinNanos += System.nanoTime() - skinStart;
                 if (hasArmor(player)) {
                     long armorStarted = System.nanoTime();
@@ -225,22 +268,50 @@ public final class PlayerRendererR3 {
                     armorNanos += System.nanoTime() - armorStarted;
                     armorDraws++;
                 }
-                String clip=c.getAnimationName();
-                boolean bow=!studioPose&&!VisualContext.PREVIOUS&&clip.startsWith("UAL_bow_");
-                var actionHand=(clip.equals("UAL_consume")||bow)&&player.isUsingItem()?player.getUsedItemHand()
-                    :bow&&!clip.equals("UAL_bow_idle")?VisualContext.bowHand:InteractionHand.MAIN_HAND;
-                boolean dedicatedLeft=bow||!studioPose&&(clip.equals("UAL_consume")||clip.equals("UAL_torch"));
-                for(var hand:InteractionHand.values()){
-                    var stack=hand==InteractionHand.MAIN_HAND ? com.towerofentropy.combat.EffectiveEquipment.selected(player) : player.getOffhandItem();
-                    if(stack.isEmpty())continue;
-                    if(hand==InteractionHand.MAIN_HAND
-                            &&com.towerofentropy.combat.WeaponTags.isWeapon(stack)&&!ClientWeaponState.canUse(hand)){
-                        sheathed(player,stack,ps,event,c,globals);
-                        continue;
+                if(!PREVIOUS && !VisualContext.PREVIOUS && forcedClip==null) {
+                    backpack(player,ps,event,globals[c.getNodeIndex("1")]);
+                    R3BeltLantern.render(event,globals[c.getNodeIndex("pelvis")]);
+                }
+                if (player.isFallFlying()) {
+                    if (renderer.wingsParent != event.getRenderer()) {
+                        renderer.wings = new net.minecraft.client.renderer.entity.layers.ElytraLayer<>(
+                                event.getRenderer(), mc.getEntityModels());
+                        renderer.wingsParent = event.getRenderer();
                     }
-                    boolean left=dedicatedLeft?hand==actionHand
-                        :(hand==InteractionHand.MAIN_HAND)==(player.getMainArm()==HumanoidArm.LEFT);
-                    attachment(player,stack,left,bow&&hand==actionHand,dedicatedLeft,ps,event,c,globals,anchorTransform,hand,lightRoot,studioPose);
+                    ps.pushPose();
+                    try {
+                        ps.scale(1,-1,1);
+                        ps.translate(0,-1.501,0);
+                        renderer.wings.render(ps,event.getMultiBufferSource(),event.getPackedLight(),player,
+                                0,0,event.getPartialTick(),player.tickCount+event.getPartialTick(),0,0);
+                    } finally {
+                        ps.popPose();
+                    }
+                }
+                String clip=c.getAnimationName();
+                var bowHand=!studioPose&&!PREVIOUS&&!VisualContext.PREVIOUS ? BowVisual.hand(player) : null;
+                boolean aiming=clip.startsWith("UAL_bow_")&&!clip.equals("UAL_bow_idle");
+                var actionHand=clip.equals("UAL_consume")&&player.isUsingItem()?player.getUsedItemHand():InteractionHand.MAIN_HAND;
+                boolean dedicatedLeft=!studioPose&&(clip.equals("UAL_consume")||clip.equals("UAL_torch"));
+                var storedWeapon = com.towerofentropy.combat.EffectiveEquipment.selected(player);
+                if (!player.isFallFlying() && !storedWeapon.isEmpty() && !ClientWeaponState.canUse(InteractionHand.MAIN_HAND)) {
+                    sheathed(player,storedWeapon,ps,event,c,globals);
+                }
+                for(var hand:InteractionHand.values()){
+                    var stack=hand==InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
+                    if (hand==InteractionHand.MAIN_HAND && R3ActionPose.tooling()) {
+                        if(!R3ActionPose.hoe().isEmpty()) stack=R3ActionPose.hoe();
+                        else if(!R3ActionPose.shownTool().isEmpty()) stack=R3ActionPose.shownTool();
+                    }
+                    if(stack.isEmpty())continue;
+                    if (BowVisual.obstructed(player, hand, stack, bowHand)) continue;
+                    boolean bow=hand==bowHand&&stack.getItem() instanceof net.minecraft.world.item.BowItem;
+                    boolean grimoire=hand==InteractionHand.MAIN_HAND && stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
+                    if(hand==InteractionHand.OFF_HAND && player.getMainHandItem().is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) continue;
+                    boolean left=grimoire||bow||bowHand==null&&(R3ActionPose.chopping()?hand==InteractionHand.OFF_HAND
+                        :dedicatedLeft?hand==actionHand
+                        :(hand==InteractionHand.MAIN_HAND)==(player.getMainArm()==HumanoidArm.LEFT));
+                    attachment(player,stack,left,bow,aiming,dedicatedLeft,ps,event,c,globals,anchorTransform,hand,lightRoot,studioPose);
                 }
             }finally{ps.popPose();}
             long elapsed=System.nanoTime()-start;renderNanos+=elapsed;maxNanos=Math.max(maxNanos,elapsed);++drawCalls;
@@ -308,9 +379,19 @@ public final class PlayerRendererR3 {
             RenderPlayerEvent.Pre event,AnimationController controller,Matrix4f[] globals){
         pose.pushPose();
         try{
-            pose.mulPoseMatrix(globals[controller.getNodeIndex("1")]);
-            pose.translate(0,.35,-.20);
-            pose.mulPose(Axis.ZP.rotationDegrees(35));
+            float clearance = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() ? .18f : .22f;
+            if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) clearance += .025f;
+            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance)
+                    .rotateZ((float)Math.toRadians(66));
+            float hand = ClientWeaponState.handProgress(player,event.getPartialTick());
+            if (hand>0) {
+                int wrist=controller.getNodeIndex(player.getMainArm()==HumanoidArm.LEFT ? "102" : "103");
+                Matrix4f end=new Matrix4f(globals[wrist]).translate(0,.32f,.08f);
+                var position=back.getTranslation(new org.joml.Vector3f()).lerp(end.getTranslation(new org.joml.Vector3f()),hand);
+                var rotation=back.getNormalizedRotation(new Quaternionf()).slerp(end.getNormalizedRotation(new Quaternionf()),hand);
+                back.translationRotate(position,rotation);
+            }
+            pose.mulPoseMatrix(back);
             pose.scale(.83f,.83f,.83f);
             Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.FIXED,false,
                     pose,event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
@@ -318,23 +399,89 @@ public final class PlayerRendererR3 {
         }finally{pose.popPose();}
     }
 
-    private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot,boolean studioPose){
+    private static void backpack(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {
+        var pack=player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX);
+        if(!com.towerofentropy.inventory.BackpackSlot.functional(pack)) return;
+        pose.pushPose();
+        try {
+            pose.mulPoseMatrix(torso);
+            pose.scale(-1,1,1); // The R3 root mirrors X; baked backpack quads need vanilla winding.
+            // The worn model's back panel ends 3 model pixels from its center.
+            // At 0.65 scale, a 4.5 px offset puts that panel just behind the skin.
+            double backOffset = 4.5 / 16;
+            var chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            if (chest.getItem() instanceof net.minecraft.world.item.ArmorItem) backOffset += 1.0 / 16;
+            else if (player.isFallFlying()) backOffset += 0.5 / 16;
+            pose.translate(0,.32,-backOffset);
+            // A half-turn around torso Z replaces the old Y turn, reversing up and front.
+            pose.mulPose(Axis.ZP.rotationDegrees(180));
+            pose.scale(.65f,.65f,.65f);
+            drawBackpack(player,pack,pose,event);
+        } finally { pose.popPose(); }
+    }
+
+    private static void drawBackpack(AbstractClientPlayer player,ItemStack pack,PoseStack pose,RenderPlayerEvent event) {
+        pose.last().pose().normal(pose.last().normal());
+        Minecraft.getInstance().getItemRenderer().renderStatic(player,pack,WornBackpack.CONTEXT,false,pose,
+                event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
+        backpackDraws++;
+    }
+
+    private static final class WornBackpack {
+        private static final ItemDisplayContext CONTEXT=java.util.Arrays.stream(ItemDisplayContext.values())
+                .filter(context -> context.name().equals("SOPHISTICATEDBACKPACKS_WORN"))
+                .findFirst().orElse(ItemDisplayContext.FIXED);
+    }
+
+    private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean aiming,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot,boolean studioPose){
         String hand=leftItem?"102":"103";
         Matrix4f forearm=R3VisualPose.LEGACY?c.getNodeGlobalTransform(hand,0):globals[c.getNodeIndex(hand)];if(forearm==null)return;
-        if(leftItem)blendedAnchor=sampleAnchor(studioPose?"idle":c.getAnimationName().replace("UAL_",""),studioPose?0:c.getAnimationTime(),302);
+        if(leftItem&&!bow)blendedAnchor=sampleAnchor(studioPose?"idle":c.getAnimationName().replace("UAL_",""),studioPose?0:c.getAnimationTime(),302);
         ps.pushPose();try{
+            if(stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
+                var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,7/16f,3/16f);
+                forearm.transformPosition(grip);
+                ps.translate(grip.x,grip.y,grip.z);
+                ps.mulPose(forearm.getNormalizedRotation(new Quaternionf())
+                        .mul(Axis.XP.rotationDegrees(-60)).mul(Axis.YP.rotationDegrees(18)));
+                ps.scale(.8f,.8f,.8f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.NONE,false,
+                        ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
+                ++attachmentDraws;
+                return;
+            }
             if(bow){
-                // Vanilla bow quad: keep its grip on the source hand and align its arrow with real aim.
-                var grip=forearm.transformPosition(new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,6/16f,2/16f));ps.translate(grip.x,grip.y,grip.z);
-                ps.mulPose(Axis.YP.rotationDegrees(player.getYRot()-lastYaw));ps.mulPose(Axis.XP.rotationDegrees(-player.getXRot()));ps.mulPose(Axis.YP.rotationDegrees(-90));ps.mulPose(Axis.ZP.rotationDegrees(45));ps.scale(.9f,.9f,.9f);
+                // The vanilla sprite's grip is centered. Carry follows the forearm; draw follows the aim plane.
+                var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,6/16f,2/16f);
+                forearm.transformPosition(grip);ps.translate(grip.x,grip.y,grip.z);
+                var rotation=forearm.getNormalizedRotation(new Quaternionf())
+                        .mul(Axis.YP.rotationDegrees(-72)).mul(Axis.ZP.rotationDegrees(-20));
+                if(aiming){
+                    var aim=Axis.YP.rotationDegrees(player.getYRot()-lastYaw)
+                            .mul(Axis.XP.rotationDegrees(-player.getXRot())).mul(Axis.YP.rotationDegrees(-90))
+                            .mul(Axis.ZP.rotationDegrees(45));
+                    rotation.slerp(aim,VisualContext.bowAimWeight(player,e.getPartialTick()));
+                }
+                ps.mulPose(rotation);
+                ps.scale(.9f,.9f,.9f);
                 Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.NONE,false,ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());++attachmentDraws;return;
             }
             ps.mulPoseMatrix(forearm);
             if(player.getModelName().equals("slim"))ps.translate((leftItem?-.5f:.5f)/16f,0,0);
             ps.scale(1,1,-1); // glTF bone axes -> original CPM forearm axes
-            if(blendedAnchor!=null)ps.mulPoseMatrix(blendedAnchor);
+            boolean chopping=logicalHand==InteractionHand.MAIN_HAND && R3ActionPose.chopping()
+                    && stack.getItem() instanceof net.minecraft.world.item.AxeItem;
+            if(chopping) {
+                // Fixed wrist socket in CPM forearm space. The chop already rotates the forearm.
+                ps.mulPoseMatrix(sampleAnchor("idle",0));
+            } else if(blendedAnchor!=null)ps.mulPoseMatrix(blendedAnchor);
             else{String name=studioPose?"idle":c.getAnimationName().replace("UAL_","");var a=anchor(name,studioPose?0:c.getAnimationTime());var p=a.getAsJsonObject("pos");var r=a.getAsJsonObject("rotation");ps.translate(p.get("x").getAsFloat()/16,p.get("y").getAsFloat()/16,p.get("z").getAsFloat()/16);var q=new Quaternionf().rotationZYX(rad(r,"z"),rad(r,"y"),rad(r,"x"));ps.mulPose(q);}
-            ps.mulPose(Axis.XP.rotationDegrees(-90));ps.mulPose(Axis.YP.rotationDegrees(180));ps.translate((leftItem&&!dedicatedLeft?-1:1)/16f,.125,-.625);
+            ps.mulPose(Axis.XP.rotationDegrees(-90));
+            ps.mulPose(Axis.YP.rotationDegrees(180));
+            boolean sword = stack.getItem() instanceof net.minecraft.world.item.SwordItem
+                    && com.towerofentropy.combat.ClassArsenal.profile(stack) == null;
+            ps.translate((leftItem&&!dedicatedLeft?-1:1)*(sword ? .043 : .0625),
+                    sword ? .065 : .125, sword ? -.675 : -.625);
             EquippedLightSources.captureHand(player, logicalHand, logicalHand == InteractionHand.MAIN_HAND
                     ? player.getMainArm() : player.getMainArm().getOpposite(), lightRoot, ps.last().pose());
             ps.last().pose().normal(ps.last().normal()); // mulPoseMatrix does not update normals in MC 1.20.1
@@ -356,7 +503,29 @@ public final class PlayerRendererR3 {
         if(p.getCloakTextureLocation()!=null&&p.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE))return "capa";
         return "";
     }
-    @SubscribeEvent public static void post(RenderPlayerEvent.Post event){if(event.getEntity().getUUID().equals(selected))++localPosts;}
+    @SubscribeEvent public static void post(RenderPlayerEvent.Post event) {
+        var mc=Minecraft.getInstance();
+        if(event.getEntity()!=mc.player || !(event.getEntity() instanceof AbstractClientPlayer player)) return;
+        ++localPosts;
+        if(!mc.options.getCameraType().isFirstPerson() && !PREVIOUS && !VisualContext.PREVIOUS
+                && !player.isInvisible() && !player.isSpectator()) R3BeltLantern.vanillaFallback(event);
+        if(mc.options.getCameraType().isFirstPerson() || PREVIOUS || VisualContext.PREVIOUS
+                || player.isInvisible() || player.isSpectator() || !com.towerofentropy.inventory.BackpackSlot.functional(
+                        player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX))) return;
+        // Keep the attachment when a cape or unsupported equipment selects the vanilla renderer.
+        var pose=event.getPoseStack();
+        pose.pushPose();
+        try {
+            pose.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot)));
+            pose.scale(-.9375f,-.9375f,.9375f);
+            pose.translate(0,-1.501,0);
+            event.getRenderer().getModel().body.translateAndRotate(pose);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.mulPose(Axis.ZP.rotationDegrees(180));
+            pose.translate(0,-.25,player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()?-.30:-.35);
+            drawBackpack(player,player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX),pose,event);
+        } finally { pose.popPose(); }
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST,receiveCanceled=true) public static void observe(RenderPlayerEvent.Pre event){if(!event.getEntity().getUUID().equals(selected)&&event.isCanceled())++otherCanceled;}
     @SubscribeEvent public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e){enabled=true;slimUnavailable=false;selected=null;loaded=null;renderer=null;upperBody=null;VisualContext.reset();ClientSwingPose.reset();visualPose=null;displayed=null;jogClock=0;cyclePhase=0;playbackRate=1;HorizontalLocomotion.MOTION.reset();forcedClip=null;frozenTime=-1;lastClock=Double.NaN;requested="";}
 }

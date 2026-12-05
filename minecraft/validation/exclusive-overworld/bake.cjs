@@ -235,7 +235,7 @@ const generator=legacy.dimensions[mc+'overworld'].generator;
 generator.settings=mod+'exclusive_overworld';
 generator.biome_source={type:mod+'exclusive_overworld',base:generator.biome_source,
     regions:Object.fromEntries(Object.keys(regions).map(id=>[id,mod+id]))};
-write('data/minecraft/worldgen/world_preset/normal.json',legacy);
+write(data+'worldgen/world_preset/exclusive_overworld.json',legacy);
 translate('generator.towerofentropy.biomes_reinforced','QA / Legacy W005.2','QA / Legado W005.2');
 for(const [locale,entries] of Object.entries(languages)) write(assets+'lang/'+locale+'.json',entries);
 console.log('Exclusive Overworld regions:',Object.keys(regions).length);

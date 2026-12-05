@@ -10,6 +10,11 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -59,6 +64,70 @@ final class R3Armor {
         var inner = new ArmorModel(models.bakeLayer(slim ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR), slim);
         var outer = new ArmorModel(models.bakeLayer(slim ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR), slim);
         layer = new HumanoidArmorLayer<>(playerRenderer, inner, outer, mc.getModelManager());
+    }
+
+    private static ModelPart classMesh(com.towerofentropy.rpg.RpgData.Role role, boolean inner) {
+        float padding = switch (role) {
+            case WARRIOR -> inner ? .56f : 1.02f;
+            case ARCHER -> inner ? .4f : .63f;
+            case MAGE -> inner ? .48f : .7f;
+        };
+        var mesh = HumanoidModel.createMesh(new CubeDeformation(padding), 0);
+        var root = mesh.getRoot();
+        var head = root.getChild("head");
+        var body = root.getChild("body");
+        var leftArm = root.getChild("left_arm");
+        var rightArm = root.getChild("right_arm");
+        var leftLeg = root.getChild("left_leg");
+        var rightLeg = root.getChild("right_leg");
+        switch (role) {
+            case WARRIOR -> {
+                plate(head, "brow", 0, 0, -4.8f, -6, -5.8f, 9.6f, 2, 1.5f);
+                plate(body, "breastplate", 16, 16, -4.3f, 1, -4.2f, 8.6f, 7.3f, 2);
+                plate(leftArm, "pauldron", 40, 16, -2, -3.3f, -3.4f, 6, 3.2f, 6.8f);
+                plate(rightArm, "pauldron", 40, 16, -4, -3.3f, -3.4f, 6, 3.2f, 6.8f);
+                plate(leftLeg, "greave", 0, 16, -1.8f, inner ? 3 : 8, -3.25f, 3.6f, 4.4f, 1.5f);
+                plate(rightLeg, "greave", 0, 16, -1.8f, inner ? 3 : 8, -3.25f, 3.6f, 4.4f, 1.5f);
+            }
+            case ARCHER -> {
+                plate(head, "leather_brim", 0, 0, -4.5f, -6.7f, -5.5f, 9, 1.4f, 2);
+                plate(head, "short_hood", 0, 0, -4.45f, -7.5f, 3.5f, 8.9f, 6.8f, 1.8f);
+                plate(body, "field_pouch", 16, 16, 1.3f, 8, -3.6f, 3.3f, 3.4f, 1.6f);
+                plate(leftArm, "vambrace", 40, 16, -1, 3.4f, -3, 4, 3.5f, 1.2f);
+                plate(rightArm, "vambrace", 40, 16, -3, 3.4f, -3, 4, 3.5f, 1.2f);
+                plate(leftLeg, "wrap", 0, 16, -2.4f, inner ? 1 : 7.4f, -2.55f, 4.8f, 1.8f, 5.1f);
+                plate(rightLeg, "wrap", 0, 16, -2.4f, inner ? 1 : 7.4f, -2.55f, 4.8f, 1.8f, 5.1f);
+            }
+            case MAGE -> {
+                head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+                root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+                plate(head, "hood_crown", 0, 0, -4.5f, -9.5f, -4.5f, 9, 2.8f, 9);
+                plate(head, "hood_back", 0, 0, -4.7f, -7.4f, 3.6f, 9.4f, 8, 1.8f);
+                plate(head, "hood_left", 0, 0, -4.75f, -7.4f, -4.1f, 1.5f, 7.8f, 8.2f);
+                plate(head, "hood_right", 0, 0, 3.25f, -7.4f, -4.1f, 1.5f, 7.8f, 8.2f);
+                body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16)
+                        .addBox(-4.4f, 0, -2.6f, 8.8f, 12, 5.2f), PartPose.ZERO);
+                leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16)
+                        .addBox(-1.25f, -2, -2.25f, 4.5f, 10, 4.5f), PartPose.offset(5, 2, 0));
+                rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16)
+                        .addBox(-3.25f, -2, -2.25f, 4.5f, 10, 4.5f), PartPose.offset(-5, 2, 0));
+                plate(body, "coat_hem", 16, 16, -5, 8.8f, -2.9f, 10, 4.25f, 5.8f);
+                plate(body, "stole", 16, 16, -3.1f, 0, -3, 2, 10, .7f);
+                plate(body, "stole_right", 16, 16, 1.1f, 0, -3, 2, 10, .7f);
+                plate(body, "mantle", 16, 16, -4.1f, 0, 2.4f, 8.2f, 8.5f, 1.1f);
+                plate(leftArm, "cuff", 40, 16, -2, 6.1f, -2.9f, 5.8f, 2.5f, 5.8f);
+                plate(rightArm, "cuff", 40, 16, -3.8f, 6.1f, -2.9f, 5.8f, 2.5f, 5.8f);
+                plate(leftLeg, "robe_panel", 0, 16, -2.55f, inner ? 0 : 8, -3, 5.1f, inner ? 9 : 1.6f, 1.3f);
+                plate(rightLeg, "robe_panel", 0, 16, -2.55f, inner ? 0 : 8, -3, 5.1f, inner ? 9 : 1.6f, 1.3f);
+            }
+        }
+        return LayerDefinition.create(mesh, 64, 32).bakeRoot();
+    }
+
+    private static void plate(PartDefinition part, String name, int u, int v, float x, float y, float z,
+                              float width, float height, float depth) {
+        part.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v)
+                .addBox(x, y, z, width, height, depth), PartPose.ZERO);
     }
 
     void render(AbstractClientPlayer player, Matrix4f[] globals, PoseStack pose, MultiBufferSource buffers, int light) {

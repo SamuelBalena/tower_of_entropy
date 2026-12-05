@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:desert",
+    "minecraft:badlands"
+  ],
+  "features": [
+    "towerofentropy:natural_desert_micro",
+    "towerofentropy:natural_desert_meso"
+  ],
+  "step": "vegetal_decoration"
+}

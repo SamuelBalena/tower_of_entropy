@@ -1,0 +1,26 @@
+{
+  "biome": "towerofentropy:dungeon_crimson",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 52,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:crimson_nylium",
+  "cave": "minecraft:netherrack",
+  "amplified": false,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:zombie",
+    "minecraft:spider",
+    "minecraft:skeleton",
+    "minecraft:creeper",
+    "minecraft:enderman",
+    "minecraft:hoglin"
+  ],
+  "boss": {
+    "type": "minecraft:hoglin",
+    "size": 1,
+    "health": 127,
+    "damage": 10
+  }
+}

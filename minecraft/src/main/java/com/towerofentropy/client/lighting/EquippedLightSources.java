@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.towerofentropy.client.lighting.DynamicLightAttachments.Attachment;
 import com.towerofentropy.client.lighting.DynamicLightAttachments.Emission;
 import com.towerofentropy.client.lighting.DynamicLightAttachments.Socket;
-import com.towerofentropy.combat.EffectiveEquipment;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -62,8 +61,15 @@ public final class EquippedLightSources {
     }
 
     public static boolean needsAttachments(AbstractClientPlayer player) {
-        return vanilla(EffectiveEquipment.selected(player)) != null || vanilla(player.getOffhandItem()) != null
+        return vanilla(player.getMainHandItem()) != null || vanilla(player.getOffhandItem()) != null
+                || !beltLantern(player).isEmpty()
                 || !DynamicLightAttachments.providers().isEmpty();
+    }
+
+    private static ItemStack beltLantern(AbstractClientPlayer player) {
+        if(net.minecraftforge.fml.ModList.get().isLoaded("immersivelanterns")) return ItemStack.EMPTY;
+        var equipped=com.towerofentropy.inventory.BeltLantern.equipped(player);
+        return equipped==null?ItemStack.EMPTY:equipped.stack();
     }
 
     public static void captureHand(AbstractClientPlayer player, InteractionHand hand, HumanoidArm arm,
@@ -119,10 +125,12 @@ public final class EquippedLightSources {
         var ids = new HashSet<ResourceLocation>();
         add(results, sockets, ids, player, position, partial, new Attachment(
                 new ResourceLocation("towerofentropy", "main_hand"), Socket.MAIN_HAND,
-                EffectiveEquipment.selected(player), null, null, true));
+                player.getMainHandItem(), null, null, true));
         add(results, sockets, ids, player, position, partial, new Attachment(
                 new ResourceLocation("towerofentropy", "off_hand"), Socket.OFF_HAND,
                 player.getOffhandItem(), null, null, true));
+        add(results,sockets,ids,player,position,partial,new Attachment(
+                new ResourceLocation("towerofentropy","belt_lantern"),Socket.BELT_RIGHT,beltLantern(player),null,null,true));
         for (var provider : DynamicLightAttachments.providers()) {
             try {
                 for (var light : provider.equippedLights(player, partial))

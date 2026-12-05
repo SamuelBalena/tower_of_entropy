@@ -76,6 +76,7 @@ public final class ClientSwingPose {
     private static void observe(net.minecraft.world.entity.player.Player entity, InteractionHand hand, boolean block) {
         var player = Minecraft.getInstance().player;
         if (player == null || entity != player) return;
+        if(block && !com.towerofentropy.combat.ActiveTools.current(player).isEmpty()) return;
         selectOwner(player);
         attackHand = hand;
         blockAttack = block;

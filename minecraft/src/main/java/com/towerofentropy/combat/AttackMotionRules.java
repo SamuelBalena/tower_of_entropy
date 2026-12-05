@@ -3,9 +3,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.*;
 /** Shared collision/terrain policy; distances and direction originate on the server. */
 public final class AttackMotionRules {
- public static int from(CombatMove m){return switch(m){case LIGHT_ATTACK_A->1;case LIGHT_ATTACK_B->2;case LIGHT_ATTACK_C->10;case HEAVY_ATTACK->8;};}
- public static int ticks(CombatMove m){return switch(m){case LIGHT_ATTACK_A,LIGHT_ATTACK_B->4;case LIGHT_ATTACK_C,HEAVY_ATTACK->6;};}
- public static double scheduled(double distance,int from,int ticks,double elapsed){return distance*Math.max(0,Math.min(1,(elapsed-from)/ticks));}
+ public static int from(CombatMove m){return switch(m){case LIGHT_ATTACK_A->0;case LIGHT_ATTACK_B,LIGHT_ATTACK_D->1;case LIGHT_ATTACK_C->8;case HEAVY_ATTACK->6;};}
+ public static int ticks(CombatMove m){return switch(m){case LIGHT_ATTACK_A,LIGHT_ATTACK_B,LIGHT_ATTACK_D->5;case LIGHT_ATTACK_C,HEAVY_ATTACK->7;};}
+ public static double scheduled(double distance,int from,int ticks,double elapsed){
+  double progress=Math.max(0,Math.min(1,(elapsed-from)/ticks));
+  return distance*progress*progress*(3-2*progress);
+ }
  public static Vec3 safeStep(Entity p,double x,double z,double amount){
   if(amount<=0||!p.onGround())return Vec3.ZERO;
   double lo=0,hi=amount;

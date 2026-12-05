@@ -16,10 +16,36 @@ import net.minecraftforge.fml.common.Mod;
 /** Consumes the remappable ATTACK mapping only in the implemented combat context. */
 @Mod.EventBusSubscriber(modid="towerofentropy",value=Dist.CLIENT)
 public final class CombatInput {
- private static boolean heldAttack,heldUse;
+ private static boolean heldAttack;
+ private static boolean aiming;
+ private static boolean heldUse;
+ private static int chargeTicks;
+ private static float zoom;
+ private static long lastFrame;
  @SubscribeEvent(priority=EventPriority.HIGHEST)
  public static void weaponBlock(InputEvent.InteractionKeyMappingTriggered event) {
   var mc=Minecraft.getInstance();
+  if(event.isUseItem() && (aiming || canAim(mc))) {
+   event.setSwingHand(false);
+   event.setCanceled(true);
+   if(!heldUse && canAim(mc)) {
+    heldUse=aiming=true;
+    chargeTicks=0;
+    ActionNetwork.bowCharge(0);
+   }
+   return;
+  }
+  if (event.isAttack() && event.getHand() == InteractionHand.MAIN_HAND && mc.player != null
+          && com.towerofentropy.rpg.RpgBow.rangedWeapon(mc.player.getMainHandItem(), com.towerofentropy.client.ui.ClientRpg.role())) {
+   event.setSwingHand(false);
+   event.setCanceled(true);
+   if (!heldAttack) {
+    heldAttack = true;
+    com.towerofentropy.client.camera.CameraAim.sendRangedAim();
+    ActionNetwork.requestAttack(false);
+   }
+   return;
+  }
   if(!event.isAttack()||mc.player==null||mc.hitResult==null||mc.hitResult.getType()!=HitResult.Type.BLOCK
           ||!EffectiveEquipment.blocksMining(mc.player))return;
   event.setSwingHand(false);
@@ -29,26 +55,20 @@ public final class CombatInput {
           &&canUseCombo(mc)) lightAttack(mc);
  }
  @SubscribeEvent public static void useItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
-  if(!event.getLevel().isClientSide || !event.getEntity().isLocalPlayer() || ClientWeaponState.canUse(event.getHand()))return;
+  if(!event.getLevel().isClientSide || !event.getEntity().isLocalPlayer()
+          || EffectiveEquipment.canUse(event.getEntity(),event.getHand()))return;
   event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
   event.setCanceled(true);
  }
  @SubscribeEvent public static void useBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-  if(event.getLevel().isClientSide && event.getEntity().isLocalPlayer() && !ClientWeaponState.canUse(event.getHand()))
+  if(event.getLevel().isClientSide && event.getEntity().isLocalPlayer()
+          && !EffectiveEquipment.canUse(event.getEntity(),event.getHand()))
    event.setUseItem(net.minecraftforge.eventbus.api.Event.Result.DENY);
  }
  @SubscribeEvent public static void interaction(InputEvent.InteractionKeyMappingTriggered e){
   var mc=Minecraft.getInstance();
   if(!canUseCombo(mc)||!ClientWeaponState.canUse(e.getHand()))return;
   if(!(mc.player.getMainHandItem().getItem() instanceof SwordItem))return;
-  if(e.getKeyMapping()==mc.options.keyUse){
-   if(!mc.player.getOffhandItem().isEmpty()||mc.player.isUsingItem()){heldUse=true;return;}
-   if(mc.hitResult!=null&&mc.hitResult.getType()==HitResult.Type.BLOCK){heldUse=true;return;}
-   if(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit&&!(hit.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)){heldUse=true;return;}
-   e.setSwingHand(false);e.setCanceled(true);
-   if(e.getHand()==InteractionHand.MAIN_HAND&&!heldUse){heldUse=true;ClientAttackMotion.pending();ActionNetwork.requestAttack(true);}
-   return;
-  }
   // Mining and contextual USE (including offhand/shields) retain vanilla semantics.
   if(e.getKeyMapping()!=mc.options.keyAttack||e.getHand()!=InteractionHand.MAIN_HAND)return;
   if(mc.hitResult!=null&&mc.hitResult.getType()==HitResult.Type.BLOCK){heldAttack=true;return;}
@@ -59,6 +79,26 @@ public final class CombatInput {
   return mc.player!=null&&mc.level!=null&&mc.player.isAlive()&&!mc.player.isSpectator()
       &&mc.screen==null&&mc.getOverlay()==null&&ClientCombatState.available();
  }
+ private static boolean canAim(Minecraft mc) {
+  return mc.player!=null && mc.player.isAlive() && !mc.player.isSpectator()
+      && !mc.player.isUsingItem() && !mc.player.isFallFlying() && mc.screen==null && mc.getOverlay()==null
+      && ActionNetwork.ready(mc.getConnection()==null?null:mc.getConnection().getConnection())
+      && ClientWeaponState.drawn() && !ClientRollMotion.busy()
+      && mc.player.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem
+      && com.towerofentropy.client.ui.ClientRpg.role()==com.towerofentropy.rpg.RpgData.Role.ARCHER;
+ }
+ @SubscribeEvent(priority=EventPriority.LOWEST)
+ public static void aimFov(net.minecraftforge.client.event.ViewportEvent.ComputeFov event) {
+  if(!event.usedConfiguredFov()) return;
+  long now=System.nanoTime();
+  float blend=(float)(1-Math.exp(-Math.min(.1,Math.max(0,(now-lastFrame)*1e-9))*13));
+  lastFrame=now;
+  zoom+=((aiming?1:0)-zoom)*blend;
+  event.setFOV(event.getFOV()*(1-.24*zoom));
+ }
+ public static float bowCharge() {
+  return aiming ? Math.min(1,chargeTicks/(float)com.towerofentropy.rpg.RpgConfig.BOW_CHARGE_TICKS.get()) : -1;
+ }
  private static void lightAttack(Minecraft mc){
   if(heldAttack)return;
   heldAttack=true;
@@ -67,7 +107,19 @@ public final class CombatInput {
  }
  @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
   if(e.phase!=TickEvent.Phase.END)return;var mc=Minecraft.getInstance();
-  if(mc.screen!=null||mc.getOverlay()!=null){heldAttack=true;heldUse=true;}
-  else{if(!mc.options.keyAttack.isDown())heldAttack=false;if(!mc.options.keyUse.isDown())heldUse=false;}
+  boolean useDown=mc.options.keyUse.isDown();
+  if(aiming) {
+   boolean valid=canAim(mc);
+   if(!valid || !useDown) {
+    aiming=false;
+    if(mc.getConnection()!=null && ActionNetwork.ready(mc.getConnection().getConnection())) {
+     if(valid) com.towerofentropy.client.camera.CameraAim.sendRangedAim();
+     ActionNetwork.bowCharge(valid?1:2);
+    }
+   } else chargeTicks++;
+  }
+  if(!useDown) heldUse=false;
+  if(mc.screen!=null||mc.getOverlay()!=null){heldAttack=true;}
+  else{if(!mc.options.keyAttack.isDown())heldAttack=false;}
  }
 }

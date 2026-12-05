@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.Util;
+import com.towerofentropy.client.ui.ArcaneFont;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -17,6 +18,8 @@ import org.lwjgl.glfw.GLFW;
 
 final class AnimationStudioScreen extends Screen {
     private static final int TEXT = 0xffeee7da, MUTED = 0xffb4aca0, GOLD = 0xffe4bd77, PANEL = 0xff242529;
+    private static final int VIEW_TOP = 48;
+    private static final ResourceLocation HEADING_FONT = new ResourceLocation("towerofentropy", "arcane");
     private final Screen previous;
     private final StudioViewport viewport = new StudioViewport();
     private StudioRig rig;
@@ -54,9 +57,10 @@ final class AnimationStudioScreen extends Screen {
     }
 
     @Override protected void init() {
-        left = Math.max(90, Math.min(155, width / 5));
-        right = width - Math.max(96, Math.min(167, width / 5));
-        bottom = height - Math.max(100, Math.min(158, height / 3));
+        font = ArcaneFont.get();
+        left = Math.max(66, Math.min(116, width * 3 / 20));
+        right = width - Math.max(82, Math.min(125, width * 3 / 20));
+        bottom = height - Math.max(88, Math.min(120, height / 4));
         transforms.clear();
         if (files == null) {
             files = new StudioFiles(minecraft.gameDirectory.toPath());
@@ -69,25 +73,28 @@ final class AnimationStudioScreen extends Screen {
                 com.mojang.logging.LogUtils.getLogger().warn("Could not open Animation Studio", error);
             }
         }
-        button(6, 19, 35, "Novo", () -> discard(() -> { newProject(); refresh(); }));
-        button(43, 19, 38, "Abrir", this::openManager);
-        button(83, 19, 42, "Salvar", () -> save(false));
-        button(127, 19, 52, "Salvar +", () -> save(true));
-        boolean compact = width < 355;
-        button(181, 19, compact ? 30 : 49, compact ? "Undo" : "Desfazer", () -> history(false));
-        button(compact ? 213 : 232, 19, compact ? 30 : 43, compact ? "Redo" : "Refazer", () -> history(true));
-        button(compact ? 245 : 277, 19, 42, "Ajustes", this::settings);
-        button(width - 35, 19, 29, "Sair", this::onClose);
+        int topX = 6;
+        boolean narrow = width < 365;
+        String[] topLabels = {"Novo", "Abrir", "Salvar", "Salvar +",
+                narrow ? "Undo" : "Desfazer", narrow ? "Redo" : "Refazer", "Ajustes"};
+        Runnable[] topActions = {() -> discard(() -> { newProject(); refresh(); }), this::openManager,
+                () -> save(false), () -> save(true), () -> history(false), () -> history(true), this::settings};
+        for (int i = 0; i < topLabels.length; i++) {
+            int size = font.width(topLabels[i]) + 6;
+            button(topX, 16, size, topLabels[i], topActions[i]);
+            topX += size + 2;
+        }
+        button(width - 34, 16, 28, "Sair", this::onClose);
         if (session == null) return;
-        int toolWidth = Math.min(53, (right - left - 14) / 6);
-        button(left + 2, 41, toolWidth, "Ossos", () -> viewport.overlay = !viewport.overlay);
-        button(left + 4 + toolWidth, 41, toolWidth, "Câmera", this::viewMenu);
-        button(left + 6 + toolWidth * 2, 41, toolWidth, "Foco", () -> viewport.focus(selected, (left + right) / 2f, (bottom + 59) / 2f));
-        button(left + 8 + toolWidth * 3, 41, toolWidth, "Modo", () -> { anatomical = !anatomical; refresh(); });
-        button(left + 10 + toolWidth * 4, 41, toolWidth, "Snap", () -> snap = (snap + 1) % SNAP.length);
-        button(left + 12 + toolWidth * 5, 41, toolWidth, "Editar", this::editMenu);
-        int fieldWidth = Math.min(57, (width - right) / 2);
-        fieldStep = Math.max(10, Math.min(15, (bottom - 78) / 6));
+        int toolWidth = Math.min(43, (right - left - 14) / 6);
+        button(left + 2, 34, toolWidth, "Ossos", () -> viewport.overlay = !viewport.overlay);
+        button(left + 4 + toolWidth, 34, toolWidth, "Câmera", this::viewMenu);
+        button(left + 6 + toolWidth * 2, 34, toolWidth, "Foco", () -> viewport.focus(selected, (left + right) / 2f, (bottom + 48) / 2f));
+        button(left + 8 + toolWidth * 3, 34, toolWidth, "Modo", () -> { anatomical = !anatomical; refresh(); });
+        button(left + 10 + toolWidth * 4, 34, toolWidth, "Snap", () -> snap = (snap + 1) % SNAP.length);
+        button(left + 12 + toolWidth * 5, 34, toolWidth, "Editar", this::editMenu);
+        int fieldWidth = Math.max(font.width("-0.00000") + 8, Math.min(52, (width - right) / 2));
+        fieldStep = Math.max(10, Math.min(13, (bottom - 81) / 6));
         for (int i = 0; i < 6; i++) {
             var field = new EditBox(font, width - fieldWidth - 7, 63 + i * fieldStep, fieldWidth, fieldStep, Component.literal(i < 3 ? "Rotação" : "Translação"));
             field.setMaxLength(12);
@@ -96,25 +103,34 @@ final class AnimationStudioScreen extends Screen {
                     i < 3 ? "Rotação local em graus. Enter aplica." : "Translação da raiz. Enter aplica.")));
             transforms.add(addRenderableWidget(field));
         }
-        button(right + 6, bottom - 17, 39, "Osso", () -> resetPose(false));
-        button(right + 47, bottom - 17, 41, "Pose", () -> resetPose(true));
+        button(right + 6, bottom - 16, 32, "Osso", () -> resetPose(false));
+        button(right + 40, bottom - 16, 34, "Pose", () -> resetPose(true));
         int row = bottom + 4;
-        String[] labels = {"|<", "Play", "Stop", ">|", "Loop", "Vel.", "+ Key", "Auto", "Curva", "Apagar"};
-        int[] sizes = {24, 38, 34, 24, 38, 38, 43, 38, 52, 44};
+        String[] labels = {"|<", "Play", "Stop", ">|", "Loop", "Vel.", "+ Key", "Auto", "Curva", narrow ? "Del" : "Apagar"};
         Runnable[] actions = {() -> endpoint(false), this::togglePlayback, () -> seek(0),
                 () -> endpoint(true), this::toggleLoop, () -> session.speed = (session.speed + 1) % StudioSession.SPEEDS.length,
                 this::addKey, () -> session.autoKey = !session.autoKey, this::cycleCurve, this::deleteKey};
         int position = 6;
         for (int i = 0; i < labels.length; i++) {
-            int size = sizes[i] - Math.max(0, (403 - width + 9) / 10);
-            button(position, row, size, font.plainSubstrByWidth(labels[i], size - 3), actions[i]);
+            int size = font.width(labels[i]) + (narrow ? 5 : 7);
+            button(position, row, size, labels[i], actions[i]);
             position += size + 2;
         }
         refresh();
     }
 
     private void button(int x, int y, int w, String label, Runnable action) {
-        addRenderableWidget(new StudioButton(x, y, w, 15, label, b -> { if (!loading) action.run(); }));
+        String visible = font.plainSubstrByWidth(label, Math.max(1, w - 4));
+        var button = new StudioButton(x, y, w, 13, visible, b -> {
+            if (!loading) {
+                try { action.run(); }
+                catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
+            }
+        });
+        if (label.equals("+ Key")) button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "Registra a edição atual. Com uma chave selecionada, cria outra no próximo quadro livre.")));
+        else if (!visible.equals(label)) button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(label)));
+        addRenderableWidget(button);
     }
 
     private void installRig(boolean slim, boolean currentSkin) {
@@ -130,7 +146,7 @@ final class AnimationStudioScreen extends Screen {
         if (rig == null) return;
         clearOwnRecovery();
         session = new StudioSession(new StudioProject(1, "Sem título", rig.resource.toString(), rig.signature,
-                false, 30, 30, false, List.of()));
+                false, 60, 30, false, List.of()));
         selectedKey = null;
         viewport.solo = -1;
         currentFile = null;
@@ -221,6 +237,7 @@ final class AnimationStudioScreen extends Screen {
             session.edit(selected.id(), delta);
             status = session.autoKey ? "Chave atualizada" : "Pose pendente · + Key registra";
         } catch (NumberFormatException invalid) { status = "Transformação inválida"; }
+        catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
         refresh();
     }
 
@@ -236,6 +253,8 @@ final class AnimationStudioScreen extends Screen {
         if (!session.edits.isEmpty()) status = "Pose anterior registrada como chave";
         session.seek(target);
         selectedKey = null;
+        var key = keyAt(selected.id(), (int) Math.round(session.frame));
+        if (key != null) curve = key.curve();
         refresh();
     }
     private void endpoint(boolean end) {
@@ -274,7 +293,8 @@ final class AnimationStudioScreen extends Screen {
     }
 
     private StudioProject.Key currentKey() {
-        return selectedKey != null && session.project.keys().contains(selectedKey) ? selectedKey
+        return selectedKey != null && selectedKey.frame() == Math.round(session.frame)
+                && session.track(selectedKey.bone()).contains(selectedKey) ? selectedKey
                 : keyAt(selected.id(), (int) Math.round(session.frame));
     }
 
@@ -311,9 +331,10 @@ final class AnimationStudioScreen extends Screen {
             var value = session.edits.get(source.bone());
             if (value != null) source = new StudioProject.Key(source.bone(), source.frame(), value, source.curve());
         }
-        session.checkpoint();
         var key = new StudioProject.Key(source.bone(), at, source.transform(), source.curve());
-        session.project = previous.replace(move ? source : null, key);
+        var next = previous.replace(move ? source : null, key);
+        session.checkpoint();
+        session.project = next;
         session.edits.clear();
         select(rig.bone(source.bone()));
         seek(at);
@@ -334,21 +355,47 @@ final class AnimationStudioScreen extends Screen {
         refresh();
     }
     private void addKey() {
+        int current = (int) Math.round(session.frame);
+        int destination = current;
+        var next = session.project;
+        if (session.edits.isEmpty() && keyAt(selected.id(), current) != null) {
+            do { destination += timeSnap; }
+            while (session.poses().contains(destination));
+            if (destination > next.frames()) {
+                status = "Fim da duração · escolha outro quadro ou ajuste a duração";
+                return;
+            }
+        }
+        if (session.edits.isEmpty()) {
+            next = next.replace(null, new StudioProject.Key(selected.id(), destination, session.transform(selected.id()), curve));
+        } else next = next.withPose(destination, session.edits, curve);
         session.checkpoint();
-        if (session.edits.isEmpty()) session.key(selected.id(), curve);
-        else for (String id : List.copyOf(session.edits.keySet())) session.key(id, curve);
-        selectedKey = keyAt(selected.id(), (int) Math.round(session.frame));
-        status = "Chave registrada";
+        session.project = next;
+        session.edits.clear();
+        seek(destination);
+        selectedKey = keyAt(selected.id(), destination);
+        status = "Chave registrada · quadro " + destination;
     }
     private StudioProject.Key keyAt(String bone, int frame) {
-        return session.project.keys().stream().filter(key -> key.frame() == frame && key.bone().equals(bone)).findFirst().orElse(null);
+        return session.track(bone).stream().filter(key -> key.frame() == frame).findFirst().orElse(null);
     }
     private void deleteKey() {
         var key = currentKey();
         if (key == null) return;
         session.checkpoint();
+        session.edits.remove(key.bone());
         session.project = session.project.replace(key, null);
         selectedKey = null;
+        refresh();
+    }
+    private void deletePose() {
+        int frame = (int) Math.round(session.frame);
+        if (!session.poses().contains(frame) && session.edits.isEmpty()) return;
+        session.checkpoint();
+        session.edits.clear();
+        session.project = session.project.withoutPose(frame);
+        selectedKey = null;
+        status = "Pose removida · quadro " + frame;
         refresh();
     }
     private void toggleLoop() {
@@ -372,42 +419,48 @@ final class AnimationStudioScreen extends Screen {
         status = "Curva de saída · " + nextCurve.name();
     }
     private void resetPose(boolean all) {
-        session.checkpoint();
-        if (all) for (var bone : rig.bones) session.edit(bone.id(), StudioProject.Transform.IDENTITY);
-        else session.edit(selected.id(), StudioProject.Transform.IDENTITY);
+        if (all && session.autoKey) {
+            var neutral = new java.util.HashMap<String, StudioProject.Transform>();
+            for (var bone : rig.bones) neutral.put(bone.id(), StudioProject.Transform.IDENTITY);
+            session.pastePose(neutral);
+        } else {
+            session.checkpoint();
+            if (all) for (var bone : rig.bones) session.edit(bone.id(), StudioProject.Transform.IDENTITY);
+            else session.edit(selected.id(), StudioProject.Transform.IDENTITY);
+        }
         refresh();
     }
 
     @Override public void render(GuiGraphics gui, int mx, int my, float partial) {
         gui.fill(0, 0, width, height, 0xff171719);
-        gui.fill(0, 0, width, 38, PANEL);
-        gui.drawString(font, title, 6, 5, GOLD);
+        gui.fill(0, 0, width, 31, PANEL);
+        gui.drawString(font, title, 6, 4, GOLD, false);
         if (session != null) {
             session.advance();
             String name = session.project.name() + (session.dirty() ? " *" : "");
-            gui.drawString(font, font.plainSubstrByWidth(name, Math.max(0, width - 147)), 141, 5, TEXT);
-            gui.fill(3, 40, left - 2, bottom - 1, PANEL);
-            gui.fill(right + 2, 40, width - 3, bottom - 1, PANEL);
-            if (right > left + 2 && bottom > 61) {
-                viewport.render(gui, rig, session, selected, left, 58, right, bottom, anatomical, axis, mx, my);
+            gui.drawString(font, font.plainSubstrByWidth(name, Math.max(0, width - 147)), 141, 5, TEXT, false);
+            gui.fill(3, 33, left - 2, bottom - 1, PANEL);
+            gui.fill(right + 2, 33, width - 3, bottom - 1, PANEL);
+            if (right > left + 2 && bottom > VIEW_TOP + 3) {
+                viewport.render(gui, rig, session, selected, left, VIEW_TOP, right, bottom, anatomical, axis, mx, my);
                 int focus = axis >= 0 ? axis : viewport.hovered();
                 if (focus >= 0) {
                     var rotation = rig.rotation(selected, anatomical);
                     String motion = rotation.labels()[focus] + (viewport.fallback(focus) ? " · arco de tela" : "")
                             + String.format(Locale.ROOT, " · %.1f°", rotation.degrees(session.transform(selected.id()).rotation())[focus]);
-                    gui.drawString(font, font.plainSubstrByWidth(motion, right - left - 8), left + 4, 60,
-                            StudioViewport.AXIS_COLORS[focus]);
+                    gui.drawString(font, font.plainSubstrByWidth(motion, right - left - 8), left + 4, VIEW_TOP + 2,
+                            StudioViewport.AXIS_COLORS[focus], false);
                 }
                 String guide = (anatomical ? "Anatômico" : "Eixos locais") + "  ·  "
                         + (SNAP[snap] == 0 ? "Livre" : SNAP[snap] + "°") + "  ·  " + VIEWS[view]
                         + (viewport.solo < 0 ? "" : "  ·  Eixo isolado");
-                gui.drawString(font, font.plainSubstrByWidth(guide, right - left - 8), left + 4, bottom - 11, GOLD);
+                gui.drawString(font, font.plainSubstrByWidth(guide, right - left - 8), left + 4, bottom - 11, GOLD, false);
             }
             drawTree(gui);
             drawInspector(gui);
             drawTimeline(gui);
         }
-        gui.drawString(font, font.plainSubstrByWidth(status, width - 12), 6, height - 10, GOLD);
+        gui.drawString(font, font.plainSubstrByWidth(status, width - 12), 6, height - 10, GOLD, false);
         super.render(gui, mx, my, partial);
         int channel = inspectorChannel(mx, my);
         if (channel >= 0) {
@@ -419,20 +472,20 @@ final class AnimationStudioScreen extends Screen {
     private int treeRows() { return Math.max(1, (bottom - 53) / 12); }
     private int trackRows() { return Math.max(1, (height - bottom - 57) / 12); }
     private void drawTree(GuiGraphics gui) {
-        gui.drawString(font, "ESQUELETO", 8, 43, GOLD);
+        heading(gui, "Esqueleto", 8, 38, left - 12);
         gui.enableScissor(3, 53, left - 2, bottom);
         for (int i = 0; i < treeRows() && treeScroll + i < rig.bones.size(); i++) {
             var bone = rig.bones.get(treeScroll + i);
             int y = 54 + i * 12;
             int x = 8 + bone.depth() * 5;
             if (bone.equals(selected)) gui.fill(5, y - 1, left - 4, y + 10, 0xff594a34);
-            gui.drawString(font, boneLabel(bone, left - x - 4), x, y, TEXT);
+            gui.drawString(font, boneLabel(bone, left - x - 4), x, y, TEXT, false);
         }
         gui.disableScissor();
     }
     private void drawInspector(GuiGraphics gui) {
-        gui.drawString(font, "TRANSFORMAÇÃO", right + 6, 43, GOLD);
-        gui.drawString(font, font.plainSubstrByWidth(selected.label(), width - right - 13), right + 6, 54, TEXT);
+        heading(gui, "Transformação", right + 6, 38, width - right - 12);
+        gui.drawString(font, font.plainSubstrByWidth(selected.label(), width - right - 13), right + 6, 54, TEXT, false);
         var rotation = rig.rotation(selected, anatomical);
         int labelWidth = transforms.get(0).getX() - right - 10;
         for (int i = 0; i < 3; i++) {
@@ -446,22 +499,38 @@ final class AnimationStudioScreen extends Screen {
             };
             if (viewport.solo == i) gui.fill(right + 5, 63 + i * fieldStep, transforms.get(0).getX() - 2,
                     63 + (i + 1) * fieldStep, 0xff493b30);
-            gui.drawString(font, label, right + 7, 64 + i * fieldStep, StudioViewport.AXIS_COLORS[i]);
+            if (font.width(label) > labelWidth) label = switch (label) {
+                case "Torção" -> "Torç.";
+                case "Lateral" -> "Lat.";
+                case "Frontal" -> "Front.";
+                default -> font.plainSubstrByWidth(label, labelWidth);
+            };
+            if (font.width(label) > labelWidth && !label.isEmpty()) label = label.substring(0, 1);
+            gui.drawString(font, label, right + 7, 64 + i * fieldStep, StudioViewport.AXIS_COLORS[i], false);
             if (selected.parent() < 0)
-                gui.drawString(font, "T" + "XYZ".charAt(i), right + 7, 64 + (i + 3) * fieldStep, MUTED);
+                gui.drawString(font, "T" + "XYZ".charAt(i), right + 7, 64 + (i + 3) * fieldStep, MUTED, false);
         }
         if (selected.parent() >= 0 && bottom >= 136) {
             var parent = rig.bones.stream().filter(bone -> bone.index() == selected.parent()).findFirst().orElseThrow();
-            gui.drawString(font, "Pai · " + boneLabel(parent, width - right - 34), right + 7, 66 + 3 * fieldStep, MUTED);
-            gui.drawString(font, "Enter aplica", right + 7, 78 + 3 * fieldStep, MUTED);
+            gui.drawString(font, "Pai · " + boneLabel(parent, width - right - 34), right + 7, 66 + 3 * fieldStep, MUTED, false);
+            gui.drawString(font, "Enter aplica", right + 7, 78 + 3 * fieldStep, MUTED, false);
         }
     }
     private String boneLabel(StudioRig.Bone bone, int available) {
         String label = bone.label();
-        if (font.width(label) > available) label = label.replace(" esquerdo", " E").replace(" direito", " D");
+        if (bone.parent() < 0 && font.width(label) > available) label = "Raiz";
+        if (font.width(label) > available) label = label.replace(" esquerdo", " E").replace(" esquerda", " E")
+                .replace(" direito", " D").replace(" direita", " D");
         return font.plainSubstrByWidth(label, available);
     }
     private int trackX() { return Math.min(118, left); }
+    private void heading(GuiGraphics gui, String label, int x, int y, int available) {
+        var text = Component.literal(label).withStyle(style -> style
+                .withFont(HEADING_FONT));
+        gui.enableScissor(x, y - 2, x + available, y + 10);
+        gui.drawString(font, text, x, y, GOLD, false);
+        gui.disableScissor();
+    }
     private int frameX(double frame) {
         return trackX() + (int) Math.round(frame / session.project.frames() * Math.max(1, width - 11 - trackX()));
     }
@@ -473,36 +542,42 @@ final class AnimationStudioScreen extends Screen {
     private void drawTimeline(GuiGraphics gui) {
         gui.fill(3, bottom, width - 3, height - 12, PANEL);
         var at = currentKey();
-        String summary = String.format(Locale.ROOT, "%.2f / %.2fs  ·  %d fps  ·  %.2f×  ·  %s  ·  Loop %s  ·  Auto %s  ·  %s  ·  Grade %dq",
+        String summary = String.format(Locale.ROOT, "%d / %d · %.2f/%.2fs · %s · %dfps · %.2f× · Loop %s · Auto %s · %s · %dq",
+                session.poses().size(), StudioProject.MAX_POSES,
                 session.frame / session.project.fps(), (double) session.project.frames() / session.project.fps(),
-                session.project.fps(), StudioSession.SPEEDS[session.speed], session.playing ? "Reproduzindo" : "Pausa",
+                session.playing ? "Play" : "Pausa", session.project.fps(), StudioSession.SPEEDS[session.speed],
                 session.project.loop() ? "✓" : "—", session.autoKey ? "✓" : "—", (at == null ? curve : at.curve()).name(), timeSnap);
-        gui.drawString(font, font.plainSubstrByWidth(summary, width - 12), 6, bottom + 21, GOLD);
+        gui.drawString(font, font.plainSubstrByWidth(summary, width - 12), 6, bottom + 21, GOLD, false);
         int top = bottom + 34;
         for (int i = 0; i <= 4; i++) {
             int x = frameX(session.project.frames() * i / 4.0);
             String value = String.format(Locale.ROOT, "%.2f", (double) session.project.frames() * i / (4 * session.project.fps()));
-            gui.drawString(font, value, Math.min(x, width - 8 - font.width(value)), top, MUTED);
+            gui.drawString(font, value, Math.min(x, width - 8 - font.width(value)), top, MUTED, false);
         }
         for (int row = 0; row < trackRows() && trackScroll + row < rig.bones.size(); row++) {
             var bone = rig.bones.get(trackScroll + row);
             int y = top + 11 + row * 12;
             gui.fill(6, y - 1, width - 7, y + 10, bone.equals(selected) ? 0xff3e3528 : 0xff2d2e33);
-            gui.drawString(font, boneLabel(bone, trackX() - 13), 8, y, TEXT);
-            for (var key : session.project.keys()) if (key.bone().equals(bone.id())) {
+            gui.drawString(font, boneLabel(bone, trackX() - 13), 8, y, TEXT, false);
+            for (var key : session.track(bone.id())) {
                 int x = frameX(keyDrag && key.equals(selectedKey) ? dragFrame : key.frame());
                 int color = key.equals(selectedKey) ? 0xffffe4a8 : switch (key.curve()) {
                     case LINEAR -> 0xffbb9155;
                     case STEP -> 0xffb4aca0;
                     case SMOOTH -> 0xff8cace4;
                 };
-                gui.fill(x - 3, y + 1, x + 4, y + 8, color);
+                int halfMarker = width < 500 ? 1 : 2;
+                gui.fill(x - halfMarker, y + 1, x + halfMarker + 1, y + 8, color);
             }
         }
         int play = frameX(session.frame);
         gui.fill(play, top + 9, play + 1, height - 13, GOLD);
         if (session.project.loop()) {
             gui.fill(trackX(), top + 9, frameX(session.project.frames()) + 1, top + 10, 0xff9dcc86);
+        }
+        for (int frame : session.poses()) {
+            int x = frameX(frame);
+            gui.fill(x, top + 8, x + 1, top + 11, frame == Math.round(session.frame) ? GOLD : MUTED);
         }
     }
 
@@ -523,7 +598,7 @@ final class AnimationStudioScreen extends Screen {
             if (i < rig.bones.size()) select(rig.bones.get(i));
             return true;
         }
-        if (x >= left && x < right && y >= 59 && y < bottom) {
+        if (x >= left && x < right && y >= VIEW_TOP && y < bottom) {
             int preciseJoint = viewport.pick(x, y, 2);
             var hit = preciseJoint < 0 ? viewport.ring(x, y) : null;
             if (hit != null) {
@@ -548,8 +623,7 @@ final class AnimationStudioScreen extends Screen {
                 if (!bone.equals(selected)) viewport.solo = -1;
                 selected = bone;
                 selectedKey = null;
-                var key = session.project.keys().stream().filter(candidate -> candidate.bone().equals(bone.id())
-                                && Math.abs(frameX(candidate.frame()) - x) < 6)
+                var key = session.track(bone.id()).stream().filter(candidate -> Math.abs(frameX(candidate.frame()) - x) < 5)
                         .min(java.util.Comparator.comparingDouble(candidate -> Math.abs(frameX(candidate.frame()) - x))).orElse(null);
                 if (key != null) {
                     seek(key.frame());
@@ -561,7 +635,12 @@ final class AnimationStudioScreen extends Screen {
                 }
                 refresh();
             }
-            if (x >= trackX()) { timelineDrag = true; seek(frameAt(x)); }
+            if (x >= trackX()) {
+                timelineDrag = true;
+                var nearest = row < 0 ? session.poses().stream().filter(at -> Math.abs(frameX(at) - x) <= 2)
+                        .min(java.util.Comparator.comparingDouble(at -> Math.abs(frameX(at) - x))) : java.util.Optional.<Integer>empty();
+                seek(nearest.orElseGet(() -> frameAt(x)));
+            }
             return true;
         }
         return false;
@@ -587,7 +666,7 @@ final class AnimationStudioScreen extends Screen {
         if (rotationDrag != null) return true;
         if (keyDrag && button == 0) { dragFrame = frameAt(x); return true; }
         if (timelineDrag && button == 0) { seek(frameAt(x)); return true; }
-        if (x >= left && x < right && y >= 58 && y < bottom && (button == 1 || button == 2)) {
+        if (x >= left && x < right && y >= VIEW_TOP && y < bottom && (button == 1 || button == 2)) {
             viewport.drag(dx, dy, button == 2 || hasShiftDown());
             view = 0;
             return true;
@@ -598,13 +677,8 @@ final class AnimationStudioScreen extends Screen {
         if (button == 0) {
             if (rotationDrag != null) { finishDrag(true); return true; }
             if (keyDrag && selectedKey != null && dragFrame != selectedKey.frame()) {
-                var next = new StudioProject.Key(selectedKey.bone(), (int) dragFrame, selectedKey.transform(), selectedKey.curve());
-                if (keyAt(next.bone(), next.frame()) == null) {
-                    session.checkpoint();
-                    session.project = session.project.replace(selectedKey, next);
-                    seek(next.frame());
-                    selectedKey = next;
-                } else status = "Já existe uma chave nesse quadro";
+                try { placeKey(selectedKey, (int) dragFrame, true); }
+                catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
             }
             axis = -1;
             keyDrag = timelineDrag = false;
@@ -617,7 +691,7 @@ final class AnimationStudioScreen extends Screen {
         int delta = amount > 0 ? -1 : 1;
         if (y >= bottom) trackScroll = Math.max(0, Math.min(Math.max(0, rig.bones.size() - trackRows()), trackScroll + delta));
         else if (x < left) treeScroll = Math.max(0, Math.min(Math.max(0, rig.bones.size() - treeRows()), treeScroll + delta));
-        else if (x < right && y >= 58) viewport.zoom(amount);
+        else if (x < right && y >= VIEW_TOP) viewport.zoom(amount);
         else return false;
         return true;
     }
@@ -638,8 +712,22 @@ final class AnimationStudioScreen extends Screen {
             return super.keyPressed(key, scan, mods);
         }
         if (key == GLFW.GLFW_KEY_SPACE) { togglePlayback(); return true; }
-        if (key == GLFW.GLFW_KEY_DELETE) { deleteKey(); return true; }
+        if (key == GLFW.GLFW_KEY_DELETE) {
+            if (hasShiftDown()) deletePose();
+            else deleteKey();
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_HOME) { seek(0); return true; }
+        if (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
+            boolean forward = key == GLFW.GLFW_KEY_RIGHT;
+            int target = forward ? session.project.frames() : 0;
+            for (int pose : session.poses()) {
+                if (forward && pose > session.frame) { target = pose; break; }
+                if (!forward && pose < session.frame) target = pose;
+            }
+            seek(target);
+            return true;
+        }
         return super.keyPressed(key, scan, mods);
     }
 
@@ -650,9 +738,11 @@ final class AnimationStudioScreen extends Screen {
         if (previousDraft == null) session.edits.remove(id);
         else session.edits.put(id, previousDraft);
         if (apply && Math.abs(dragDegrees % 360) > .0001 && !result.equals(initialRotation)) {
-            session.checkpoint();
-            session.edit(id, result);
-            status = session.autoKey ? "Chave atualizada" : "Pose pendente · + Key registra";
+            try {
+                session.checkpoint();
+                session.edit(id, result);
+                status = session.autoKey ? "Chave atualizada" : "Pose pendente · + Key registra";
+            } catch (IllegalArgumentException invalid) { status = invalid.getMessage(); }
         } else if (!apply) status = "Rotação cancelada";
         rotationDrag = null;
         viewport.hold(null);
@@ -663,6 +753,7 @@ final class AnimationStudioScreen extends Screen {
     private void viewMenu() {
         minecraft.setScreen(new Screen(Component.literal("Vistas do modelo")) {
             @Override protected void init() {
+                font = ArcaneFont.get();
                 for (int i = 0; i < VIEWS.length; i++) {
                     int index = i;
                     addRenderableWidget(new StudioButton(width / 2 - 66, height / 2 - 53 + i * 18, 132, 16,
@@ -699,6 +790,7 @@ final class AnimationStudioScreen extends Screen {
                 new Command("Jogo", this::gameMenu));
         minecraft.setScreen(new Screen(Component.literal("Edição de animação")) {
             @Override protected void init() {
+                font = ArcaneFont.get();
                 for (int i = 0; i < commands.size(); i++) {
                     var command = commands.get(i);
                     addRenderableWidget(new StudioButton(width / 2 - 123 + i % 2 * 124, height / 2 - 66 + i / 2 * 17,
@@ -785,6 +877,7 @@ final class AnimationStudioScreen extends Screen {
     private void chooseGameOption(String title, List<String> labels, List<Runnable> actions) {
         minecraft.setScreen(new Screen(Component.literal(title)) {
             @Override protected void init() {
+                font = ArcaneFont.get();
                 int top = (height - labels.size() * 17) / 2;
                 for (int i = 0; i < labels.size(); i++) {
                     int option = i;
@@ -809,6 +902,7 @@ final class AnimationStudioScreen extends Screen {
         minecraft.setScreen(new Screen(Component.literal("Clipes do R3 · cópia editável")) {
             private int offset;
             @Override protected void init() {
+                font = ArcaneFont.get();
                 clearWidgets();
                 int rows = Math.max(1, (height - 56) / 17);
                 for (int i = 0; i < rows && i + offset < clips.size(); i++) {
@@ -961,6 +1055,7 @@ final class AnimationStudioScreen extends Screen {
         Recovery item = entries.get(index);
         minecraft.setScreen(new Screen(Component.literal("Recuperação de projetos")) {
             @Override protected void init() {
+                font = ArcaneFont.get();
                 int x = width / 2 - 65, y = height / 2 - 24;
                 addRenderableWidget(new StudioButton(x, y, 130, 16, "Recuperar", b -> {
                     minecraft.setScreen(AnimationStudioScreen.this);

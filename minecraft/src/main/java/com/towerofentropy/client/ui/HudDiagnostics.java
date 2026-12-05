@@ -27,19 +27,26 @@ public final class HudDiagnostics {
     private static final class Comparison {
         final String scene;
         final Object world;
+        final boolean isolateMap;
         final ArrayList<Long> frames = new ArrayList<>();
         int pass;
         long start, previous;
 
-        Comparison(String scene, Object world) {
+        Comparison(String scene, Object world, boolean isolateMap) {
             this.scene = scene;
             this.world = world;
+            this.isolateMap = isolateMap;
             start = System.nanoTime();
         }
     }
 
     static boolean enabled(boolean configured) {
-        return comparison != null ? comparison.pass % 2 != 0 : preview == null ? configured : preview;
+        return comparison != null ? comparison.isolateMap || comparison.pass % 2 != 0
+                : preview == null ? configured : preview;
+    }
+
+    static boolean mapEnabled(boolean configured) {
+        return comparison != null && comparison.isolateMap ? comparison.pass % 2 != 0 : configured;
     }
 
     @SubscribeEvent
@@ -63,7 +70,14 @@ public final class HudDiagnostics {
                         .executes(context -> {
                             var mc = Minecraft.getInstance();
                             if (mc.level == null) return 0;
-                            comparison = new Comparison(StringArgumentType.getString(context, "scene"), mc.level);
+                            comparison = new Comparison(StringArgumentType.getString(context, "scene"), mc.level, false);
+                            return 1;
+                        })))
+                .then(Commands.literal("compare_map").then(Commands.argument("scene", StringArgumentType.word())
+                        .executes(context -> {
+                            var mc = Minecraft.getInstance();
+                            if (mc.level == null) return 0;
+                            comparison = new Comparison(StringArgumentType.getString(context, "scene"), mc.level, true);
                             return 1;
                         }))));
     }
@@ -96,7 +110,8 @@ public final class HudDiagnostics {
             double heapMiB = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576d;
             LogUtils.getLogger().info(String.format(Locale.ROOT,
                     "TOE_HUD scene=%s mode=%s pass=%d size=%dx%d gui=%dx%d hidden=%s n=%d fps=%.2f averageMs=%.3f p95=%.3f p99=%.3f low=%.2f stutters=%d heapMiB=%.1f",
-                    run.scene, run.pass % 2 == 0 ? "vanilla" : "arcane", run.pass / 2 + 1,
+                    run.scene, run.pass % 2 != 0 ? "arcane" : run.isolateMap ? "arcane_map_off" : "vanilla",
+                    run.pass / 2 + 1,
                     mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.getWindow().getGuiScaledWidth(),
                     mc.getWindow().getGuiScaledHeight(), mc.options.hideGui, n, 1000 / mean, mean,
                     percentile(run.frames, .95), percentile(run.frames, .99), 1e9 * tail / worst, stutters, heapMiB));
@@ -117,17 +132,24 @@ public final class HudDiagnostics {
 
         Gallery() { super(Component.translatable("screen.towerofentropy.hud_diagnostic")); }
 
+        @Override protected void init() { font = ArcaneFont.get(); }
+
         @Override
         public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
             renderBackground(gui);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            var art = new ArcaneGraphics(gui, font, 1, 1);
+            var art = new ArcaneGraphics(gui,1);
             int x = (width - 224) / 2;
             int y = (height - 142) / 2;
             art.panel(x, y, 224, 142);
             gui.drawCenteredString(font, title, width / 2, y + 12, ArcaneTheme.GOLD);
-            art.medallion(x + 10, y + 33, false);
+            for (int i = 0; i < 6; i++) {
+                int iconX = x + 10 + i % 2 * 22;
+                int iconY = y + 33 + i / 2 * 22;
+                art.compactSlot(iconX, iconY, false);
+                art.slotSymbol(i, iconX + 1, iconY + 1);
+            }
             var pose = gui.pose();
             for (int row = 0; row < 3; row++) {
                 int i = row;

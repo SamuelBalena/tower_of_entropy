@@ -1,0 +1,8 @@
+{
+  "type": "towerofentropy:dungeon_landmark",
+  "config": {
+    "state": {
+      "Name": "minecraft:prismarine"
+    }
+  }
+}

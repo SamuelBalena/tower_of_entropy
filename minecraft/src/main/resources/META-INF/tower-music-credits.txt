@@ -1,0 +1,16 @@
+Tower of Entropy soundtrack
+
+The following recordings are by Alexander Nakarada (CreatorChords) and are
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+The Wizard — https://creatorchords.com/music/the-wizard/
+Grundar — https://creatorchords.com/music/grundar/
+Medieval Chateau — https://creatorchords.com/music/medieval-chateau/
+Mjolnir — https://creatorchords.com/music/mjolnir/
+Dungeons and Dragons — https://creatorchords.com/music/dungeons-and-dragons/
+
+Changes made by Tower of Entropy: converted the author's MP3 downloads to
+streamed Ogg Vorbis, renamed the game resource files and assigned the tracks to
+contexts. The compositions, track order within each recording and audio levels
+were kept as supplied.

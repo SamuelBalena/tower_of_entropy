@@ -1,8 +1,1 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#towerofentropy:w004_mineral",
-  "features": [
-    "towerofentropy:w004_mineral"
-  ],
-  "step": "top_layer_modification"
-}
+{"type":"forge:none"}

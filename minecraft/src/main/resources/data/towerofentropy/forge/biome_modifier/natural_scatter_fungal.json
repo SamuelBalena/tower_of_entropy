@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:mushroom_fields",
+    "towerofentropy:giant_fungal_valley"
+  ],
+  "features": [
+    "towerofentropy:natural_fungal_micro",
+    "towerofentropy:natural_fungal_meso"
+  ],
+  "step": "vegetal_decoration"
+}

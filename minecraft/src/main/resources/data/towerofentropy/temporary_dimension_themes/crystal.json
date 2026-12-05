@@ -1,0 +1,23 @@
+{
+  "biome": "towerofentropy:dungeon_crystal",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 16,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:deepslate",
+  "cave": "minecraft:amethyst_block",
+  "amplified": true,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:creeper"
+  ],
+  "boss": {
+    "type": "minecraft:iron_golem",
+    "size": 1,
+    "health": 109,
+    "damage": 8
+  }
+}

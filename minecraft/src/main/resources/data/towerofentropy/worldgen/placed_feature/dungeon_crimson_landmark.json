@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_crimson_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  20
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

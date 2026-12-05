@@ -34,17 +34,18 @@ public final class VisualContext {
  public static String locomotion(){return switch(HorizontalLocomotion.MOTION.state()){case MOVE_BACKWARD->"backward";case STRAFE_LEFT->"strafe_left";case STRAFE_RIGHT->"strafe_right";default->HorizontalLocomotion.MOTION.clip();};}
  public static String selected(){var mc=Minecraft.getInstance();var p=mc.player;if(p==null||PREVIOUS)return null;
   if(p.isDeadOrDying())return "death";
-  if(p.isPassenger()||p.isFallFlying()||p.onClimbable()||p.getAbilities().flying||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return null;
-  if(p.isInWater()){return HorizontalLocomotion.swimMoving()?"swim":"swim_idle";}
+  if(p.isPassenger()||p.isFallFlying()||p.getAbilities().flying||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return null;
+  if(aquatic(p)){return HorizontalLocomotion.swimMoving()?"swim":"swim_idle";}
   if(age-lastHit<4)return hit;
   String parkour=ClientWallVisual.clip();if(parkour!=null)return parkour;
+  if(p.onClimbable())return "idle";
   if(wallFlight){
    if(!p.onGround())return airClip(true);
    if(age-landing<4)return "jump_land";
   }
   if(p.isUsingItem()){var animation=p.getUseItem().getUseAnimation();if(p.getUseItem().getItem() instanceof BowItem)return p.getTicksUsingItem()<20?"bow_load":"bow_hold";if(animation==UseAnim.EAT||animation==UseAnim.DRINK)return "consume";if(animation!=UseAnim.NONE)return null;}
   if(age-release<5&&p.getItemInHand(bowHand).getItem() instanceof BowItem)return "bow_release";
-  if((ClientSwingPose.digging(p)||p.swinging&&p.swingingArm==InteractionHand.MAIN_HAND)&&mc.options.keyAttack.isDown()&&p.getMainHandItem().getItem() instanceof AxeItem&&mc.hitResult instanceof BlockHitResult b&&p.level().getBlockState(b.getBlockPos()).is(BlockTags.LOGS))return "chop";
+  if(R3ActionPose.tooling())return locomotion();
   if(ClientSwingPose.swordBlock(p))return com.towerofentropy.combat.CombatMove.LIGHT_ATTACK_A.clip;
   String punch=ClientSwingPose.clip(p);if(punch!=null)return punch;
   if(!p.onGround())return airClip(p.getDeltaMovement().y>0);
@@ -55,7 +56,18 @@ public final class VisualContext {
   if(p.getMainHandItem().is(net.minecraft.world.item.Items.TORCH)&&HorizontalLocomotion.MOTION.state()==HorizontalMotion.State.IDLE)return "torch";
   return HorizontalLocomotion.gait();
  }
+ static boolean aquatic(net.minecraft.world.entity.player.Player player) {
+  if(!player.isInWater()) return false;
+  boolean deep=player.getFluidHeight(net.minecraft.tags.FluidTags.WATER)>=.75;
+  return player.onGround() ? deep && player.isSwimming() : deep || player.isUnderWater();
+ }
  static String airbornePose(){var p=Minecraft.getInstance().player;return airClip(wallFlight||p.getDeltaMovement().y>0);}
+  static float bowAimWeight(net.minecraft.client.player.AbstractClientPlayer player,float partial){
+   if(ClientCombatState.clip().equals("bow_hold"))return 1;
+   if(ClientCombatState.clip().equals("bow_load"))return net.minecraft.util.Mth.clamp(ClientCombatState.time(partial)*20/6,0,1);
+   if(ClientCombatState.clip().equals("bow_release"))return net.minecraft.util.Mth.clamp(1-ClientCombatState.time(partial)*20/5,0,1);
+   return net.minecraft.util.Mth.clamp(player.isUsingItem()?(player.getTicksUsingItem()+partial)/6f:1-(age-release+partial)/5f,0,1);
+  }
  private static String airClip(boolean takingOff){return takingOff&&age-takeoff<3?"jump_start":"jump_loop";}
  public static boolean own(String c){return c!=null&&(ClientWallVisual.owns(c)||c.startsWith("punch_")||c.startsWith("bow_")||c.startsWith("jump_")||c.startsWith("crouch_")||c.startsWith("hit_")||c.equals("death")||c.equals("consume")||c.equals("chop")||c.equals("torch")||c.startsWith("swim")||c.equals("backward")||c.startsWith("strafe_"));}
  public static boolean loop(String c){return c.equals("wall_slide")||c.equals("wall_slide_push")||c.equals("ledge_hang")|| c.equals("crouch_idle")||c.equals("crouch_move")||c.equals("jump_loop")||c.equals("swim")||c.equals("swim_idle")||c.equals("bow_hold")||c.equals("bow_idle")||c.equals("torch")||c.equals("chop")||c.equals("backward")||c.startsWith("strafe_");}
@@ -76,7 +88,7 @@ public final class VisualContext {
  }
  static boolean vanillaSwing(String selected) {
   var p=Minecraft.getInstance().player;
-  return selected!=null && !ClientWallVisual.owns(selected) && !(wallFlight && selected.startsWith("jump_"))
+  return selected!=null && !R3ActionPose.tooling() && !ClientWallVisual.owns(selected) && !(wallFlight && selected.startsWith("jump_"))
     && !selected.startsWith("hit_") && !selected.startsWith("punch_")
     && !selected.equals("death") && !selected.equals("consume") && !selected.equals("chop")
     && (!selected.startsWith("bow_") || selected.equals("bow_idle")) && ClientSwingPose.needsVanilla(p);
@@ -84,12 +96,12 @@ public final class VisualContext {
  public static boolean unsupported(){
   var p=Minecraft.getInstance().player;
   if(p==null)return true;
-  if(p.getPose()==Pose.SLEEPING||p.isPassenger()||p.isFallFlying()||p.onClimbable()||p.getAbilities().flying
+  if(p.getPose()==Pose.SLEEPING||p.isPassenger()||p.isFallFlying()||p.getAbilities().flying
     ||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return true;
   if(p.isUsingItem()){
    var used=p.getUseItem();
    if(used.getItem() instanceof BowItem)
-    return !p.onGround()||p.isInWater()||p.isCrouching()||Math.abs(p.getXRot())>65||HorizontalLocomotion.MOTION.speed()>.025;
+    return false;
    var animation=used.getUseAnimation();
    if(animation!=UseAnim.EAT&&animation!=UseAnim.DRINK&&animation!=UseAnim.NONE)return true;
   }

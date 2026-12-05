@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "towerofentropy:amethyst_grove",
+    "towerofentropy:crystal_valley"
+  ],
+  "features": [
+    "towerofentropy:natural_crystal_micro",
+    "towerofentropy:natural_crystal_meso"
+  ],
+  "step": "vegetal_decoration"
+}

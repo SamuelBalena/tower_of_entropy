@@ -58,6 +58,23 @@ function initializeCoreMod() {
                 return player;
             }
         },
+        'effective_hand_write': {
+            'target': {'type':'METHOD','class':'net.minecraft.world.entity.player.Player',
+                'methodName':'m_8061_','methodDesc':'(Lnet/minecraft/world/entity/EquipmentSlot;L'+STACK+';)V'},
+            'transformer': function(method) {
+                var field=ASMAPI.mapField('f_35977_'), matches=0;
+                var instructions=method.instructions.toArray();
+                for(var i=0;i<instructions.length;i++) {
+                    var node=instructions[i];
+                    if(node.getOpcode()!==Opcodes.GETFIELD || node.owner!==INVENTORY || node.name!==field) continue;
+                    method.instructions.set(node,new MethodInsnNode(Opcodes.INVOKESTATIC,HOOK,'handSlot',
+                        '(L'+INVENTORY+';)I',false));
+                    matches++;
+                }
+                if(matches!==1) throw new Error('Expected native main-hand inventory write');
+                return method;
+            }
+        },
         'effective_mining_speed': {
             'target': { 'type': 'CLASS', 'name': INVENTORY.replace(/\//g, '.') },
             'transformer': function (inventory) {

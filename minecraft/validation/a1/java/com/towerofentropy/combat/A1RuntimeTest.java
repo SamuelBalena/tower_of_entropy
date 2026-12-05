@@ -87,7 +87,7 @@ public final class A1RuntimeTest {
    server(p->{var s=CombatController.status(p.getUUID());int count=name.equals("combo_restart")?4:name.startsWith("combo")?3:name.equals("pause")||name.equals("light_then_heavy")||name.equals("heavy_then_light")?2:List.of("iframe","context","unsupported","shield","menu","chat").contains(name)?0:1;
     if(name.startsWith("damage")||name.equals("combo_damage"))check(name+"_raw_damage",target!=null&&Math.abs(target.getHealth()-(name.equals("combo_damage")?88:name.equals("damage_heavy")?94:96))<.01,"health="+(target==null?-1:target.getHealth()));
     check(name+"_accepted",s.accepted()==count,s);
-    if(name.startsWith("cancel")){check(name+"_no_pending_damage",s.impacts()==0,s);var r=RollController.status(p.getUUID());check(name+"_physical_unchanged",r!=null&&!r.busy()&&Math.abs(r.distance()-2.5)<.08,r);}
+    if(name.startsWith("cancel")){check(name+"_no_pending_damage",s.impacts()==0,s);var r=RollController.status(p.getUUID());check(name+"_physical_unchanged",r!=null&&!r.busy()&&Math.abs(r.distance()-RollRules.DISTANCE)<.08,r);}
     else check(name+"_single_impacts",s.impacts()==count,s);
     check(name+"_recovery",!s.attacking(),s);
    });

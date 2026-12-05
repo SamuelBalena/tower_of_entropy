@@ -9,24 +9,6 @@
       "entries": [
         {
           "data": {
-            "Name": "towerofentropy:gloam_outcrop"
-          },
-          "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:violet_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:azure_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
             "Name": "towerofentropy:mossy_veilstone"
           },
           "weight": 1

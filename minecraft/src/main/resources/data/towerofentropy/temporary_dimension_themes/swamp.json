@@ -1,0 +1,26 @@
+{
+  "biome": "towerofentropy:dungeon_swamp",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 46,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:mud",
+  "cave": "minecraft:moss_block",
+  "amplified": false,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:slime",
+    "minecraft:drowned",
+    "minecraft:zombie",
+    "minecraft:skeleton",
+    "minecraft:creeper",
+    "minecraft:spider"
+  ],
+  "boss": {
+    "type": "minecraft:slime",
+    "size": 5,
+    "health": 103,
+    "damage": 8
+  }
+}

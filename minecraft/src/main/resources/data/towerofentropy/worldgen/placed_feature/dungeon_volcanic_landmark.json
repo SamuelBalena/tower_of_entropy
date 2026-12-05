@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_volcanic_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  16
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

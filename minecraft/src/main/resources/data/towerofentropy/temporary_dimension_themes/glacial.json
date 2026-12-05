@@ -1,0 +1,25 @@
+{
+  "biome": "towerofentropy:dungeon_glacial",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 34,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:snow_block",
+  "cave": "minecraft:packed_ice",
+  "amplified": true,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:stray",
+    "minecraft:zombie",
+    "minecraft:creeper",
+    "minecraft:spider",
+    "minecraft:enderman"
+  ],
+  "boss": {
+    "type": "minecraft:polar_bear",
+    "size": 1,
+    "health": 121,
+    "damage": 9
+  }
+}

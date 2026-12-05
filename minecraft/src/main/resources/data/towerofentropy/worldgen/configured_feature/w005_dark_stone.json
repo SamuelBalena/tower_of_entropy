@@ -18,18 +18,6 @@
             "Name": "towerofentropy:veilstone"
           },
           "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:violet_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:azure_crystal"
-          },
-          "weight": 1
         }
       ]
     }

@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_dark_forest_formation",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  2
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

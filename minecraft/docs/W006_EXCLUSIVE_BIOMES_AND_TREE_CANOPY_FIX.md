@@ -1,5 +1,7 @@
 # W006 — Biomas exclusivos do Overworld e perfis de copa
 
+O tipo padrão atual para mundos novos está descrito em [W007 e W008](W007_W008_MACRO_REGIONS_AND_CAVES.md). Esta página registra a revisão W006, disponível como legado.
+
 O tipo padrão Tower of Entropy usa o gerador e a fonte de biomas `towerofentropy:exclusive_overworld` em mundos novos. A fonte consulta o mapa climático do Overworld e substitui parte dos biomas de superfície elegíveis em manchas de cerca de 216 blocos, com bordas onduladas. A seleção continua condicionada à vegetação e ao clima da área original. Oceanos, rios, biomas subterrâneos e as dimensões Nether e End continuam nas fontes existentes. Os parâmetros de ruído da geografia são idênticos aos da W005.2.
 
 O identificador do gerador fica registrado em cada mundo. Mundos que gravaram W005, W005.2 ou vanilla continuam usando seus próprios geradores, inclusive para chunks novos. Para comparar, use **QA / Legado W005.2** no seletor de mundo com a mesma seed em um segundo save. Chunks já gravados conservam seus blocos.

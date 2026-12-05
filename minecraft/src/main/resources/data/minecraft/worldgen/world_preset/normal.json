@@ -18,9 +18,18 @@
             "enchanted_lakes": "towerofentropy:enchanted_lakes",
             "amber_forest": "towerofentropy:amber_forest",
             "giant_fungal_valley": "towerofentropy:giant_fungal_valley"
+          },
+          "surface_biome_target_extent": 2000,
+          "caves": {
+            "underground_forest": "towerofentropy:underground_forest",
+            "fungal_grove": "towerofentropy:fungal_grove",
+            "forgotten_abyss": "towerofentropy:forgotten_abyss",
+            "glacial_caverns": "towerofentropy:glacial_caverns",
+            "volcanic_caverns": "towerofentropy:volcanic_caverns",
+            "drowned_grotto": "towerofentropy:drowned_grotto"
           }
         },
-        "settings": "towerofentropy:exclusive_overworld"
+        "settings": "towerofentropy:macro_overworld"
       }
     },
     "minecraft:the_end": {

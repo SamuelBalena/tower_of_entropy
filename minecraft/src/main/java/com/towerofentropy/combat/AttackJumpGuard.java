@@ -25,7 +25,7 @@ public final class AttackJumpGuard {
  }
  @SubscribeEvent public static void knockback(LivingKnockBackEvent e){if(e.getEntity() instanceof ServerPlayer p)EXTERNAL_UNTIL.put(p.getUUID(),p.serverLevel().getGameTime()+10);}
  @SubscribeEvent(priority=EventPriority.LOWEST) public static void jump(LivingEvent.LivingJumpEvent e){
-  if(!(e.getEntity() instanceof ServerPlayer p)||!attacking(p)||p.hurtTime>0||!p.onGround())return;
+  if(!(e.getEntity() instanceof ServerPlayer p)||!attacking(p)||!p.onGround())return;
   if(EXTERNAL_UNTIL.getOrDefault(p.getUUID(),-1L)>=p.serverLevel().getGameTime())return;
   DENIED.put(p.getUUID(),new Denied(p.getY(),p.serverLevel().getGameTime()+3));REJECTED.merge(p.getUUID(),1,Integer::sum);
   var v=BEFORE.getOrDefault(p.getUUID(),net.minecraft.world.phys.Vec3.ZERO);p.setDeltaMovement(v.x,0,v.z);p.setSprinting(false);p.setJumping(false);
@@ -36,7 +36,7 @@ public final class AttackJumpGuard {
  private static void reconcile(ServerPlayer p){
   var d=DENIED.get(p.getUUID());if(d==null)return;long now=p.serverLevel().getGameTime();
   boolean support=p.level().getBlockCollisions(p,new net.minecraft.world.phys.AABB(p.getX()-.2,d.y-.12,p.getZ()-.2,p.getX()+.2,d.y+.001,p.getZ()+.2)).iterator().hasNext();
-  if(!attacking(p)||now>d.until||p.getY()<d.y-.02||!support||p.hurtTime>0||EXTERNAL_UNTIL.getOrDefault(p.getUUID(),-1L)>=now){DENIED.remove(p.getUUID());return;}
+  if(!attacking(p)||now>d.until||p.getY()<d.y-.02||!support||EXTERNAL_UNTIL.getOrDefault(p.getUUID(),-1L)>=now){DENIED.remove(p.getUUID());return;}
   if(p.getY()>d.y+.01){var v=p.getDeltaMovement();p.connection.teleport(p.getX(),d.y,p.getZ(),p.getYRot(),p.getXRot());p.setDeltaMovement(v.x,0,v.z);}
   p.setOnGround(true);p.setJumping(false);
  }

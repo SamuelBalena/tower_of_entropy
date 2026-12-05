@@ -69,7 +69,7 @@ public final class ClientActionSmokeTest {
         mc.options.keyJump.setDown(ticks>=845&&ticks<856);
         ActionKeys.ROLL.setDown(ticks>=230&&ticks<267);
         if(ticks==170)cmd(mc,"toe_animtest auto_steve");
-        if(ticks==215){check(mc,"initial_idle",IDLE);record("key_registration",ActionKeys.ROLL.getDefaultKey().getValue()==GLFW.GLFW_KEY_V&&ActionKeys.SWORD.getDefaultKey().getValue()==GLFW.GLFW_KEY_J&&ActionKeys.ROLL.getCategory().equals("key.categories.towerofentropy"),"Forge mappings V/J, Tower of Entropy category");}
+        if(ticks==215){check(mc,"initial_idle",IDLE);record("key_registration",ActionKeys.ROLL.getDefaultKey().getValue()==GLFW.GLFW_KEY_LEFT_ALT&&ActionKeys.SWORD.getDefaultKey().getValue()==GLFW.GLFW_KEY_J&&ActionKeys.ROLL.getCategory().equals("key.categories.towerofentropy"),"Forge mappings Alt/J, Tower of Entropy category");}
         if(ticks==230){rollStart=mc.player.position();ActionKeys.ROLL.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_B));KeyMapping.resetMapping();KeyMapping.click(ActionKeys.ROLL.getKey());}
         if(ticks==240||ticks==250)KeyMapping.click(ActionKeys.ROLL.getKey()); // Synthetic repeat while held: must be suppressed.
         if(ticks==236||ticks==246||ticks==256){check(mc,"roll_key_"+ticks,ROLL);shot(mc,"roll-"+ticks);}

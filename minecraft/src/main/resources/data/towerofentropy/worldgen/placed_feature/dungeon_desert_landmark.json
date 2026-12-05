@@ -1,0 +1,12 @@
+{
+    "feature":  "towerofentropy:dungeon_desert_landmark",
+    "placement":  [
+                      {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  26
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

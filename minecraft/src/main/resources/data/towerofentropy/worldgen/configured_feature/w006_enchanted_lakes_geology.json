@@ -12,18 +12,6 @@
             "Name": "towerofentropy:lakeglass"
           },
           "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:mire_outcrop"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:cyan_crystal"
-          },
-          "weight": 1
         }
       ]
     }

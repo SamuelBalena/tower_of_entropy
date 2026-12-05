@@ -1,31 +1,4 @@
 {
-  "type": "towerofentropy:surface_decoration",
-  "config": {
-    "habitat": "outcrop",
-    "tries": 7,
-    "spread": 4,
-    "palette": {
-      "type": "minecraft:weighted_state_provider",
-      "entries": [
-        {
-          "data": {
-            "Name": "towerofentropy:amethyst_cluster"
-          },
-          "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:violet_crystal"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:gloam_outcrop"
-          },
-          "weight": 1
-        }
-      ]
-    }
-  }
+  "type": "minecraft:no_op",
+  "config": {}
 }

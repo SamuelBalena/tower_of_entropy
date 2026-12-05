@@ -41,7 +41,7 @@ public final class HorizontalLocomotion {
         boolean idle = MOTION.state() == HorizontalMotion.State.IDLE;
         gait = idle ? "idle" : player.isSprinting() && speed > .14 ? "sprint"
                 : speed < (gait.equals("walk") ? .235 : .217) ? "walk" : "jog";
-        boolean aquatic = player.isInWater();
+        boolean aquatic = VisualContext.aquatic(player);
         double dy = player.getY() - player.yo;
         double threshold = swimMoving ? .010 : .018;
         boolean verticalStroke = player.input != null && (player.input.jumping || player.input.shiftKeyDown)

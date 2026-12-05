@@ -34,6 +34,8 @@ import org.lwjgl.opengl.GL11;
 public final class ShaderBenchmark {
     private static final boolean ATMOSPHERE = Boolean.getBoolean("toe.atmosphere.qa");
     private static final boolean FULLSCREEN = Boolean.getBoolean("toe.benchmark.fullscreen");
+    private static final int REPEATS = Integer.getInteger("toe.s001.repeat",1);
+    private static int repetition;
     private static final int DISPLAY_WIDTH = Integer.getInteger("toe.s0016.width", 1920);
     private static final int DISPLAY_HEIGHT = Integer.getInteger("toe.s0016.height", 1080);
     private static final String EFFECT_PLAN = System.getProperty("toe.atmosphere.effects", "");
@@ -117,7 +119,7 @@ public final class ShaderBenchmark {
             mc.options.pauseOnLostFocus = false;
             if (FULLSCREEN) {
                 BenchmarkDisplay.select(mc, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-            } else if ((S0016 || LAVA || MATERIALS || UNIVERSAL || ATMOSPHERE) && System.getProperty("toe.s0016.width") != null) {
+            } else if (System.getProperty("toe.s0016.width") != null) {
                 if (mc.getWindow().isFullscreen()) mc.getWindow().toggleFullScreen();
                 mc.getWindow().setWindowed(Integer.getInteger("toe.s0016.width"), Integer.getInteger("toe.s0016.height"));
             }
@@ -247,6 +249,21 @@ public final class ShaderBenchmark {
             Screenshot.grab(new File("."), "s001-" + SCENES[scene] + effectSuffix + ".png",
                     mc.getMainRenderTarget(), ignored -> {});
             if (Boolean.getBoolean("toe.s001.oneScene")) {
+                if (++repetition < REPEATS) {
+                    ready=false;
+                    tick=0;
+                    var server=mc.getSingleplayerServer();
+                    var id=mc.player.getUUID();
+                    server.execute(()->{
+                        try {
+                            prepare(server.getPlayerList().getPlayer(id),scene);
+                            ready=true;
+                        } catch (RuntimeException failure) {
+                            preparationFailure=failure;
+                        }
+                    });
+                    return;
+                }
                 mc.stop();
                 return;
             }
@@ -386,6 +403,12 @@ public final class ShaderBenchmark {
                 SCENES[scene] + effectSuffix, n, 1000 / average, 1000 / worst, p95, opacity(mc),
                 delta("PlayerRendererR3", "armorDraws", initialArmor), delta("ContextualPlayerLayer", "composites", initialComposites),
                 mc.level.dimension().location());
+        if(REPEATS>1) {
+            var runtime=Runtime.getRuntime();
+            LogUtils.getLogger().info("TOE_EXTERNAL_FRAME repeat={} meanMs={} p95Ms={} p99Ms={} framebuffer={}x{} heapMiB={}",
+                    repetition+1,average,p95,p99,mc.getWindow().getWidth(),mc.getWindow().getHeight(),
+                    (runtime.totalMemory()-runtime.freeMemory())/1048576);
+        }
         long draws = delta("PlayerRendererR3", "drawCalls", initialDraws);
         long blends = delta("ContextualPlayerLayer", "composites", initialComposites);
         LogUtils.getLogger().info("TOE_S0011_TIMING {} p99={} draws={} r3Ms={} captureMs={} compositeMs={}",

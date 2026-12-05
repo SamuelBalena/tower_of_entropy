@@ -1,0 +1,16 @@
+{
+  "music.menu": {"sounds": [{"name": "towerofentropy:music/wizard", "stream": true}]},
+  "music.overworld": {"sounds": [
+    {"name": "towerofentropy:music/wizard", "stream": true},
+    {"name": "towerofentropy:music/chateau", "stream": true}
+  ]},
+  "music.caves": {"sounds": [{"name": "towerofentropy:music/grundar", "stream": true}]},
+  "music.dungeon": {"sounds": [{"name": "towerofentropy:music/grundar", "stream": true}]},
+  "music.combat": {"sounds": [{"name": "towerofentropy:music/mjolnir", "stream": true}]},
+  "music.elite": {"sounds": [
+    {"name": "towerofentropy:music/mjolnir", "stream": true},
+    {"name": "towerofentropy:music/dungeons", "stream": true}
+  ]},
+  "music.guardian": {"sounds": [{"name": "towerofentropy:music/dungeons", "stream": true}]},
+  "music.village": {"sounds": [{"name": "towerofentropy:music/chateau", "stream": true}]}
+}

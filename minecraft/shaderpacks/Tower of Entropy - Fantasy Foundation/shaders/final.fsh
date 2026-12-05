@@ -1,5 +1,6 @@
 #version 330 compatibility
 #include "/lib/options.glsl"
+#include "/lib/dungeon_profile.glsl"
 uniform sampler2D colortex0, depthtex0;
 uniform mat4 gbufferProjectionInverse;
 uniform int isEyeInWater;
@@ -40,5 +41,10 @@ void main() {
     color = mix(vec3(y), color, SATURATION);
     color = (color - 0.45) * CONTRAST + 0.45;
     color += vec3(0.016, 0.021, 0.034) * (1.0 - clamp(y, 0.0, 1.0)) * MAGIC;
+    if (toeDungeonAtmosphere > 0) {
+        DungeonAtmosphere profile = dungeonAtmosphere();
+        color = mix(vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), color, profile.saturation);
+        color = ((color - 0.45) * profile.contrast + 0.45) * profile.exposure;
+    }
     gl_FragData[0] = vec4(clamp(color, 0.0, 1.0), 1.0);
 }

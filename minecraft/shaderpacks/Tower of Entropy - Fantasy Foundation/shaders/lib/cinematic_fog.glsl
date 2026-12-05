@@ -1,3 +1,5 @@
+#include "/lib/dungeon_profile.glsl"
+
 struct FogProfile {
     vec3 tint;
     float distanceDensity;
@@ -87,6 +89,16 @@ void prepareWeatherFog() {
 #endif
 
 vec3 applyCinematicFog(vec3 color, vec3 legacyTint, float legacyFog, vec3 view, float skyLight) {
+    if (toeDungeonAtmosphere > 0 && isEyeInWater == 0) {
+        DungeonAtmosphere profile = dungeonAtmosphere();
+        float exposed = smoothstep(0.18, 0.75, skyLight);
+        float distance = max(length(view) - mix(13.0, 8.0, exposed), 0.0);
+        float low = 1.0 - smoothstep(42.0, 112.0, cameraPosition.y + view.y * 0.25);
+        float opticalDepth = distance * profile.density * mix(0.28, 1.0 + 0.45 * low, exposed);
+        float amount = min(0.69, (1.0 - exp(-opticalDepth)) * fogAmount());
+        vec3 tint = profile.fog * mix(0.29, 0.86, exposed) * mix(1.0, 0.78, rainStrength);
+        return mix(mix(color, tint, amount), tint, legacyFog);
+    }
 #if DIMENSION_FOG > 0
     if (isEyeInWater == 0 && (toeNether + toeEnd) > 0.5) return dimensionFog(color, fogColor, legacyFog, view);
 #endif

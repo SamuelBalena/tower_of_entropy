@@ -1,0 +1,15 @@
+{
+  "name": "towerofentropy:dungeon_tower_titan_peaks",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "towerofentropy:dungeon_towers/titan_peaks",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

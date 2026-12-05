@@ -16,9 +16,6 @@ function initializeCoreMod() {
                 var start = ASMAPI.mapMethod('m_108733_');
                 var step = ASMAPI.mapMethod('m_8107_');
                 var forward = ASMAPI.mapMethod('m_108577_');
-                var sprintKey = ASMAPI.mapField('f_92091_');
-                var down = ASMAPI.mapMethod('m_90857_');
-                var sprintReads = 0;
                 var starts = 0;
                 var continuations = 0;
                 for (var i = 0; i < localPlayer.methods.size(); i++) {
@@ -26,15 +23,6 @@ function initializeCoreMod() {
                     var instructions = method.instructions.toArray();
                     for (var j = 0; j < instructions.length; j++) {
                         var insn = instructions[j];
-                        if (method.name === step && method.desc === '()V' && insn.getOpcode() === Opcodes.GETFIELD
-                                && insn.owner === 'net/minecraft/client/Options' && insn.name === sprintKey) {
-                            var next = insn.getNext();
-                            if (next.getOpcode() === Opcodes.INVOKEVIRTUAL && next.name === down && next.desc === '()Z') {
-                                method.instructions.set(next, new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                    'com/towerofentropy/client/CombatSprint', 'down', '(Lnet/minecraft/client/KeyMapping;)Z', false));
-                                sprintReads++;
-                            }
-                        }
                         if (method.name === start && method.desc === '()Z' && insn.getOpcode() === Opcodes.IRETURN) {
                             var call = new InsnList();
                             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -52,7 +40,7 @@ function initializeCoreMod() {
                         }
                     }
                 }
-                if (starts !== 1 || continuations !== 1 || sprintReads !== 2) {
+                if (starts !== 1 || continuations !== 1) {
                     throw new Error('Expected one start and one continuation predicate in LocalPlayer');
                 }
                 ASMAPI.log('INFO', 'Tower of Entropy directional sprint predicates installed');

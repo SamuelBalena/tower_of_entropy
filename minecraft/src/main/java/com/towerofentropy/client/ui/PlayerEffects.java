@@ -11,7 +11,7 @@ final class PlayerEffects {
     private final ArrayList<MobEffectInstance> effects = new ArrayList<>();
     private static final int CELL = 24;
 
-    void render(Minecraft mc, ArcaneGraphics art, HudData data, int width, int height, float scale) {
+    void render(Minecraft mc, ArcaneGraphics art, HudData data, int width, int height, float scale, int mapBottom) {
         if (mc.screen instanceof EffectRenderingInventoryScreen inventory && inventory.canSeeEffects()) return;
         var active = data.player.getActiveEffects();
         if (active.isEmpty()) return;
@@ -27,7 +27,7 @@ final class PlayerEffects {
         pose.pushPose();
         try {
             GuiAnchor.TOP_RIGHT.place(pose, width, height, rowWidth, CELL, scale, margin);
-            int top = mc.isDemo() ? 15 : 0;
+            int top = Math.max(mc.isDemo() ? 15 : 0, (int) Math.ceil(mapBottom / scale));
             for (var effect : effects) {
                 var extension = IClientMobEffectExtensions.of(effect);
                 if (!effect.showIcon() || !extension.isVisibleInGui(effect)) continue;

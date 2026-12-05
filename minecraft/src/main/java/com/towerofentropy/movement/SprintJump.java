@@ -19,6 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "towerofentropy")
 public final class SprintJump {
     private static final ForgeConfigSpec.DoubleValue BONUS;
+    private static final ForgeConfigSpec.DoubleValue SAFE_FALL;
     public static final ForgeConfigSpec SPEC;
     private static final float VANILLA_KICK = .2f;
     // The integrated server and client have separate player objects with the same entity ID.
@@ -28,6 +29,7 @@ public final class SprintJump {
         var builder = new ForgeConfigSpec.Builder();
         BONUS = builder.comment("Fraction of the vanilla sprint takeoff impulse added once along ground travel.")
                 .defineInRange("sprintJumpBonus", .15, 0, .30);
+        SAFE_FALL = builder.defineInRange("safeFallBlocks", 4.0, 3.0, 32.0);
         SPEC = builder.build();
     }
 
@@ -61,6 +63,14 @@ public final class SprintJump {
     @SubscribeEvent
     public static void leaveLevel(EntityLeaveLevelEvent event) {
         if (event.getEntity() instanceof Player player) TRAVEL.remove(player);
+    }
+
+    @SubscribeEvent
+    public static void safeFall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer) {
+            float safe = SPEC.isLoaded() ? SAFE_FALL.get().floatValue() : 4;
+            event.setDistance(Math.max(0, event.getDistance() - (safe - 3)));
+        }
     }
 
     static Vec3 takeoff(Player player, Vec3 vanilla) {

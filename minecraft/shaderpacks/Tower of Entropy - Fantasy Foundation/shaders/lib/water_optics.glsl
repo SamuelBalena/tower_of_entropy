@@ -146,5 +146,5 @@ vec3 waterColor(vec3 position, vec3 normalView, vec2 lightUV) {
     result += (solarColor * sparkle * smoothstep(-0.02, 0.16, sun.y)
              + vec3(0.42, 0.63, 0.96) * lunar * (1.0 - day))
              * light * light * (1.0 - rainStrength * 0.84) * (0.52 + fresnel * 0.48);
-    return result;
+    return result * 0.85;
 }

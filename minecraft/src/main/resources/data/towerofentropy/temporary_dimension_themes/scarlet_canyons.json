@@ -1,0 +1,24 @@
+{
+  "biome": "towerofentropy:dungeon_scarlet_canyons",
+  "width": 1000,
+  "center_x": 0,
+  "center_z": 0,
+  "fluid_level": 34,
+  "fluid": "minecraft:water",
+  "surface": "minecraft:red_terracotta",
+  "cave": "minecraft:terracotta",
+  "amplified": true,
+  "abandon_seconds": 300,
+  "allowed_mobs": [
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:creeper",
+    "minecraft:husk"
+  ],
+  "boss": {
+    "type": "minecraft:husk",
+    "size": 1,
+    "health": 136,
+    "damage": 11
+  }
+}

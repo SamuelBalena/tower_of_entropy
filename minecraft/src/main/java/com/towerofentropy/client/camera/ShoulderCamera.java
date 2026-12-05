@@ -3,12 +3,12 @@ package com.towerofentropy.client.camera;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
+
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.HitResult;
+
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -17,9 +17,9 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = "towerofentropy", value = Dist.CLIENT)
 public final class ShoulderCamera {
-    private static final double AIM_RANGE = 96;
+
     private static final double RESPONSE_SECONDS = 0.085;
-    static final double COMBAT_APPROACH = .40;
+
     private static final double COLLISION_RADIUS = 0.10;
     private static final double COLLISION_SKIN = 0.02;
     private static final CameraSweep SWEEP = new CameraSweep();
@@ -27,7 +27,8 @@ public final class ShoulderCamera {
     private static long previousFrame;
     private static ClientLevel level;
     private static Vec3 followedEye;
-    private static double aimParallax, usableFraction;
+    private static Vec3 mantleAnchor, mantleResidual=Vec3.ZERO;
+    private static double usableFraction;
     private static double opacity = 1;
     private static double distance, shoulder, height;
 
@@ -56,6 +57,8 @@ public final class ShoulderCamera {
         previousFrame = 0;
         level = null;
         followedEye = null;
+        mantleAnchor = null;
+        mantleResidual = Vec3.ZERO;
     }
 
     public static boolean apply(Camera camera, float partialTick) {
@@ -88,8 +91,25 @@ public final class ShoulderCamera {
         Vec3 forward = vector(camera.getLookVector());
         Vec3 left = vector(camera.getLeftVector());
         Vec3 up = vector(camera.getUpVector());
+        if (fresh) {
+            mantleAnchor = null;
+            mantleResidual = Vec3.ZERO;
+        }
         Vec3 lag = followedEye.subtract(eye);
-        Vec3 offset = lag.subtract(forward.scale(lag.dot(forward))).add(forward.scale(-distance))
+        Vec3 filteredLag;
+        if (com.towerofentropy.client.ClientWallVisual.mantling()) {
+            if (mantleAnchor == null) mantleAnchor = followedEye;
+            filteredLag = mantleAnchor.subtract(eye);
+        } else {
+            var normalLag = lag.subtract(forward.scale(lag.dot(forward)));
+            if (mantleAnchor != null) {
+                mantleResidual = mantleAnchor.subtract(eye).subtract(normalLag);
+                mantleAnchor = null;
+            }
+            mantleResidual = mantleResidual.scale(Math.exp(-Math.max(0, elapsed)/.20));
+            filteredLag = normalLag.add(mantleResidual);
+        }
+        Vec3 offset = filteredLag.add(forward.scale(-distance))
                 .add(left.scale(-shoulder)).add(up.scale(height));
         double unobstructed = collisionFraction(mc, eye, offset);
         usableFraction = fresh || unobstructed <= usableFraction ? unobstructed
@@ -102,20 +122,12 @@ public final class ShoulderCamera {
                 CameraSettings.FADE_CLOSE.get(), CameraSettings.FADE_MINIMUM.get()) : 1;
         opacity = CharacterOpacity.update(fresh ? 1 : opacity, target, fresh ? 1.0 / 60 : elapsed);
 
-        // Smooth only the reciprocal focus distance. The mouse direction is sampled raw every frame.
-        Vec3 aimEye = mc.player.getEyePosition(partialTick);
-        double depth = Mth.clamp(aimPoint(mc, partialTick).subtract(aimEye).dot(forward), .35, AIM_RANGE);
-        aimParallax = fresh ? 1 / depth : CameraDamping.approach(aimParallax, 1 / depth, elapsed, .10);
-        Vec3 aim = aimEye.add(forward.scale(1 / aimParallax)).subtract(position);
-        float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
-        float pitch = (float) Math.toDegrees(-Math.atan2(aim.y, aim.horizontalDistance()));
-        access.toeSetPose(position, yaw, pitch);
+        access.toeSetPose(position, camera.getYRot(), camera.getXRot());
     }
 
     private static void updateOffsets(Minecraft mc, double elapsed, boolean fresh) {
         double manualDistance = CameraSettings.DISTANCE.get();
-        double targetDistance = Math.max(CameraSettings.MIN_DISTANCE,
-                manualDistance - (com.towerofentropy.client.ClientWeaponState.inCombat() ? COMBAT_APPROACH : 0));
+        double targetDistance = manualDistance;
         double aspect = mc.getWindow().getWidth() / (double) Math.max(1, mc.getWindow().getHeight());
         double visibleHalfWidth = manualDistance * Math.tan(Math.toRadians(mc.options.fov().get() * .5)) * aspect;
         double targetShoulder = Math.min(CameraSettings.SHOULDER_OFFSET.get(), visibleHalfWidth * .65)
@@ -138,19 +150,6 @@ public final class ShoulderCamera {
             if (SWEEP.fraction() == 0) break;
         }
         return SWEEP.fraction();
-    }
-
-    private static Vec3 aimPoint(Minecraft mc, float partialTick) {
-        if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS)
-            return mc.hitResult.getLocation();
-
-        var player = mc.player;
-        Vec3 eye = player.getEyePosition(partialTick);
-        Vec3 block = player.pick(AIM_RANGE, partialTick, false).getLocation();
-        var entity = ProjectileUtil.getEntityHitResult(player, eye, block,
-                player.getBoundingBox().expandTowards(block.subtract(eye)).inflate(1),
-                candidate -> candidate.isPickable() && !candidate.isSpectator(), eye.distanceToSqr(block));
-        return entity == null ? block : entity.getLocation();
     }
 
     private static Vec3 vector(org.joml.Vector3f vector) {

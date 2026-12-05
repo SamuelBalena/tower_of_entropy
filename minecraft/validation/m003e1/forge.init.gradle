@@ -3,7 +3,10 @@ gradle.beforeProject { p ->
         if (!p.hasProperty('toeStudioQa')) return
         p.sourceSets.main.java.srcDir('validation/m003e1/java')
         p.minecraft.runs.client.workingDirectory(p.file(p.property('toeStudioQa')))
-        p.minecraft.runs.client.property('toe.studio.qa', 'true')
+        if (p.hasProperty('toeA007Qa')) p.minecraft.runs.client.property('toe.a007.qa', 'true')
+        else p.minecraft.runs.client.property('toe.studio.qa', 'true')
+        if (p.hasProperty('toeA007Bench')) p.minecraft.runs.client.property('toe.a007.bench', 'true')
+        if (p.hasProperty('toeA007Evidence')) p.minecraft.runs.client.property('toe.a007.evidence', 'true')
         if (p.hasProperty('toeStudioRuntimeOnly')) p.minecraft.runs.client.property('toe.studio.qa.runtimeOnly', 'true')
         if (p.hasProperty('toeStudioSlim')) p.minecraft.runs.client.property('toe.studio.qa.slim', 'true')
         p.minecraft.runs.client.args('--width', '854', '--height', '480')

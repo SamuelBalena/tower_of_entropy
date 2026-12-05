@@ -10,14 +10,14 @@ final class ArcaneGraphics {
     final GuiGraphics gui;
     final Font font;
     private final float opacity;
-    private final float ornament;
 
-    ArcaneGraphics(GuiGraphics gui, Font font, float opacity, float ornament) {
+    ArcaneGraphics(GuiGraphics gui, float opacity) {
         this.gui = gui;
-        this.font = font;
+        this.font = ArcaneFont.get();
         this.opacity = opacity;
-        this.ornament = ornament;
     }
+
+    ArcaneGraphics faded(float alpha) { return new ArcaneGraphics(gui,opacity*alpha); }
 
     void sprite(int x, int y, int u, int v, int width, int height) {
         sprite(x, y, width, height, u, v, width, height, 0xFFFFFF, opacity);
@@ -31,22 +31,16 @@ final class ArcaneGraphics {
     }
 
     void panel(int x, int y, int width, int height) {
-        int size = 4;
-        int inner = width - size * 2;
-        int center = height - size * 2;
-        for (int col = 0; col < 3; col++) {
-            int left = col == 0 ? 0 : col == 1 ? size : width - size;
-            int w = col == 1 ? inner : size;
-            for (int row = 0; row < 3; row++) {
-                int top = row == 0 ? 0 : row == 1 ? size : height - size;
-                int h = row == 1 ? center : size;
-                sprite(x + left, y + top, w, h, col * 4, row * 4, 4, 4, 0xFFFFFF, opacity);
-            }
-        }
+        surface(gui, x, y, width, height, PANEL, INNER_EDGE, opacity);
     }
 
-    void crystal(int x, int y) {
-        if (ornament > 0) sprite(x, y, 9, 9, 103, 0, 9, 9, 0xFFFFFF, opacity * ornament);
+    static void surface(GuiGraphics gui, int x, int y, int w, int h, int fill, int edge, float opacity) {
+        gui.fill(x, y, x + w, y + h, alpha(edge, opacity));
+        gui.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha(fill, opacity));
+    }
+
+    void slotSymbol(int symbol, int x, int y) {
+        sprite(x + 2, y + 2, 12, 12, symbol * 16, 80, 12, 12, MUTED, .68f);
     }
 
     void icon(int icon, int x, int y, int color) {
@@ -73,24 +67,19 @@ final class ArcaneGraphics {
     }
 
     void slot(int x, int y, boolean selected, boolean disabled) {
-        sprite(x, y, 22, 22, selected ? 48 : 24, 16, 22, 22, 0xFFFFFF, disabled ? opacity * .45f : opacity);
+        surface(gui, x, y, 22, 22, SLOT_FILL, disabled ? DISABLED : selected ? SELECTION : INNER_EDGE,
+                disabled ? opacity * .45f : opacity);
     }
 
     void compactSlot(int x, int y, boolean selected) {
-        sprite(x, y, 18, 18, selected ? 48 : 24, 16, 22, 22, 0xFFFFFF, opacity);
-    }
-
-    void medallion(int x, int y, boolean hardcore) {
-        sprite(x, y, 48, 48, 80, 16, 48, 48, 0xFFFFFF, opacity);
-        if (hardcore) icon(ALERT, x + 34, y + 2, CRITICAL);
-        crystal(x + 19, y - 3);
+        surface(gui, x, y, 18, 18, SLOT_FILL, selected ? SELECTION : INNER_EDGE, opacity);
     }
 
     void label(String value, int x, int y, int color) {
-        gui.drawString(font, value, x, y, color);
+        gui.drawString(font, net.minecraft.network.chat.Component.literal(value), x, y, color, false);
     }
 
     void centered(String value, int x, int y, int color) {
-        label(value, x - font.width(value) / 2, y, color);
+        ArcaneSkin.centerText(gui,font,net.minecraft.network.chat.Component.literal(value),x,y,color);
     }
 }

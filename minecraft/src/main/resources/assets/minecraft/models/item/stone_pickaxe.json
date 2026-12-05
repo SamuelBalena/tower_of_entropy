@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "pickaxe":  "minecraft:item/stone_pickaxe"
+                 },
+    "parent":  "towerofentropy:item/forged_pickaxe"
+}

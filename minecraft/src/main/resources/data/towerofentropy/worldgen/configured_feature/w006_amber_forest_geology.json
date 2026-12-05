@@ -12,18 +12,6 @@
             "Name": "towerofentropy:amberstone"
           },
           "weight": 2
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:cinder_outcrop"
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "towerofentropy:rose_crystal"
-          },
-          "weight": 1
         }
       ]
     }

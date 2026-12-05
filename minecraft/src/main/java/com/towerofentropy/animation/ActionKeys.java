@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ActionKeys {
     public static KeyMapping ROLL,SWORD,WEAPON;
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent event){
-        ROLL=new KeyMapping("key.towerofentropy.roll",KeyConflictContext.IN_GAME,InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_V,"key.categories.towerofentropy");
+        ROLL=new KeyMapping("key.towerofentropy.roll",KeyConflictContext.IN_GAME,InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_LEFT_ALT,"key.categories.towerofentropy");
         SWORD=new KeyMapping("key.towerofentropy.sword",KeyConflictContext.IN_GAME,InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,"key.categories.towerofentropy");
         WEAPON=new KeyMapping("key.towerofentropy.weapon",KeyConflictContext.IN_GAME,InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_TAB,"key.categories.towerofentropy");
         com.towerofentropy.client.ClientWeaponState.registerEquipment();
@@ -33,6 +33,30 @@ public final class ActionKeys {
         }
         VisualTuning.WEAPON_BINDING_MIGRATED.set(true);
         VisualTuning.WEAPON_BINDING_MIGRATED.save();
+    }
+
+    private static void migrateRollBinding(Minecraft mc) {
+        if (mc.getOverlay() != null || !VisualTuning.SPEC.isLoaded() || VisualTuning.ROLL_BINDING_MIGRATED.get()) return;
+        int key = ROLL.getKey().getValue();
+        if (ROLL.getKeyModifier() == KeyModifier.NONE && ROLL.getKey().getType() == InputConstants.Type.KEYSYM
+                && (key == GLFW.GLFW_KEY_LEFT_CONTROL || key == GLFW.GLFW_KEY_V)) {
+            var path = mc.gameDirectory.toPath().resolve("options.txt");
+            try {
+                if (java.nio.file.Files.isRegularFile(path)) {
+                    String before = java.nio.file.Files.readString(path);
+                    String after = before.replaceFirst("(?m)^key_key\\.towerofentropy\\.roll:key\\.keyboard\\.(?:left\\.control|v)(?=\\r?$)",
+                            "key_key.towerofentropy.roll:key.keyboard.left.alt");
+                    if (!before.equals(after)) java.nio.file.Files.writeString(path, after);
+                }
+            } catch (java.io.IOException failure) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not migrate Tower roll key", failure);
+                return;
+            }
+            ROLL.setKey(ROLL.getDefaultKey());
+            KeyMapping.resetMapping();
+        }
+        VisualTuning.ROLL_BINDING_MIGRATED.set(true);
+        VisualTuning.ROLL_BINDING_MIGRATED.save();
     }
 
     public static boolean playerListDown(KeyMapping list) {
@@ -70,6 +94,7 @@ public final class ActionKeys {
             pendingWeapon = false;
             Minecraft mc=Minecraft.getInstance();
             migrateWeaponBinding(mc);
+            migrateRollBinding(mc);
             if(mc.player==null||mc.level==null||mc.screen!=null||mc.getOverlay()!=null||mc.getConnection()==null||!ActionNetwork.ready(mc.getConnection().getConnection())){
                 // Require a release after menus as well; a held typing key must not become an action on close.
                 heldRoll=true;heldSword=true;return;
