@@ -225,13 +225,13 @@ public final class RpgData {
         boolean advanced = xp >= required(level);
         if(advanced) {
             xp-=required(level++);
-            data.putInt("points",data.getInt("points")+RpgConfig.POINTS.get());
+            data.putInt("points",data.getInt("points")+RpgConfig.pointsPerLevel());
         }
         data.putInt("level",level);
         data.putInt("xp",level>=cap?0:Math.min(required(level)-1,xp));
         RpgNetwork.sync(p);
         if (advanced) {
-            RpgNetwork.levelUp(p, level, RpgConfig.POINTS.get());
+            RpgNetwork.levelUp(p, level, RpgConfig.pointsPerLevel());
             if (!data.getBoolean("adminLevel")) Titles.level(p,true);
         }
     }

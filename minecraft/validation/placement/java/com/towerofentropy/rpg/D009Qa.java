@@ -204,7 +204,7 @@ public final class D009Qa {
                 int beforeLevel = RpgData.level(data);
                 int beforePoints = data.getInt("points");
                 RpgData.grantXp(player, RpgData.required(beforeLevel));
-                check("level_up", RpgData.level(data) == beforeLevel + 1 && data.getInt("points") == beforePoints + 3);
+                check("level_up", RpgData.level(data) == beforeLevel + 1 && data.getInt("points") == beforePoints + 4);
             }
             case 121 -> {
                 for (int index = 0; index < 128; index++) {

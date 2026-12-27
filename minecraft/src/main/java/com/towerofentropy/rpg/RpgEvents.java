@@ -24,7 +24,7 @@ public final class RpgEvents {
     private static final UUID AGILITY = UUID.fromString("f3d12043-ce3d-4bae-8ba4-e6fdb14fc7dd");
     private static final java.util.Set<net.minecraft.world.damagesource.DamageSource> CRITICAL =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
-    private record Region(net.minecraft.resources.ResourceLocation dimension, int level) {}
+    private record Region(net.minecraft.resources.ResourceLocation dimension, RpgMobs.LevelRange levels) {}
     private static final java.util.Map<UUID, Region> REGIONS = new java.util.HashMap<>();
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -38,8 +38,8 @@ public final class RpgEvents {
     }
 
     private static void updateRegion(ServerPlayer player) {
-        var current = new Region(player.level().dimension().location(), RpgMobs.expectedLevel(player));
-        if (!current.equals(REGIONS.put(player.getUUID(), current))) RpgNetwork.region(player, current.level());
+        var current = new Region(player.level().dimension().location(), RpgMobs.expectedLevels(player));
+        if (!current.equals(REGIONS.put(player.getUUID(), current))) RpgNetwork.region(player, current.levels());
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -274,7 +274,15 @@ public final class RpgEvents {
             if (band >= 0) multiplier *= RpgConfig.LEVEL_GAP_XP.get(band).get();
             if (RpgMobs.passive(victim)) multiplier *= RpgConfig.PASSIVE_XP.get();
             double bonus=GearRolls.total(player,GearRolls.Stat.XP)+(Titles.inDungeon(player)?Titles.bonus(player,Titles.Title.TRAILBLAZER):0);
-            RpgData.grantXp(player, (int)(xp * multiplier * (1+Math.min(.25,bonus))));
+            RpgData.grantXp(player, (int)(xp * multiplier * (1+Math.min(.25,bonus))*RpgConfig.MOB_XP_MULTIPLIER.get()));
+        }
+    }
+
+    @SubscribeEvent public static void mobExperience(net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (event.getAttackingPlayer() instanceof ServerPlayer
+                && event.getEntity() instanceof net.minecraft.world.entity.Mob && event.getDroppedExperience()>0) {
+            event.setDroppedExperience((int)Math.min(Integer.MAX_VALUE,
+                    Math.round(event.getDroppedExperience()*RpgConfig.MOB_XP_MULTIPLIER.get())));
         }
     }
 }

@@ -12,7 +12,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 
 public final class RpgNetwork {
-    private static final String VERSION="7";
+    private static final String VERSION="8";
     private static final net.minecraftforge.network.simple.SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
             new ResourceLocation("towerofentropy","core_rpg"),()->VERSION,VERSION::equals,VERSION::equals);
     private record Choice(int value) {}
@@ -26,7 +26,7 @@ public final class RpgNetwork {
     private record MobVariant(java.util.UUID id, MobVariants.Palette palette) {}
     private record DamageNumber(double x, double y, double z, float amount, boolean critical) {}
     private record LevelUp(int level, int points) {}
-    private record RegionLevel(ResourceLocation dimension, int level) {}
+    private record RegionLevel(ResourceLocation dimension, int minimum, int maximum) {}
     private record TitleChange(int index) {}
     private record TitleUnlocked(int index) {}
     private RpgNetwork() {}
@@ -45,10 +45,14 @@ public final class RpgNetwork {
                 .consumerMainThread((message, context) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                         () -> () -> com.towerofentropy.client.ui.LevelUpNotice.accept(message.level(), message.points()))).add();
         CHANNEL.messageBuilder(RegionLevel.class, 11, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder((message, buffer) -> { buffer.writeResourceLocation(message.dimension()); buffer.writeVarInt(message.level()); })
-                .decoder(buffer -> new RegionLevel(buffer.readResourceLocation(), buffer.readVarInt()))
+                .encoder((message, buffer) -> {
+                    buffer.writeResourceLocation(message.dimension());
+                    buffer.writeVarInt(message.minimum());
+                    buffer.writeVarInt(message.maximum());
+                })
+                .decoder(buffer -> new RegionLevel(buffer.readResourceLocation(),buffer.readVarInt(),buffer.readVarInt()))
                 .consumerMainThread((message, context) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                        () -> () -> com.towerofentropy.client.ui.RegionTitles.regionLevel(message.dimension(), message.level()))).add();
+                        () -> () -> com.towerofentropy.client.ui.RegionTitles.regionLevel(message.dimension(),message.minimum(),message.maximum()))).add();
         CHANNEL.messageBuilder(DamageNumber.class,9,NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((message, buffer) -> {
                     buffer.writeDouble(message.x());
@@ -109,8 +113,9 @@ public final class RpgNetwork {
     static void levelUp(ServerPlayer player, int level, int points) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LevelUp(level, points));
     }
-    static void region(ServerPlayer player, int level) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RegionLevel(player.level().dimension().location(), level));
+    static void region(ServerPlayer player, RpgMobs.LevelRange levels) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new RegionLevel(player.level().dimension().location(),levels.minimum(),levels.maximum()));
     }
     static void damageNumber(ServerPlayer player, net.minecraft.world.entity.LivingEntity victim, float amount, boolean critical) {
         if (amount <= 0 || !Float.isFinite(amount)) return;

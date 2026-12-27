@@ -18,14 +18,15 @@ public final class RegionTitles {
     private static ClientLevel level;
     private static String candidate, shown;
     private static int stableTicks, remaining, cooldown;
-    private static net.minecraft.resources.ResourceLocation averageDimension;
-    private static int average;
+    private static net.minecraft.resources.ResourceLocation rangeDimension;
+    private static int minimum, maximum;
 
     private RegionTitles() {}
 
-    public static void regionLevel(net.minecraft.resources.ResourceLocation dimension, int value) {
-        averageDimension = dimension;
-        average = value;
+    public static void regionLevel(net.minecraft.resources.ResourceLocation dimension,int low,int high) {
+        rangeDimension=dimension;
+        minimum=low;
+        maximum=high;
     }
 
     @SubscribeEvent
@@ -71,15 +72,18 @@ public final class RegionTitles {
         var pose = gui.pose();
         pose.pushPose();
         pose.translate(width / 2f, height * .23f, 0);
-        float scale = Math.min(1.5f, (width - 24f) / Math.max(1, font.width(title)));
+        float scale = Math.min(1.85f, (width - 24f) / Math.max(1, font.width(title)));
         pose.scale(scale, scale, 1);
-        gui.drawString(font, title, -font.width(title) / 2, 0, alpha << 24 | 0xffead2, false);
-        if (average > 0 && level != null && level.dimension().location().equals(averageDimension)) {
-            pose.translate(0, 14, 0);
-            pose.scale(.78f, .78f, 1);
-            Component subtitle = Component.translatable("toe.rpg.region_level", average);
-            gui.drawString(font, subtitle, -font.width(subtitle) / 2, 0, alpha << 24 | 0xe0d2b8, false);
-        }
+        font.drawRegionTitle(gui,title,-font.width(title)/2f,0,alpha << 24 | 0xffead2);
+        pose.popPose();
+        if (minimum<=0 || level==null || !level.dimension().location().equals(rangeDimension)) return;
+        String range=minimum==maximum ? Integer.toString(minimum) : minimum+"-"+maximum;
+        Component subtitle=Component.translatable("toe.rpg.region_level",range);
+        float subtitleScale=Math.min(1.35f,(width-24f)/Math.max(1,font.width(subtitle)));
+        pose.pushPose();
+        pose.translate(width/2f,height*.23f+14*scale,0);
+        pose.scale(subtitleScale,subtitleScale,1);
+        font.drawRegionTitle(gui,subtitle,-font.width(subtitle)/2f,0,alpha << 24 | 0xe0d2b8);
         pose.popPose();
     }
 }

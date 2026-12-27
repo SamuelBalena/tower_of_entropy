@@ -35,18 +35,20 @@ public final class RpgMobs {
         return (entity instanceof Animal || entity instanceof WaterAnimal) && !(entity instanceof Enemy);
     }
 
-    static int expectedLevel(ServerPlayer player) {
+    record LevelRange(int minimum,int maximum) {}
+
+    static LevelRange expectedLevels(ServerPlayer player) {
         var world = player.serverLevel();
         int limit = RpgConfig.MOB_LIMIT.get();
         if (com.towerofentropy.dimensions.TemporaryDimensions.referenceLevel(world) > 0) {
-            return com.towerofentropy.dimensions.TemporaryDimensions.mobLevel(world, 0, Math.min(150, limit));
+            int dungeonLimit=Math.min(150,limit);
+            return new LevelRange(com.towerofentropy.dimensions.TemporaryDimensions.mobLevel(world,-3,dungeonLimit),
+                    com.towerofentropy.dimensions.TemporaryDimensions.mobLevel(world,3,dungeonLimit));
         }
-        if (world.dimension() != Level.OVERWORLD || !world.hasChunkAt(player.blockPosition())) return 0;
+        if (world.dimension() != Level.OVERWORLD || !world.hasChunkAt(player.blockPosition())) return new LevelRange(0,0);
         int width = RpgConfig.LEVELS_PER_BAND.get();
         int first = territoryBase(world, player.blockPosition(), player.getX(), player.getZ());
-        long sum = 0;
-        for (int offset = 0; offset < width; offset++) sum += Math.min(limit, first + offset);
-        return (int)Math.round((double) sum / width);
+        return new LevelRange(Math.min(limit,first),Math.min(limit,first+width-1));
     }
 
     private static int territoryBase(ServerLevel world, net.minecraft.core.BlockPos pos, double x, double z) {

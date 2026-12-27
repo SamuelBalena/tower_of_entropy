@@ -84,6 +84,10 @@ public final class MacroWorldRuntime {
         }
         var server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.getOverlay() != null) return;
+        if (Boolean.getBoolean("toe.class.selection.qa")) {
+            com.towerofentropy.rpg.ClassSelectionQa.tick(mc,server);
+            return;
+        }
         if(Boolean.getBoolean("toe.d010.qa")) {
             com.towerofentropy.rpg.D010Qa.tick(mc,server);
             return;

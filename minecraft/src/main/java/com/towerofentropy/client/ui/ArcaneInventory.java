@@ -269,7 +269,8 @@ public final class ArcaneInventory extends InventoryScreen {
             switch (role) {
                 case WARRIOR -> stat(gui,STAT_ARMOR,"armor",Integer.toString(player.getArmorValue()),72);
                 case ARCHER -> stat(gui,STAT_ARMOR,"rpg_evasion",ClientRpg.value("evasionPercent")+"%",72);
-                case MAGE -> stat(gui,STAT_ARMOR,"rpg_shield",(int)ClientRpg.amount("shield")+"/"+(int)ClientRpg.amount("shieldMax"),72);
+                case MAGE -> stat(gui,STAT_ARMOR,"rpg_shield",AttributeDisplay.integer(ClientRpg.amount("shield"))
+                        +"/"+AttributeDisplay.integer(ClientRpg.amount("shieldMax")),72);
             }
             stat(gui,STAT_LEVEL,"level",Integer.toString(ClientRpg.value("level")),83);
             int required = ClientRpg.nextXp();
@@ -288,7 +289,8 @@ public final class ArcaneInventory extends InventoryScreen {
             gui.fill(254,142,333,179,ArcaneTheme.alpha(ArcaneTheme.DEEP, .92f));
             heading(gui,Component.translatable("toe.rpg.points",ClientRpg.value("points")),293,143);
             String resource = "toe.rpg.resource."+role.name().toLowerCase(java.util.Locale.ROOT);
-            heading(gui,Component.translatable(resource,(int)ClientRpg.amount("resource"),ClientRpg.capacity()),293,154);
+            heading(gui,Component.translatable(resource,AttributeDisplay.integer(ClientRpg.amount("resource")),
+                    ClientRpg.capacity()),293,154);
             boolean hover = mouseX >= leftPos + 253 && mouseX < leftPos + 334
                     && mouseY >= topPos + 164 && mouseY < topPos + 179;
             ArcaneGraphics.surface(gui, 254, 164, 79, 14, PANEL, hover ? SELECTION : INNER_EDGE, 1);

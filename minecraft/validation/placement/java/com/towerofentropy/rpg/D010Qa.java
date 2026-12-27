@@ -16,6 +16,7 @@ public final class D010Qa {
     private static boolean started;
     private static volatile boolean ready,failed;
     private static int ticks;
+    private static final boolean WILDLIFE_QA=Boolean.getBoolean("toe.wildlife.qa");
     private D010Qa(){}
 
     public static void tick(Minecraft mc, IntegratedServer server) {
@@ -28,6 +29,10 @@ public final class D010Qa {
                     var player=server.getPlayerList().getPlayer(id);
                     if (Boolean.getBoolean("toe.balance.qa")) checkBalance(player);
                     RpgData.select(player,0);
+                    if (WILDLIFE_QA) {
+                        checkProgression(player);
+                        player.serverLevel().setDayTime(2000);
+                    }
                     var random=RandomSource.create(45030);
                     for(var rank:GearRolls.Rank.values()) {
                         var stack=new ItemStack(Items.DIAMOND_SWORD);
@@ -84,10 +89,25 @@ public final class D010Qa {
         }
         if(now==137) openTitles(mc);
         if(now==149) shot(mc,"d010-titles.png");
-        if(now==165) {
+        if(now==(WILDLIFE_QA?440:165)) {
             LogUtils.getLogger().info("TOE_D010_QA COMPLETE framebuffer={}x{}",mc.getWindow().getWidth(),mc.getWindow().getHeight());
             mc.stop();
         }
+    }
+
+    private static void checkProgression(net.minecraft.server.level.ServerPlayer player) {
+        var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(player.serverLevel());
+        var data=RpgData.data(player);
+        mob.getPersistentData().putInt("TowerMobLevel",1);
+        RpgEvents.death(new net.minecraftforge.event.entity.living.LivingDeathEvent(
+                mob,player.damageSources().playerAttack(player)));
+        require("wildlife_rpg_kill_xp",data.getInt("xp")==17);
+        var drop=new net.minecraftforge.event.entity.living.LivingExperienceDropEvent(mob,player,5);
+        RpgEvents.mobExperience(drop);
+        require("wildlife_vanilla_orbs",drop.getDroppedExperience()==9);
+        int points=data.getInt("points");
+        RpgData.grantXp(player,RpgData.required(1)-data.getInt("xp"));
+        require("wildlife_level_four_points",RpgData.level(data)==2 && data.getInt("points")==points+4);
     }
 
     private static void checkBalance(net.minecraft.server.level.ServerPlayer player) {

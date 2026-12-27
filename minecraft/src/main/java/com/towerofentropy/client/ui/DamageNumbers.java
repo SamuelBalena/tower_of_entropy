@@ -2,7 +2,6 @@ package com.towerofentropy.client.ui;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import java.util.ArrayDeque;
-import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,9 +33,7 @@ public final class DamageNumbers {
         if (current == null || !HudConfig.DAMAGE_NUMBERS.get()) return;
         if (NUMBERS.size() >= 32) NUMBERS.removeFirst();
         float offset = ((sequence++ % 5) - 2) * 8f;
-        String text = amount < .01f ? "<0.01" : String.format(Locale.ROOT, "%.2f", amount);
-        if (text.endsWith("0")) text = text.substring(0, text.length() - 1);
-        if (text.endsWith(".0")) text = text.substring(0, text.length() - 2);
+        String text = AttributeDisplay.integer(amount);
         NUMBERS.addLast(new Number(x, y, z, current.getGameTime(), HudConfig.DAMAGE_TICKS.get(),
                 offset, ArcaneFont.layout(Component.literal(text)), critical));
     }

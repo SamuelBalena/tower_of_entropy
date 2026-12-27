@@ -70,9 +70,7 @@ final class BuildAttributesScreen extends Screen {
             key+="."+role.name().toLowerCase(java.util.Locale.ROOT);
         double value=ClientRpg.effect(attribute);
         if (attribute!=BuildAttribute.VIGOR && attribute!=BuildAttribute.CAPACITY) value*=100;
-        var format=new java.text.DecimalFormat("0.##",java.text.DecimalFormatSymbols.getInstance(
-                java.util.Locale.forLanguageTag(net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected().replace('_','-'))));
-        return Component.translatable(key,format.format(value));
+        return Component.translatable(key,AttributeDisplay.modifier(value));
     }
 
     @Override public boolean isPauseScreen() { return false; }

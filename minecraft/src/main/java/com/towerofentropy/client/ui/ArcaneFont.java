@@ -61,6 +61,12 @@ public final class ArcaneFont extends Font {
         return Language.getInstance().getVisualOrder(styled((FormattedText) text));
     }
 
+    void drawRegionTitle(net.minecraft.client.gui.GuiGraphics gui, Component label, float x,float y,int color) {
+        super.drawInBatch(layout(label),x,y,color,true,gui.pose().last().pose(),gui.bufferSource(),
+                DisplayMode.NORMAL,0,net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+        gui.flush();
+    }
+
     @Override public int drawInBatch(String text,float x,float y,int color,boolean shadow,Matrix4f matrix,
                                      MultiBufferSource buffers,DisplayMode mode,int background,int light) {
         return drawInBatch(Component.literal(text),x,y,color,false,matrix,buffers,mode,background,light);

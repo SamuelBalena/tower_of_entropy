@@ -216,17 +216,34 @@ public final class GearRolls {
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
         var stack=event.getItemStack();
         var data=read(stack);
-        if (data.getInt("Version")==0 || event.getToolTip().isEmpty()) return;
-        var rank=rank(stack);
         var lines=event.getToolTip();
+        for (int i=0;i<lines.size();i++) {
+            var line=lines.get(i);
+            if (!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text)
+                    || !text.getKey().startsWith("attribute.modifier.") || text.getArgs().length<2
+                    || !(text.getArgs()[0] instanceof String amount) || !amount.matches("[0-9]+[.,][0-9]+")) continue;
+            Object[] args=text.getArgs().clone();
+            args[0]=com.towerofentropy.client.ui.AttributeDisplay.modifier(Double.parseDouble(amount.replace(',','.')));
+            var replacement=Component.translatable(text.getKey(),args).withStyle(line.getStyle());
+            line.getSiblings().forEach(replacement::append);
+            lines.set(i,replacement);
+        }
+        if (data.getInt("Version")==0 || lines.isEmpty()) return;
+        var rank=rank(stack);
         lines.set(0,lines.get(0).copy().withStyle(style -> style.withColor(rank.color).withItalic(false)));
         lines.add(Component.translatable("toe.gear.rank."+rank.key()).withStyle(style -> style.withColor(rank.color)));
         lines.add(Component.translatable("toe.gear.quality",data.getInt("Quality")));
         for (var tag:data.getList("Affixes",10)) if (tag instanceof CompoundTag affix) {
             String stat=affix.getString("Stat").toLowerCase(Locale.ROOT);
+            boolean percent=switch(stat) {
+                case "physical","magic","fire","ice","lightning","necrotic","venom","bleed",
+                        "health","armor","shield","capacity","health_regen" -> false;
+                default -> true;
+            };
+            String amount=com.towerofentropy.client.ui.AttributeDisplay.modifier(affix.getDouble("Value")*(percent?100:1));
             lines.add(Component.translatable("toe.gear.affix",affix.getInt("Tier"),
                     Component.translatable("toe.gear.stat."+stat),
-                    String.format(Locale.ROOT,"%.2f",affix.getDouble("Value"))));
+                    amount+(percent?"%":"")));
         }
     }
 }

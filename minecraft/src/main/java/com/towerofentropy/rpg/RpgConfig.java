@@ -10,6 +10,7 @@ public final class RpgConfig {
     public static final ForgeConfigSpec.IntValue BOW_CHARGE_TICKS;
     static final ForgeConfigSpec.DoubleValue GATHERING_DURATION_SCALE;
     static final ForgeConfigSpec.DoubleValue HOSTILE_HEALTH_BONUS, HOSTILE_DAMAGE_BONUS;
+    static final ForgeConfigSpec.DoubleValue MOB_XP_MULTIPLIER;
     static final java.util.Map<BuildAttribute, ForgeConfigSpec.IntValue> BUILD_CAPS = new java.util.EnumMap<>(BuildAttribute.class);
     static final java.util.Map<BuildAttribute, ForgeConfigSpec.DoubleValue> BUILD_EFFECTS = new java.util.EnumMap<>(BuildAttribute.class);
     public static final ForgeConfigSpec.DoubleValue ROLL_DISTANCE_MULTIPLIER;
@@ -69,7 +70,8 @@ public final class RpgConfig {
         SHIELD_REGEN=b.defineInRange("shieldRecoveryPerSecond",.20,0,1);
         SHIELD_DELAY=b.defineInRange("shieldDelayTicks",100,0,1200);
         b.pop().push("progression");
-        POINTS=b.defineInRange("pointsPerLevel",3,0,100);
+        POINTS=b.defineInRange("pointsPerLevel",4,0,100);
+        MOB_XP_MULTIPLIER=b.defineInRange("mobXpMultiplier",1.75,1,10);
         XP_BASE=b.defineInRange("xpBase",100,1,100_000);
         XP_LINEAR=b.defineInRange("xpLinear",30,0,1000);
         XP_QUADRATIC=b.defineInRange("xpQuadratic",.5,0,10);
@@ -111,4 +113,9 @@ public final class RpgConfig {
         SPEC=b.build();
     }
     private RpgConfig() {}
+
+    static int pointsPerLevel() {
+        int configured=POINTS.get();
+        return configured==3 ? 4 : configured;
+    }
 }

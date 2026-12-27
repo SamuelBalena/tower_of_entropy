@@ -75,6 +75,8 @@
   ],
   "spawners": {
     "creature": [
+      {"type":"minecraft:chicken","weight":9,"minCount":2,"maxCount":4},
+      {"type":"minecraft:cow","weight":7,"minCount":2,"maxCount":3},
       {
         "type": "minecraft:rabbit",
         "weight": 8,

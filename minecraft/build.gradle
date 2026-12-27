@@ -424,10 +424,15 @@ minecraft {
                     property 'toe.d009.qa', 'true'
                     if (project.hasProperty('toeD011Qa')) property 'toe.d011.qa', 'true'
                 }
-                if (project.hasProperty('toeD010Qa') || project.hasProperty('toeBalanceQa')) {
+                if (project.hasProperty('toeD010Qa') || project.hasProperty('toeBalanceQa') || project.hasProperty('toeWildlifeQa')) {
                     property 'toe.macro.world.qa', 'true'
                     property 'toe.d010.qa', 'true'
                     if (project.hasProperty('toeBalanceQa')) property 'toe.balance.qa', 'true'
+                    if (project.hasProperty('toeWildlifeQa')) property 'toe.wildlife.qa', 'true'
+                }
+                if (project.hasProperty('toeClassSelectionQa')) {
+                    property 'toe.macro.world.qa', 'true'
+                    property 'toe.class.selection.qa', 'true'
                 }
                 if (project.hasProperty('toeMacroWorldGallery')) property 'toe.macro.world.gallery', 'true'
                 if (project.hasProperty('toePlacementMigration')) property 'toe.placement.migration', 'true'

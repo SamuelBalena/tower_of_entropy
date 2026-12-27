@@ -72,6 +72,7 @@
   ],
   "spawners": {
     "creature": [
+      {"type":"minecraft:cow","weight":6,"minCount":2,"maxCount":3},
       {
         "type": "minecraft:rabbit",
         "weight": 8,

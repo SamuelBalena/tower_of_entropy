@@ -36,7 +36,7 @@ public final class D008ProgressionQa {
         int vanillaXp = player.totalExperience;
         int points = data.getInt("points");
         RpgData.grantXp(player, 100_000);
-        if (RpgData.level(data) != 2 || data.getInt("points") != points + RpgConfig.POINTS.get()
+        if (RpgData.level(data) != 2 || data.getInt("points") != points + RpgConfig.pointsPerLevel()
                 || player.totalExperience != vanillaXp) {
             throw new IllegalStateException("RPG level-up limit or vanilla XP separation failed");
         }
