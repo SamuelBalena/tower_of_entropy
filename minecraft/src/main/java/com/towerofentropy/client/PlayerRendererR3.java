@@ -307,6 +307,9 @@ public final class PlayerRendererR3 {
                     if (BowVisual.obstructed(player, hand, stack, bowHand)) continue;
                     boolean bow=hand==bowHand&&stack.getItem() instanceof net.minecraft.world.item.BowItem;
                     boolean grimoire=hand==InteractionHand.MAIN_HAND && stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
+                    // Hide common hotbar items while walking/exploring; show only during active use, tooling, or combat.
+                    if (hand == InteractionHand.MAIN_HAND && !ClientWeaponState.drawn() && !R3ActionPose.tooling()
+                            && !player.isUsingItem() && !bow && !grimoire) continue;
                     if(hand==InteractionHand.OFF_HAND && player.getMainHandItem().is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) continue;
                     boolean left=grimoire||bow||bowHand==null&&(R3ActionPose.chopping()?hand==InteractionHand.OFF_HAND
                         :dedicatedLeft?hand==actionHand
@@ -451,15 +454,14 @@ public final class PlayerRendererR3 {
                 return;
             }
             if(bow){
-                // The vanilla sprite's grip is centered. Carry follows the forearm; draw follows the aim plane.
+                // 3D bow geometry is upright (+Y) with its front/arrow pointing -Z and string at +Z.
+                // Carry follows the forearm directly; aim follows player yaw/pitch with zero 2D sprite tilt.
                 var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,6/16f,2/16f);
                 forearm.transformPosition(grip);ps.translate(grip.x,grip.y,grip.z);
-                var rotation=forearm.getNormalizedRotation(new Quaternionf())
-                        .mul(Axis.YP.rotationDegrees(-72)).mul(Axis.ZP.rotationDegrees(-20));
+                var rotation=forearm.getNormalizedRotation(new Quaternionf());
                 if(aiming){
                     var aim=Axis.YP.rotationDegrees(player.getYRot()-lastYaw)
-                            .mul(Axis.XP.rotationDegrees(-player.getXRot())).mul(Axis.YP.rotationDegrees(-90))
-                            .mul(Axis.ZP.rotationDegrees(45));
+                            .mul(Axis.XP.rotationDegrees(-player.getXRot()));
                     rotation.slerp(aim,VisualContext.bowAimWeight(player,e.getPartialTick()));
                 }
                 ps.mulPose(rotation);
