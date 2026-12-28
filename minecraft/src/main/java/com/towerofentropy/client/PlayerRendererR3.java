@@ -453,28 +453,27 @@ public final class PlayerRendererR3 {
                 ++attachmentDraws;
                 return;
             }
-            if(bow){
-                // 3D bow geometry is upright (+Y) with its front/arrow pointing -Z and string at +Z.
-                // Carry follows the forearm directly; aim follows player yaw/pitch with zero 2D sprite tilt.
+            if(bow && aiming){
+                // Use the model's Blockbench third-person display directly; only align yaw/pitch while aiming.
                 var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,6/16f,2/16f);
                 forearm.transformPosition(grip);ps.translate(grip.x,grip.y,grip.z);
                 var rotation=forearm.getNormalizedRotation(new Quaternionf());
-                if(aiming){
-                    var aim=Axis.YP.rotationDegrees(player.getYRot()-lastYaw)
-                            .mul(Axis.XP.rotationDegrees(-player.getXRot()));
-                    rotation.slerp(aim,VisualContext.bowAimWeight(player,e.getPartialTick()));
-                }
+                var aim=Axis.YP.rotationDegrees(player.getYRot()-lastYaw)
+                        .mul(Axis.XP.rotationDegrees(-player.getXRot()));
+                rotation.slerp(aim,VisualContext.bowAimWeight(player,e.getPartialTick()));
                 ps.mulPose(rotation);
-                ps.scale(.9f,.9f,.9f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.NONE,false,ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());++attachmentDraws;return;
+                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,
+                        leftItem?ItemDisplayContext.THIRD_PERSON_LEFT_HAND:ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        leftItem,ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
+                ++attachmentDraws;return;
             }
             ps.mulPoseMatrix(forearm);
             if(player.getModelName().equals("slim"))ps.translate((leftItem?-.5f:.5f)/16f,0,0);
             ps.scale(1,1,-1); // glTF bone axes -> original CPM forearm axes
             boolean chopping=logicalHand==InteractionHand.MAIN_HAND && R3ActionPose.chopping()
                     && stack.getItem() instanceof net.minecraft.world.item.AxeItem;
-            if(chopping) {
-                // Fixed wrist socket in CPM forearm space. The chop already rotates the forearm.
+            if(chopping || bow) {
+                // Fixed wrist socket in CPM forearm space: moves strictly with the forearm, zero extra idle sway.
                 ps.mulPoseMatrix(sampleAnchor("idle",0));
             } else if(blendedAnchor!=null)ps.mulPoseMatrix(blendedAnchor);
             else{String name=studioPose?"idle":c.getAnimationName().replace("UAL_","");var a=anchor(name,studioPose?0:c.getAnimationTime());var p=a.getAsJsonObject("pos");var r=a.getAsJsonObject("rotation");ps.translate(p.get("x").getAsFloat()/16,p.get("y").getAsFloat()/16,p.get("z").getAsFloat()/16);var q=new Quaternionf().rotationZYX(rad(r,"z"),rad(r,"y"),rad(r,"x"));ps.mulPose(q);}
