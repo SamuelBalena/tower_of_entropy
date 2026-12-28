@@ -395,9 +395,16 @@ public final class PlayerRendererR3 {
                 back.translationRotate(position,rotation);
             }
             pose.mulPoseMatrix(back);
-            pose.scale(.83f,.83f,.83f);
-            Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.FIXED,false,
-                    pose,event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
+            if (stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
+                var closed = Minecraft.getInstance().getModelManager().getModel(
+                        new ResourceLocation("towerofentropy", "item/grimoire_closed_3d_proto"));
+                Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
+                        pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, closed);
+            } else {
+                pose.scale(.83f,.83f,.83f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.FIXED,false,
+                        pose,event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
+            }
             ++attachmentDraws;
         }finally{pose.popPose();}
     }

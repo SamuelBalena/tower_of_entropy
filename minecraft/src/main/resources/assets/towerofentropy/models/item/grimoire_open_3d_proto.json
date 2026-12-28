@@ -91,7 +91,7 @@
         13.5
       ],
       "rotation": {
-        "angle": -25,
+        "angle": -22.5,
         "axis": "z",
         "origin": [
           8,
@@ -169,7 +169,7 @@
         13.5
       ],
       "rotation": {
-        "angle": 30,
+        "angle": 22.5,
         "axis": "z",
         "origin": [
           8,
@@ -247,7 +247,7 @@
         12.9
       ],
       "rotation": {
-        "angle": -25,
+        "angle": -22.5,
         "axis": "z",
         "origin": [
           8,
@@ -325,7 +325,7 @@
         12.9
       ],
       "rotation": {
-        "angle": 30,
+        "angle": 22.5,
         "axis": "z",
         "origin": [
           8,
@@ -403,7 +403,7 @@
         11.8
       ],
       "rotation": {
-        "angle": -25,
+        "angle": -22.5,
         "axis": "z",
         "origin": [
           8,
@@ -481,7 +481,7 @@
         11.8
       ],
       "rotation": {
-        "angle": 30,
+        "angle": 22.5,
         "axis": "z",
         "origin": [
           8,
@@ -559,7 +559,7 @@
         3.9
       ],
       "rotation": {
-        "angle": -25,
+        "angle": -22.5,
         "axis": "z",
         "origin": [
           8,
@@ -637,7 +637,7 @@
         13.7
       ],
       "rotation": {
-        "angle": -25,
+        "angle": -22.5,
         "axis": "z",
         "origin": [
           8,
@@ -715,7 +715,7 @@
         3.9
       ],
       "rotation": {
-        "angle": 30,
+        "angle": 22.5,
         "axis": "z",
         "origin": [
           8,
@@ -793,7 +793,7 @@
         13.7
       ],
       "rotation": {
-        "angle": 30,
+        "angle": 22.5,
         "axis": "z",
         "origin": [
           8,
