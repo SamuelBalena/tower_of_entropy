@@ -35,12 +35,6 @@ final class PlayerHotbar {
         }
 
         boolean offhandLeft = player.getMainArm() == HumanoidArm.RIGHT;
-        ItemStack offhand = player.getOffhandItem();
-        if (!offhand.isEmpty()) {
-            int x = offhandLeft ? 4 : FOOTPRINT - SLOT - 4;
-            art.slot(x, 7, false, false);
-            item(art, player, offhand, x + 3, 10, partialTick, 10);
-        }
         if (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
             float attack = player.getAttackStrengthScale(0);
             if (attack < 1) {
