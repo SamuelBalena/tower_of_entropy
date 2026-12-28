@@ -382,10 +382,11 @@ public final class PlayerRendererR3 {
             RenderPlayerEvent.Pre event,AnimationController controller,Matrix4f[] globals){
         pose.pushPose();
         try{
+            boolean grimoire = stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
             float clearance = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() ? .18f : .22f;
             if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) clearance += .025f;
-            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance)
-                    .rotateZ((float)Math.toRadians(66));
+            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance);
+            if (!grimoire) back.rotateZ((float)Math.toRadians(66));
             float hand = ClientWeaponState.handProgress(player,event.getPartialTick());
             if (hand>0) {
                 int wrist=controller.getNodeIndex(player.getMainArm()==HumanoidArm.LEFT ? "102" : "103");
@@ -395,7 +396,9 @@ public final class PlayerRendererR3 {
                 back.translationRotate(position,rotation);
             }
             pose.mulPoseMatrix(back);
-            if (stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
+            if (grimoire) {
+                // Flip 180° around Y so the front cover/rune (-Z in Blockbench) faces outward from the player's back.
+                pose.mulPose(Axis.YP.rotationDegrees(180));
                 var closed = Minecraft.getInstance().getModelManager().getModel(
                         new ResourceLocation("towerofentropy", "item/grimoire_closed_3d_proto"));
                 Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
@@ -448,18 +451,6 @@ public final class PlayerRendererR3 {
         Matrix4f forearm=R3VisualPose.LEGACY?c.getNodeGlobalTransform(hand,0):globals[c.getNodeIndex(hand)];if(forearm==null)return;
         if(leftItem&&!bow)blendedAnchor=sampleAnchor(studioPose?"idle":c.getAnimationName().replace("UAL_",""),studioPose?0:c.getAnimationTime(),302);
         ps.pushPose();try{
-            if(stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
-                // Render open grimoire using its Blockbench third-person display directly (no hardcoded rotation).
-                var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,7/16f,3/16f);
-                forearm.transformPosition(grip);
-                ps.translate(grip.x,grip.y,grip.z);
-                ps.mulPose(forearm.getNormalizedRotation(new Quaternionf()));
-                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,
-                        ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,false,
-                        ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
-                ++attachmentDraws;
-                return;
-            }
             if(bow && aiming){
                 // Use the model's Blockbench third-person display directly; only align yaw/pitch while aiming.
                 var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,6/16f,2/16f);
@@ -479,7 +470,8 @@ public final class PlayerRendererR3 {
             ps.scale(1,1,-1); // glTF bone axes -> original CPM forearm axes
             boolean chopping=logicalHand==InteractionHand.MAIN_HAND && R3ActionPose.chopping()
                     && stack.getItem() instanceof net.minecraft.world.item.AxeItem;
-            if(chopping || bow) {
+            boolean grimoire=stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
+            if(chopping || bow || grimoire) {
                 // Fixed wrist socket in CPM forearm space: moves strictly with the forearm, zero extra idle sway.
                 ps.mulPoseMatrix(sampleAnchor("idle",0));
             } else if(blendedAnchor!=null)ps.mulPoseMatrix(blendedAnchor);
