@@ -1,6 +1,6 @@
-{
+﻿{
+    "parent":  "towerofentropy:item/iron_pickaxe_3d_proto",
     "textures":  {
-                     "pickaxe":  "minecraft:item/golden_pickaxe"
-                 },
-    "parent":  "towerofentropy:item/forged_pickaxe"
+                     "0":  "towerofentropy:item/golden_pickaxe_3d"
+                 }
 }
