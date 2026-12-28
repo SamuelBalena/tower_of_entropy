@@ -442,13 +442,13 @@ public final class PlayerRendererR3 {
         if(leftItem&&!bow)blendedAnchor=sampleAnchor(studioPose?"idle":c.getAnimationName().replace("UAL_",""),studioPose?0:c.getAnimationTime(),302);
         ps.pushPose();try{
             if(stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get())) {
+                // Render open grimoire using its Blockbench third-person display directly (no hardcoded rotation).
                 var grip=new org.joml.Vector3f((player.getModelName().equals("slim")?.5f:1f)/16f,7/16f,3/16f);
                 forearm.transformPosition(grip);
                 ps.translate(grip.x,grip.y,grip.z);
-                ps.mulPose(forearm.getNormalizedRotation(new Quaternionf())
-                        .mul(Axis.XP.rotationDegrees(-60)).mul(Axis.YP.rotationDegrees(18)));
-                ps.scale(.8f,.8f,.8f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.NONE,false,
+                ps.mulPose(forearm.getNormalizedRotation(new Quaternionf()));
+                Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,
+                        ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,false,
                         ps,e.getMultiBufferSource(),player.level(),e.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
                 ++attachmentDraws;
                 return;
