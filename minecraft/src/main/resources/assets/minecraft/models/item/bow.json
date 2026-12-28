@@ -1,0 +1,17 @@
+{
+  "parent": "towerofentropy:item/bow_3d_proto",
+  "overrides": [
+    {
+      "predicate": { "pulling": 1 },
+      "model": "towerofentropy:item/bow_pulling_0_3d_proto"
+    },
+    {
+      "predicate": { "pulling": 1, "pull": 0.65 },
+      "model": "towerofentropy:item/bow_pulling_1_3d_proto"
+    },
+    {
+      "predicate": { "pulling": 1, "pull": 0.9 },
+      "model": "towerofentropy:item/bow_pulling_2_3d_proto"
+    }
+  ]
+}

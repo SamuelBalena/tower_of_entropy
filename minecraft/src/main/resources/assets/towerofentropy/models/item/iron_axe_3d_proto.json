@@ -1,4 +1,4 @@
-﻿{
+{
     "credit":  "Tower of Entropy - iron_axe (clean 6-cube base)",
     "texture_size":  [
                          32,
@@ -494,23 +494,6 @@
                                                                0.68
                                                            ]
                                              },
-                    "ground":  {
-                                   "rotation":  [
-                                                    0,
-                                                    0,
-                                                    45
-                                                ],
-                                   "translation":  [
-                                                       0,
-                                                       2,
-                                                       0
-                                                   ],
-                                   "scale":  [
-                                                 0.5,
-                                                 0.5,
-                                                 0.5
-                                             ]
-                               },
                     "gui":  {
                                 "rotation":  [
                                                  0,
@@ -528,6 +511,23 @@
                                               0.9
                                           ]
                             },
+                    "ground":  {
+                                   "rotation":  [
+                                                    0,
+                                                    0,
+                                                    45
+                                                ],
+                                   "translation":  [
+                                                       0,
+                                                       2,
+                                                       0
+                                                   ],
+                                   "scale":  [
+                                                 0.5,
+                                                 0.5,
+                                                 0.5
+                                             ]
+                               },
                     "fixed":  {
                                   "rotation":  [
                                                    0,

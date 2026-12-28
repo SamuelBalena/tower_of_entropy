@@ -1,4 +1,4 @@
-﻿{
+{
     "credit":  "Tower of Entropy - heavy crossbow (crossbow_pulling_1_3d_proto.json)",
     "texture_size":  [
                          32,
@@ -2153,14 +2153,14 @@
     "display":  {
                     "thirdperson_righthand":  {
                                                   "rotation":  [
-                                                                   -90,
-                                                                   0,
-                                                                   -45
+                                                                   -0.64,
+                                                                   -2.12,
+                                                                   -4.32
                                                                ],
                                                   "translation":  [
                                                                       0,
-                                                                      2.5,
-                                                                      -2
+                                                                      2,
+                                                                      -1
                                                                   ],
                                                   "scale":  [
                                                                 0.85,
@@ -2186,11 +2186,6 @@
                                                            ]
                                              },
                     "firstperson_righthand":  {
-                                                  "rotation":  [
-                                                                   0,
-                                                                   0,
-                                                                   0
-                                                               ],
                                                   "translation":  [
                                                                       1.5,
                                                                       2.5,
@@ -2203,11 +2198,6 @@
                                                             ]
                                               },
                     "firstperson_lefthand":  {
-                                                 "rotation":  [
-                                                                  0,
-                                                                  0,
-                                                                  0
-                                                              ],
                                                  "translation":  [
                                                                      -1.5,
                                                                      2.5,
@@ -2219,27 +2209,10 @@
                                                                0.72
                                                            ]
                                              },
-                    "ground":  {
-                                   "rotation":  [
-                                                    0,
-                                                    0,
-                                                    0
-                                                ],
-                                   "translation":  [
-                                                       0,
-                                                       2,
-                                                       0
-                                                   ],
-                                   "scale":  [
-                                                 0.5,
-                                                 0.5,
-                                                 0.5
-                                             ]
-                               },
                     "gui":  {
                                 "rotation":  [
                                                  30,
-                                                 225,
+                                                 -135,
                                                  0
                                              ],
                                 "translation":  [
@@ -2253,10 +2226,22 @@
                                               0.62
                                           ]
                             },
+                    "ground":  {
+                                   "translation":  [
+                                                       0,
+                                                       2,
+                                                       0
+                                                   ],
+                                   "scale":  [
+                                                 0.5,
+                                                 0.5,
+                                                 0.5
+                                             ]
+                               },
                     "fixed":  {
                                   "rotation":  [
                                                    0,
-                                                   180,
+                                                   -180,
                                                    0
                                                ],
                                   "translation":  [
