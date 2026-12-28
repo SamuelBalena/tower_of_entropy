@@ -154,7 +154,8 @@ public final class WeaponReadiness {
         }
         var attack = CombatController.status(p.getUUID());
         boolean busy = p.swinging || p.isUsingItem() || RollController.busy(p.getUUID())
-                || WallSlide.holdsPlayer(p) || (attack != null && attack.attacking());
+                || WallSlide.holdsPlayer(p) || (attack != null && attack.attacking())
+                || com.towerofentropy.rpg.RpgBow.isChargingOrAiming(p.getUUID());
         if (busy) {
             s.lastCombatTick = now;
         } else if (shouldAutoSheathe(true, false, now, s.lastCombatTick)) {

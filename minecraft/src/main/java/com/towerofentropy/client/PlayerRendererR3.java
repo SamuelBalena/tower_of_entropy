@@ -385,8 +385,8 @@ public final class PlayerRendererR3 {
             boolean grimoire = stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
             float clearance = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() ? .18f : .22f;
             if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) clearance += .025f;
-            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance);
-            if (!grimoire) back.rotateZ((float)Math.toRadians(66));
+            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance)
+                    .rotateZ((float)Math.toRadians(grimoire ? 25 : 66));
             float hand = ClientWeaponState.handProgress(player,event.getPartialTick());
             if (hand>0) {
                 int wrist=controller.getNodeIndex(player.getMainArm()==HumanoidArm.LEFT ? "102" : "103");

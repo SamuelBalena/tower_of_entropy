@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -32,9 +34,28 @@ public final class RpgBow {
     private record Shot(ItemStack weapon, net.minecraft.server.level.ServerLevel level, long start, boolean fire,
                         int windup,int duration) {}
     private record Aim(ItemStack bow, net.minecraft.server.level.ServerLevel level,long start) {}
+    private static final UUID RANGED_SLOW_ID = UUID.fromString("3b91a2c4-7e10-4f52-8c6a-1d2e3f4a5b6c");
+    private static final AttributeModifier RANGED_SLOW = new AttributeModifier(
+            RANGED_SLOW_ID, "toe_ranged_slow", -0.40, AttributeModifier.Operation.MULTIPLY_TOTAL);
     private static final java.util.Map<UUID, Shot> SHOTS = new HashMap<>();
     private static final java.util.Map<UUID, Aim> AIMS = new HashMap<>();
     private static final java.util.Set<net.minecraft.world.entity.projectile.Projectile> FLIGHTS = new java.util.HashSet<>();
+
+    public static boolean isChargingOrAiming(UUID id) {
+        return AIMS.containsKey(id);
+    }
+
+    private static void setRangedSlow(ServerPlayer player, boolean active) {
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (active) {
+            player.setSprinting(false);
+            if (speed != null && speed.getModifier(RANGED_SLOW_ID) == null) {
+                speed.addTransientModifier(RANGED_SLOW);
+            }
+        } else if (speed != null) {
+            speed.removeModifier(RANGED_SLOW_ID);
+        }
+    }
 
     public static boolean rangedWeapon(ItemStack stack, RpgData.Role role) {
         return role == RpgData.Role.ARCHER && stack.getItem() instanceof BowItem
@@ -53,11 +74,31 @@ public final class RpgBow {
         if (!rangedWeapon(weapon, role) || !player.isAlive() || player.isSpectator() || player.isUsingItem()
                 || player.containerMenu != player.inventoryMenu || RollController.busy(player.getUUID())
                 || Gathering.active(player)) return "unsupported state";
-        if (SHOTS.containsKey(player.getUUID()) || AIMS.containsKey(player.getUUID())) return "busy";
+        if (SHOTS.containsKey(player.getUUID())) return "busy";
+        var aim = AIMS.get(player.getUUID());
+        if (aim != null) {
+            if (fire || player.serverLevel() != aim.level() || !validAim(player, aim.bow())) {
+                cancel(player);
+                return "unsupported state";
+            }
+            float charge = net.minecraft.util.Mth.clamp((player.level().getGameTime() - aim.start())
+                    / (float) RpgConfig.BOW_CHARGE_TICKS.get(), 0, 1);
+            cancel(player);
+            if (release(player, new Shot(aim.bow(), aim.level(), aim.start(), false, 0, 0), 1 + charge)) {
+                com.towerofentropy.combat.WeaponReadiness.markCombatActivity(player);
+                setRangedSlow(player, true);
+                pose(player, "bow_release", 4);
+                SHOTS.put(player.getUUID(), new Shot(aim.bow(), aim.level(), player.level().getGameTime(), false, -1, 4));
+                return "accepted";
+            }
+            return "insufficient resource";
+        }
         if (data.getFloat("resource") < cost(fire)) return "insufficient resource";
+        com.towerofentropy.combat.WeaponReadiness.markCombatActivity(player);
         int duration=duration(player,fire);
         int windup=Math.max(3,(int)Math.round(duration*(fire?.50:5d/9)));
         SHOTS.put(player.getUUID(), new Shot(weapon, player.serverLevel(), player.serverLevel().getGameTime(), fire,windup,duration));
+        setRangedSlow(player, true);
         pose(player, fire ? "punch_cross" : "bow_load", fire ? duration : windup);
         return "accepted";
     }
@@ -78,18 +119,13 @@ public final class RpgBow {
             if (aim!=null || SHOTS.containsKey(id) || !validAim(player,bow)
                     || RpgData.data(player).getFloat("resource")<cost(false)) return;
             AIMS.put(id,new Aim(bow,player.serverLevel(),player.level().getGameTime()));
+            setRangedSlow(player, true);
             pose(player,"bow_load",RpgConfig.BOW_CHARGE_TICKS.get());
             return;
         }
         if (aim==null) return;
+        // Releasing right-click cancels the charge without firing; left-click fires while holding right-click.
         cancel(player);
-        if (action!=1 || player.serverLevel()!=aim.level() || !validAim(player,aim.bow())) return;
-        float charge=net.minecraft.util.Mth.clamp((player.level().getGameTime()-aim.start())
-                /(float)RpgConfig.BOW_CHARGE_TICKS.get(),0,1);
-        if (release(player,new Shot(aim.bow(),aim.level(),aim.start(),false,0,0),1+charge)) {
-            pose(player,"bow_release",4);
-            SHOTS.put(id,new Shot(aim.bow(),aim.level(),player.level().getGameTime(),false,-1,4));
-        }
     }
 
     private static boolean validAim(ServerPlayer player,ItemStack bow) {
@@ -101,6 +137,7 @@ public final class RpgBow {
     }
 
     public static void cancel(ServerPlayer player) {
+        setRangedSlow(player, false);
         var shot=SHOTS.remove(player.getUUID());
         var aim=AIMS.remove(player.getUUID());
         if (shot!=null || aim!=null) pose(player, "", 0);
@@ -108,6 +145,7 @@ public final class RpgBow {
 
     @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            setRangedSlow(player, false);
             SHOTS.remove(player.getUUID());
             AIMS.remove(player.getUUID());
         }
@@ -118,8 +156,11 @@ public final class RpgBow {
         var aim=AIMS.get(player.getUUID());
         if (aim!=null) {
             if (aim.level()!=player.serverLevel() || !validAim(player,aim.bow())) cancel(player);
-            else if (player.level().getGameTime()-aim.start()==RpgConfig.BOW_CHARGE_TICKS.get())
-                pose(player,"bow_hold",Integer.MAX_VALUE);
+            else {
+                player.setSprinting(false);
+                if (player.level().getGameTime()-aim.start()==RpgConfig.BOW_CHARGE_TICKS.get())
+                    pose(player,"bow_hold",Integer.MAX_VALUE);
+            }
             return;
         }
         var shot = SHOTS.get(player.getUUID());
@@ -129,6 +170,7 @@ public final class RpgBow {
             cancel(player);
             return;
         }
+        player.setSprinting(false);
         long age = shot.level().getGameTime() - shot.start();
         if (age == shot.windup()) {
             release(player, shot,1);

@@ -180,6 +180,7 @@ public final class CombatController {
             return "duplicate input";
         }
         s.lastInput = now;
+        WeaponReadiness.markCombatActivity(player);
         if (s.attack != null) {
             if (heavy || s.move == CombatMove.HEAVY_ATTACK) {
                 return "busy";
