@@ -1,0 +1,25 @@
+{
+  "parent": "towerofentropy:item/crossbow_3d_proto",
+  "overrides": [
+    {
+      "predicate": { "pulling": 1 },
+      "model": "towerofentropy:item/crossbow_pulling_0_3d_proto"
+    },
+    {
+      "predicate": { "pulling": 1, "pull": 0.58 },
+      "model": "towerofentropy:item/crossbow_pulling_1_3d_proto"
+    },
+    {
+      "predicate": { "pulling": 1, "pull": 1.0 },
+      "model": "towerofentropy:item/crossbow_pulling_2_3d_proto"
+    },
+    {
+      "predicate": { "charged": 1 },
+      "model": "towerofentropy:item/crossbow_arrow_3d_proto"
+    },
+    {
+      "predicate": { "charged": 1, "firework": 1 },
+      "model": "towerofentropy:item/crossbow_firework_3d_proto"
+    }
+  ]
+}
