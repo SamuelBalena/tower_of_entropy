@@ -17,6 +17,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -31,6 +32,7 @@ public final class WeaponReadiness {
     public enum WeaponState { SHEATHED, DRAWING, DRAWN, SHEATHING }
     public enum ThreatMode { EXPLORATION, ARMED, COMBAT }
     public static final int TRANSITION_TICKS = 6;
+    public static final int AUTO_SHEATHE_TICKS = 150;
     private static final int SCAN_TICKS = 5;
     private static final double THREAT_RADIUS = 24;
     private static final UUID SPEED_ID = UUID.fromString("8debd63c-858f-4b46-bcb4-5b5eb5488712");
@@ -59,7 +61,18 @@ public final class WeaponReadiness {
         int slot = -1;
         WeaponState weapon = WeaponState.SHEATHED, sentWeapon;
         ThreatMode threat = ThreatMode.EXPLORATION, sentThreat;
-        long transitionEnd, nextScan, threatUntil;
+        long transitionEnd, nextScan, threatUntil, lastCombatTick;
+    }
+
+    public static boolean shouldAutoSheathe(boolean drawn, boolean busy, long now, long lastCombatTick) {
+        return drawn && !busy && now - lastCombatTick >= AUTO_SHEATHE_TICKS;
+    }
+
+    public static void markCombatActivity(ServerPlayer player) {
+        var s = PLAYERS.get(player.getUUID());
+        if (s != null && s.weapon != WeaponState.SHEATHED) {
+            s.lastCombatTick = player.level().getGameTime();
+        }
     }
 
     private WeaponReadiness() {}
@@ -90,7 +103,7 @@ public final class WeaponReadiness {
             s.equipped = equipped;
             s.slot = slot;
             s.weapon = WeaponState.SHEATHED;
-            s.transitionEnd = s.nextScan = s.threatUntil = 0;
+            s.transitionEnd = s.nextScan = s.threatUntil = s.lastCombatTick = 0;
         }
         return s;
     }
@@ -113,7 +126,12 @@ public final class WeaponReadiness {
         if (diagnostics != null) diagnostics.toggleAccepted();
         WeaponBlockProtection.abort(p);
         s.transitionEnd = p.level().getGameTime() + TRANSITION_TICKS;
-        if (s.weapon == WeaponState.SHEATHING) s.threatUntil = 0;
+        if (s.weapon == WeaponState.SHEATHING) {
+            s.threatUntil = 0;
+            s.lastCombatTick = 0;
+        } else {
+            s.lastCombatTick = p.level().getGameTime();
+        }
         publish(p, s, ThreatMode.EXPLORATION);
     }
 
@@ -134,6 +152,20 @@ public final class WeaponReadiness {
             publish(p, s, ThreatMode.EXPLORATION);
             return;
         }
+        var attack = CombatController.status(p.getUUID());
+        boolean busy = p.swinging || p.isUsingItem() || RollController.busy(p.getUUID())
+                || WallSlide.holdsPlayer(p) || (attack != null && attack.attacking());
+        if (busy) {
+            s.lastCombatTick = now;
+        } else if (shouldAutoSheathe(true, false, now, s.lastCombatTick)) {
+            s.weapon = WeaponState.SHEATHING;
+            WeaponBlockProtection.abort(p);
+            s.transitionEnd = now + TRANSITION_TICKS;
+            s.threatUntil = 0;
+            s.lastCombatTick = 0;
+            publish(p, s, ThreatMode.EXPLORATION);
+            return;
+        }
         if (now >= s.nextScan) {
             s.nextScan = now + SCAN_TICKS;
             var profiler = p.level().getProfiler();
@@ -147,7 +179,10 @@ public final class WeaponReadiness {
                 s.foundThreat = false;
                 p.serverLevel().getEntities().get(MOBS, p.getBoundingBox().inflate(THREAT_RADIUS), s);
                 if (s.measuring) diagnostics.scan(s.visited, s.matches, System.nanoTime() - started, s.census);
-                if (s.foundThreat) s.threatUntil = now + CombatConfig.THREAT_GRACE.get();
+                if (s.foundThreat) {
+                    s.threatUntil = now + CombatConfig.THREAT_GRACE.get();
+                    s.lastCombatTick = now;
+                }
             } finally {
                 profiler.pop();
             }
@@ -203,6 +238,10 @@ public final class WeaponReadiness {
         if (notify) ActionNetwork.weaponState(p, WeaponState.SHEATHED, ThreatMode.EXPLORATION);
     }
 
+    @SubscribeEvent public static void hurt(LivingHurtEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) markCombatActivity(p);
+        if (e.getSource().getEntity() instanceof ServerPlayer attacker) markCombatActivity(attacker);
+    }
     @SubscribeEvent public static void death(LivingDeathEvent e) { if (e.getEntity() instanceof ServerPlayer p) reset(p, true); }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e) { if (e.getEntity() instanceof ServerPlayer p) reset(p, true); }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e) {
