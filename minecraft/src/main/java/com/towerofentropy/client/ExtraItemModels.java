@@ -16,5 +16,6 @@ public final class ExtraItemModels {
         event.register(new ResourceLocation("towerofentropy", "item/grimoire_closed_3d_proto"));
         event.register(new ResourceLocation("towerofentropy", "item/coin_pouch_3d_proto"));
         event.register(new ResourceLocation("towerofentropy", "item/quiver_3d_proto"));
+        event.register(new ResourceLocation("towerofentropy", "item/mage_scroll_3d_proto"));
     }
 }

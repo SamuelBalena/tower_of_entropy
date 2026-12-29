@@ -272,6 +272,7 @@ public final class PlayerRendererR3 {
                     R3BeltLantern.render(event,globals[c.getNodeIndex("pelvis")]);
                     coinPouch(player,ps,event,globals[c.getNodeIndex("pelvis")]);
                     quiver(player,ps,event,globals[c.getNodeIndex("1")]);
+                    mageScroll(player,ps,event,globals[c.getNodeIndex("1")]);
                 }
                 if (player.isFallFlying()) {
                     if (renderer.wingsParent != event.getRenderer()) {
@@ -305,7 +306,8 @@ public final class PlayerRendererR3 {
                         else if(!R3ActionPose.shownTool().isEmpty()) stack=R3ActionPose.shownTool();
                     }
                     if(stack.isEmpty())continue;
-                    if (stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) continue; // Render quiver only on back.
+                    if (stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())
+                            || stack.is(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get())) continue; // Render back-only off-hand items only on back.
                     if (BowVisual.obstructed(player, hand, stack, bowHand)) continue;
                     boolean bow=hand==bowHand&&stack.getItem() instanceof net.minecraft.world.item.BowItem;
                     boolean grimoire=hand==InteractionHand.MAIN_HAND && stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
@@ -453,9 +455,33 @@ public final class PlayerRendererR3 {
         } finally { pose.popPose(); }
     }
 
+    private static void mageScroll(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {
+        if (com.towerofentropy.client.ui.ClientRpg.role() != com.towerofentropy.rpg.RpgData.Role.MAGE) return;
+        ItemStack stack = player.getOffhandItem();
+        if (!stack.is(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get())) return;
+        pose.pushPose();
+        try {
+            double backOffset = 4.5 / 16.0;
+            if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) backOffset += 1.0 / 16.0;
+            pose.mulPoseMatrix(torso);
+            pose.scale(-1, 1, 1); // Restore vanilla quad winding under R3 mirrored root (prevents backface culling).
+            pose.translate(0.0, 0.36, -backOffset);
+            pose.mulPose(Axis.ZP.rotationDegrees(180)); // Torso +Y points down in R3: flip 180° around Z.
+            pose.mulPose(Axis.YP.rotationDegrees(180)); // Face arcane seal and front straps outward from the player's back.
+            pose.mulPose(Axis.ZP.rotationDegrees(32)); // Diagonal tilt across the back without clipping torso or head.
+            pose.scale(1.15f, 1.15f, 1.15f); // Large presence on the Mage's back.
+            pose.last().pose().normal(pose.last().normal());
+            var model = Minecraft.getInstance().getModelManager().getModel(
+                    new ResourceLocation("towerofentropy", "item/mage_scroll_3d_proto"));
+            Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
+                    pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
+        } finally { pose.popPose(); }
+    }
+
     @SubscribeEvent
     public static void hideQuiverInFirstPerson(net.minecraftforge.client.event.RenderHandEvent event) {
-        if (event.getItemStack().is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) {
+        if (event.getItemStack().is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())
+                || event.getItemStack().is(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get())) {
             event.setCanceled(true);
         }
     }

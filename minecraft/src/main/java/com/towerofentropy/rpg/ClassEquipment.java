@@ -36,7 +36,7 @@ public final class ClassEquipment {
         var profile = ClassArsenal.profile(stack);
         if (profile != null) return profile.role;
         var item = stack.getItem();
-        if (stack.is(ClassArsenal.GRIMOIRE.get())) return Role.MAGE;
+        if (stack.is(ClassArsenal.GRIMOIRE.get()) || stack.is(ClassArsenal.MAGE_SCROLL.get())) return Role.MAGE;
         if (item instanceof SwordItem || item instanceof ShieldItem) return Role.WARRIOR;
         if (item instanceof ProjectileWeaponItem || stack.is(ClassArsenal.QUIVER.get())) return Role.ARCHER;
         if (item instanceof ArmorItem && stack.getTag() != null) {

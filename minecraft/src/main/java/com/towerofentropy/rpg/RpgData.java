@@ -101,13 +101,20 @@ public final class RpgData {
         var weapon=new ItemStack(role == Role.MAGE ? com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get() : role.weapon);
         if (role == Role.MAGE) data.putBoolean("fireGrimoireGranted", true);
         var armor=ClassEquipment.bind(new ItemStack(role.armor),role);
-        ItemStack quiver=ItemStack.EMPTY;
+        ItemStack offhandKit=ItemStack.EMPTY;
         if (role == Role.ARCHER) {
-            quiver=new ItemStack(com.towerofentropy.combat.ClassArsenal.QUIVER.get());
+            offhandKit=new ItemStack(com.towerofentropy.combat.ClassArsenal.QUIVER.get());
             data.putBoolean("quiverGranted", true);
             if (p.getInventory().getItem(QuickSlots.OFFHAND).isEmpty()) {
-                p.getInventory().setItem(QuickSlots.OFFHAND, quiver);
-                quiver=ItemStack.EMPTY;
+                p.getInventory().setItem(QuickSlots.OFFHAND, offhandKit);
+                offhandKit=ItemStack.EMPTY;
+            }
+        } else if (role == Role.MAGE) {
+            offhandKit=new ItemStack(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get());
+            data.putBoolean("mageScrollGranted", true);
+            if (p.getInventory().getItem(QuickSlots.OFFHAND).isEmpty()) {
+                p.getInventory().setItem(QuickSlots.OFFHAND, offhandKit);
+                offhandKit=ItemStack.EMPTY;
             }
         }
         if(p.getInventory().getItem(QuickSlots.WEAPON).isEmpty()) {
@@ -119,7 +126,7 @@ public final class RpgData {
             armor=ItemStack.EMPTY;
         }
         var pending=new net.minecraft.nbt.ListTag();
-        for(var stack:new ItemStack[]{weapon,armor,quiver,new ItemStack(Items.COOKED_BEEF,5)}) {
+        for(var stack:new ItemStack[]{weapon,armor,offhandKit,new ItemStack(Items.COOKED_BEEF,5)}) {
             if(!stack.isEmpty()) pending.add(stack.save(new CompoundTag()));
         }
         data.put("pendingKit",pending);
@@ -158,6 +165,19 @@ public final class RpgData {
             }
             data.put("pendingKit", pending);
             data.putBoolean("quiverGranted", true);
+        }
+        if (role(data) == Role.MAGE && !data.getBoolean("mageScrollGranted")) {
+            var item = com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get();
+            var offhand = p.getInventory().getItem(QuickSlots.OFFHAND);
+            boolean owned = p.getInventory().contains(new ItemStack(item)) || pending.stream()
+                    .anyMatch(tag -> ItemStack.of((CompoundTag) tag).is(item));
+            if (!owned && offhand.isEmpty()) {
+                p.getInventory().setItem(QuickSlots.OFFHAND, new ItemStack(item));
+            } else if (!owned) {
+                pending.add(new ItemStack(item).save(new CompoundTag()));
+            }
+            data.put("pendingKit", pending);
+            data.putBoolean("mageScrollGranted", true);
         }
         var pack=p.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX);
         var legacy=com.towerofentropy.inventory.BackpackSlot.lantern(pack);
