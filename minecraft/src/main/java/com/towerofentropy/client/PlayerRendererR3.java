@@ -305,6 +305,7 @@ public final class PlayerRendererR3 {
                         else if(!R3ActionPose.shownTool().isEmpty()) stack=R3ActionPose.shownTool();
                     }
                     if(stack.isEmpty())continue;
+                    if (stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) continue; // Render quiver only on back.
                     if (BowVisual.obstructed(player, hand, stack, bowHand)) continue;
                     boolean bow=hand==bowHand&&stack.getItem() instanceof net.minecraft.world.item.BowItem;
                     boolean grimoire=hand==InteractionHand.MAIN_HAND && stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
@@ -439,14 +440,24 @@ public final class PlayerRendererR3 {
             if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) backOffset += 1.0 / 16.0;
             pose.mulPoseMatrix(torso);
             pose.scale(-1, 1, 1); // Restore vanilla quad winding under R3 mirrored root (prevents backface culling).
-            pose.translate(0.06, 0.34, -backOffset);
-            pose.mulPose(Axis.ZP.rotationDegrees(30));
+            pose.translate(-0.08, 0.34, -backOffset);
+            pose.mulPose(Axis.ZP.rotationDegrees(180)); // Torso +Y points down in R3: flip 180° around Z so arrows point up.
+            pose.mulPose(Axis.YP.rotationDegrees(180)); // Face buckles/straps outward from the player's back.
+            pose.mulPose(Axis.ZP.rotationDegrees(-25)); // Natural diagonal tilt across the back.
+            pose.scale(1.30f, 1.30f, 1.30f); // +30% scale for clear 3rd-person readability.
             pose.last().pose().normal(pose.last().normal());
             var model = Minecraft.getInstance().getModelManager().getModel(
                     new ResourceLocation("towerofentropy", "item/quiver_3d_proto"));
             Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
                     pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
         } finally { pose.popPose(); }
+    }
+
+    @SubscribeEvent
+    public static void hideQuiverInFirstPerson(net.minecraftforge.client.event.RenderHandEvent event) {
+        if (event.getItemStack().is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) {
+            event.setCanceled(true);
+        }
     }
 
     private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean aiming,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot,boolean studioPose){
