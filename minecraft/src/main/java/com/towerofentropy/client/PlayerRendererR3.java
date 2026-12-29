@@ -461,7 +461,7 @@ public final class PlayerRendererR3 {
         if (!stack.is(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get())) return;
         pose.pushPose();
         try {
-            double backOffset = 4.5 / 16.0;
+            double backOffset = 5.7 / 16.0;
             if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) backOffset += 1.0 / 16.0;
             pose.mulPoseMatrix(torso);
             pose.scale(-1, 1, 1); // Restore vanilla quad winding under R3 mirrored root (prevents backface culling).
@@ -469,7 +469,7 @@ public final class PlayerRendererR3 {
             pose.mulPose(Axis.ZP.rotationDegrees(180)); // Torso +Y points down in R3: flip 180° around Z.
             pose.mulPose(Axis.YP.rotationDegrees(180)); // Face arcane seal and front straps outward from the player's back.
             pose.mulPose(Axis.ZP.rotationDegrees(32)); // Diagonal tilt across the back without clipping torso or head.
-            pose.scale(1.15f, 1.15f, 1.15f); // Large presence on the Mage's back.
+            pose.scale(1.65f, 1.65f, 1.65f); // Imposing Ryze-style presence on the Mage's back.
             pose.last().pose().normal(pose.last().normal());
             var model = Minecraft.getInstance().getModelManager().getModel(
                     new ResourceLocation("towerofentropy", "item/mage_scroll_3d_proto"));
