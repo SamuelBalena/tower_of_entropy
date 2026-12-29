@@ -15,7 +15,6 @@ import net.minecraftforge.registries.RegistryObject;
 /** One native inventory index, persisted and synchronized by the player inventory. */
 public final class BackpackSlot {
     public static final int INDEX = 35;
-    private static final ResourceLocation BASIC = new ResourceLocation("sophisticatedbackpacks","backpack");
     private static final String LANTERN = "TowerOfEntropyLantern";
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "towerofentropy");
     private static final RegistryObject<Item> BACKPACK = ITEMS.register("backpack",
@@ -32,10 +31,7 @@ public final class BackpackSlot {
     public static Item item() { return BACKPACK.get(); }
 
     public static boolean functional(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        var key=ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return key!=null && key.getNamespace().equals(BASIC.getNamespace())
-                && (key.getPath().equals("backpack") || key.getPath().endsWith("_backpack"));
+        return false;
     }
 
     public static ItemStack lantern(ItemStack pack) {
@@ -62,8 +58,7 @@ public final class BackpackSlot {
     }
 
     public static ItemStack basic() {
-        var item=ForgeRegistries.ITEMS.getValue(BASIC);
-        return item==null || item==Items.AIR?ItemStack.EMPTY:new ItemStack(item);
+        return ItemStack.EMPTY;
     }
 
     public static int ordinary(int index) {

@@ -269,7 +269,6 @@ public final class PlayerRendererR3 {
                     armorDraws++;
                 }
                 if(!PREVIOUS && !VisualContext.PREVIOUS && forcedClip==null) {
-                    backpack(player,ps,event,globals[c.getNodeIndex("1")]);
                     R3BeltLantern.render(event,globals[c.getNodeIndex("pelvis")]);
                     coinPouch(player,ps,event,globals[c.getNodeIndex("pelvis")]);
                 }
@@ -429,40 +428,6 @@ public final class PlayerRendererR3 {
         } finally { pose.popPose(); }
     }
 
-    private static void backpack(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {
-        var pack=player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX);
-        if(!com.towerofentropy.inventory.BackpackSlot.functional(pack)) return;
-        pose.pushPose();
-        try {
-            pose.mulPoseMatrix(torso);
-            pose.scale(-1,1,1); // The R3 root mirrors X; baked backpack quads need vanilla winding.
-            // The worn model's back panel ends 3 model pixels from its center.
-            // At 0.65 scale, a 4.5 px offset puts that panel just behind the skin.
-            double backOffset = 4.5 / 16;
-            var chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
-            if (chest.getItem() instanceof net.minecraft.world.item.ArmorItem) backOffset += 1.0 / 16;
-            else if (player.isFallFlying()) backOffset += 0.5 / 16;
-            pose.translate(0,.32,-backOffset);
-            // A half-turn around torso Z replaces the old Y turn, reversing up and front.
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
-            pose.scale(.65f,.65f,.65f);
-            drawBackpack(player,pack,pose,event);
-        } finally { pose.popPose(); }
-    }
-
-    private static void drawBackpack(AbstractClientPlayer player,ItemStack pack,PoseStack pose,RenderPlayerEvent event) {
-        pose.last().pose().normal(pose.last().normal());
-        Minecraft.getInstance().getItemRenderer().renderStatic(player,pack,WornBackpack.CONTEXT,false,pose,
-                event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
-        backpackDraws++;
-    }
-
-    private static final class WornBackpack {
-        private static final ItemDisplayContext CONTEXT=java.util.Arrays.stream(ItemDisplayContext.values())
-                .filter(context -> context.name().equals("SOPHISTICATEDBACKPACKS_WORN"))
-                .findFirst().orElse(ItemDisplayContext.FIXED);
-    }
-
     private static void attachment(AbstractClientPlayer player,ItemStack stack,boolean leftItem,boolean bow,boolean aiming,boolean dedicatedLeft,PoseStack ps,RenderPlayerEvent.Pre e,AnimationController c,Matrix4f[] globals,Matrix4f blendedAnchor,InteractionHand logicalHand,Matrix4f lightRoot,boolean studioPose){
         String hand=leftItem?"102":"103";
         Matrix4f forearm=R3VisualPose.LEGACY?c.getNodeGlobalTransform(hand,0):globals[c.getNodeIndex(hand)];if(forearm==null)return;
@@ -526,22 +491,6 @@ public final class PlayerRendererR3 {
         ++localPosts;
         if(!mc.options.getCameraType().isFirstPerson() && !PREVIOUS && !VisualContext.PREVIOUS
                 && !player.isInvisible() && !player.isSpectator()) R3BeltLantern.vanillaFallback(event);
-        if(mc.options.getCameraType().isFirstPerson() || PREVIOUS || VisualContext.PREVIOUS
-                || player.isInvisible() || player.isSpectator() || !com.towerofentropy.inventory.BackpackSlot.functional(
-                        player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX))) return;
-        // Keep the attachment when a cape or unsupported equipment selects the vanilla renderer.
-        var pose=event.getPoseStack();
-        pose.pushPose();
-        try {
-            pose.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot)));
-            pose.scale(-.9375f,-.9375f,.9375f);
-            pose.translate(0,-1.501,0);
-            event.getRenderer().getModel().body.translateAndRotate(pose);
-            pose.mulPose(Axis.YP.rotationDegrees(180));
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
-            pose.translate(0,-.25,player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()?-.30:-.35);
-            drawBackpack(player,player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX),pose,event);
-        } finally { pose.popPose(); }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST,receiveCanceled=true) public static void observe(RenderPlayerEvent.Pre event){if(!event.getEntity().getUUID().equals(selected)&&event.isCanceled())++otherCanceled;}
     @SubscribeEvent public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e){enabled=true;slimUnavailable=false;selected=null;loaded=null;renderer=null;upperBody=null;VisualContext.reset();ClientSwingPose.reset();visualPose=null;displayed=null;jogClock=0;cyclePhase=0;playbackRate=1;HorizontalLocomotion.MOTION.reset();forcedClip=null;frozenTime=-1;lastClock=Double.NaN;requested="";}
