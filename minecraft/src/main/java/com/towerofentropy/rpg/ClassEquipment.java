@@ -38,7 +38,7 @@ public final class ClassEquipment {
         var item = stack.getItem();
         if (stack.is(ClassArsenal.GRIMOIRE.get())) return Role.MAGE;
         if (item instanceof SwordItem || item instanceof ShieldItem) return Role.WARRIOR;
-        if (item instanceof ProjectileWeaponItem) return Role.ARCHER;
+        if (item instanceof ProjectileWeaponItem || stack.is(ClassArsenal.QUIVER.get())) return Role.ARCHER;
         if (item instanceof ArmorItem && stack.getTag() != null) {
             return switch (stack.getTag().getString(OWNER)) {
                 case "warrior" -> Role.WARRIOR;
@@ -67,14 +67,20 @@ public final class ClassEquipment {
     }
 
     public static boolean mayPlace(boolean vanilla, Slot slot, ItemStack stack) {
-        return vanilla && (!(slot.container instanceof Inventory inventory) || permits(inventory.player, stack));
+        if (!vanilla) return false;
+        if (slot.container instanceof Inventory inventory) {
+            int index = slot.getContainerSlot();
+            boolean equipmentSlot = index == QuickSlots.WEAPON || index == QuickSlots.OFFHAND
+                    || (index >= Inventory.INVENTORY_SIZE && index < Inventory.INVENTORY_SIZE + 4);
+            return !equipmentSlot || permits(inventory.player, stack);
+        }
+        return true;
     }
 
     public static ItemStack personalize(ItemStack result, Player player, Container ingredients) {
         if (!(player instanceof ServerPlayer server)) return result;
         Role role = RpgData.role(RpgData.data(server));
         if (role == null || result.isEmpty()) return result;
-        if (!permits(player, result)) return ItemStack.EMPTY;
         if (!(result.getItem() instanceof ArmorItem)) return result;
         for (int i = 0; i < ingredients.getContainerSize(); i++) {
             ItemStack input = ingredients.getItem(i);

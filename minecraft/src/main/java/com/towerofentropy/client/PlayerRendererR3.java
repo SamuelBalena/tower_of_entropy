@@ -430,6 +430,7 @@ public final class PlayerRendererR3 {
     }
 
     private static void quiver(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {
+        if (com.towerofentropy.client.ui.ClientRpg.role() != com.towerofentropy.rpg.RpgData.Role.ARCHER) return;
         ItemStack stack = player.getOffhandItem();
         if (!stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) return;
         pose.pushPose();
