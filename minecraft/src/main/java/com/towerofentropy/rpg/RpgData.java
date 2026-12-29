@@ -101,6 +101,15 @@ public final class RpgData {
         var weapon=new ItemStack(role == Role.MAGE ? com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get() : role.weapon);
         if (role == Role.MAGE) data.putBoolean("fireGrimoireGranted", true);
         var armor=ClassEquipment.bind(new ItemStack(role.armor),role);
+        ItemStack quiver=ItemStack.EMPTY;
+        if (role == Role.ARCHER) {
+            quiver=new ItemStack(com.towerofentropy.combat.ClassArsenal.QUIVER.get());
+            data.putBoolean("quiverGranted", true);
+            if (p.getInventory().getItem(QuickSlots.OFFHAND).isEmpty()) {
+                p.getInventory().setItem(QuickSlots.OFFHAND, quiver);
+                quiver=ItemStack.EMPTY;
+            }
+        }
         if(p.getInventory().getItem(QuickSlots.WEAPON).isEmpty()) {
             p.getInventory().setItem(QuickSlots.WEAPON,weapon);
             weapon=ItemStack.EMPTY;
@@ -110,7 +119,7 @@ public final class RpgData {
             armor=ItemStack.EMPTY;
         }
         var pending=new net.minecraft.nbt.ListTag();
-        for(var stack:new ItemStack[]{weapon,armor,new ItemStack(Items.COOKED_BEEF,5)}) {
+        for(var stack:new ItemStack[]{weapon,armor,quiver,new ItemStack(Items.COOKED_BEEF,5)}) {
             if(!stack.isEmpty()) pending.add(stack.save(new CompoundTag()));
         }
         data.put("pendingKit",pending);
@@ -136,6 +145,19 @@ public final class RpgData {
             } else if (!owned) pending.add(new ItemStack(item).save(new CompoundTag()));
             data.put("pendingKit", pending);
             data.putBoolean("fireGrimoireGranted", true);
+        }
+        if (role(data) == Role.ARCHER && !data.getBoolean("quiverGranted")) {
+            var item = com.towerofentropy.combat.ClassArsenal.QUIVER.get();
+            var offhand = p.getInventory().getItem(QuickSlots.OFFHAND);
+            boolean owned = p.getInventory().contains(new ItemStack(item)) || pending.stream()
+                    .anyMatch(tag -> ItemStack.of((CompoundTag) tag).is(item));
+            if (!owned && offhand.isEmpty()) {
+                p.getInventory().setItem(QuickSlots.OFFHAND, new ItemStack(item));
+            } else if (!owned) {
+                pending.add(new ItemStack(item).save(new CompoundTag()));
+            }
+            data.put("pendingKit", pending);
+            data.putBoolean("quiverGranted", true);
         }
         var pack=p.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX);
         var legacy=com.towerofentropy.inventory.BackpackSlot.lantern(pack);
