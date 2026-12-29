@@ -21,7 +21,9 @@ public final class CoinPouchNetwork {
                 .consumerMainThread((msg, ctx) -> {
                     ServerPlayer sp = ctx.get().getSender();
                     if (sp == null) return;
-                    int slot = CoinPouchItem.findFirstSlot(sp);
+                    int slot = BackpackSlot.functional(sp.getInventory().getItem(BackpackSlot.INDEX))
+                            ? BackpackSlot.INDEX
+                            : CoinPouchItem.findFirstSlot(sp);
                     if (slot >= 0) CoinPouchItem.open(sp, slot);
                 })
                 .add();

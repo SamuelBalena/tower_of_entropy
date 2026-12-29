@@ -31,7 +31,7 @@ public final class BackpackSlot {
     public static Item item() { return BACKPACK.get(); }
 
     public static boolean functional(ItemStack stack) {
-        return false;
+        return !stack.isEmpty() && stack.getItem() instanceof CoinPouchItem;
     }
 
     public static ItemStack lantern(ItemStack pack) {
@@ -58,7 +58,7 @@ public final class BackpackSlot {
     }
 
     public static ItemStack basic() {
-        return ItemStack.EMPTY;
+        return new ItemStack(CoinPouchItem.ITEM.get());
     }
 
     public static int ordinary(int index) {

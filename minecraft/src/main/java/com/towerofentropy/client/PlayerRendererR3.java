@@ -413,8 +413,8 @@ public final class PlayerRendererR3 {
     }
 
     private static void coinPouch(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f pelvis) {
-        ItemStack pouch = com.towerofentropy.inventory.CoinPouchItem.findFirst(player);
-        if (pouch.isEmpty()) return;
+        ItemStack pouch = player.getInventory().getItem(com.towerofentropy.inventory.BackpackSlot.INDEX);
+        if (!com.towerofentropy.inventory.BackpackSlot.functional(pouch)) return;
         pose.pushPose();
         try {
             pose.mulPoseMatrix(pelvis);

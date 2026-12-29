@@ -104,7 +104,13 @@ public final class CoinPouchMenu extends AbstractContainerMenu {
         int invY = 18 + this.rows * 18 + 14;
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                this.addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, invY + r * 18));
+                int slotIndex = 9 + r * 9 + c;
+                this.addSlot(new Slot(inv, slotIndex, 8 + c * 18, invY + r * 18) {
+                    @Override
+                    public boolean mayPickup(Player p) {
+                        return slotIndex != CoinPouchMenu.this.invSlot;
+                    }
+                });
             }
         }
         int hotbarY = invY + 58;
