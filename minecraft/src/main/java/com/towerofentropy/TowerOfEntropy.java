@@ -22,6 +22,10 @@ public final class TowerOfEntropy {
         com.towerofentropy.rpg.GearLoot.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.inventory.BackpackSlot.register(
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.inventory.CoinPouchItem.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.towerofentropy.inventory.CoinPouchMenu.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.world.TreeFoundation.register(
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         com.towerofentropy.world.VineFoundation.register(
@@ -35,6 +39,7 @@ public final class TowerOfEntropy {
         com.towerofentropy.animation.ActionNetwork.register();
         com.towerofentropy.exploration.WaypointNetwork.register();
         com.towerofentropy.rpg.RpgNetwork.register();
+        com.towerofentropy.inventory.CoinPouchNetwork.register();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
             com.towerofentropy.rpg.RpgConfig.SPEC,"towerofentropy-rpg-server.toml");
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,

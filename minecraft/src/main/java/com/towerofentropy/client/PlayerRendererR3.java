@@ -271,6 +271,7 @@ public final class PlayerRendererR3 {
                 if(!PREVIOUS && !VisualContext.PREVIOUS && forcedClip==null) {
                     backpack(player,ps,event,globals[c.getNodeIndex("1")]);
                     R3BeltLantern.render(event,globals[c.getNodeIndex("pelvis")]);
+                    coinPouch(player,ps,event,globals[c.getNodeIndex("pelvis")]);
                 }
                 if (player.isFallFlying()) {
                     if (renderer.wingsParent != event.getRenderer()) {
@@ -410,6 +411,22 @@ public final class PlayerRendererR3 {
             }
             ++attachmentDraws;
         }finally{pose.popPose();}
+    }
+
+    private static void coinPouch(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f pelvis) {
+        ItemStack pouch = com.towerofentropy.inventory.CoinPouchItem.findFirst(player);
+        if (pouch.isEmpty()) return;
+        pose.pushPose();
+        try {
+            pose.mulPoseMatrix(pelvis);
+            pose.scale(-1, 1, 1); // Match backpack(): R3 root mirrors X, so restore vanilla quad winding (fixes backface culling).
+            pose.translate(-0.35f, -0.02f, 0.0f); // Clear the 0.25 torso half-width so the pouch never clips inside the hip.
+            pose.last().pose().normal(pose.last().normal());
+            var model = Minecraft.getInstance().getModelManager().getModel(
+                    new ResourceLocation("towerofentropy", "item/coin_pouch_3d_proto"));
+            Minecraft.getInstance().getItemRenderer().render(pouch, ItemDisplayContext.FIXED, false,
+                    pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
+        } finally { pose.popPose(); }
     }
 
     private static void backpack(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {

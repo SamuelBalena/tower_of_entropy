@@ -14,5 +14,6 @@ public final class ExtraItemModels {
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
         event.register(new ResourceLocation("towerofentropy", "item/grimoire_closed_3d_proto"));
+        event.register(new ResourceLocation("towerofentropy", "item/coin_pouch_3d_proto"));
     }
 }
