@@ -15,29 +15,37 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 /**
- * Renders 3D voxel armor parts split per bone directly on the R3 player rig joints.
- * Each per-bone model JSON is exported from Blockbench with its bone pivot centered at [8, 8, 8].
+ * Renders 3D voxel armor parts split per sub-bone directly on the R3 player rig joints.
+ *
+ * R3 GLB joint space (under PlayerRendererR3's root ps.scale(-0.9375, 0.9375, 0.9375)):
+ * - "pelvis" (Y=12px) and "waist" (Y=18px) have rest rotation = identity (+Y up).
+ *   Applying scale(-1, 1, 1) restores positive determinant (+1) and maps Blockbench (+X, +Y, -Z) -> Player (+X, +Y, -Z).
+ * - "1" (torso Y=24px), "0" (head Y=24px), "2"/"102" (left arm/forearm), "3"/"103" (right arm/forearm),
+ *   "4"/"104" (left leg/shin), "5"/"105" (right leg/shin) inherit rest rotation = RotX(180°).
+ *   Applying scale(-1, 1, 1) + RotX(180°) restores positive determinant (+1) and maps Blockbench (+X, +Y, -Z) -> Player (+X, +Y, -Z).
  */
 final class R3Armor3D {
-    private record BoneBinding(String suffix, String joint, float ox, float oy, float oz) {}
+    private record BoneBinding(String suffix, String joint, boolean flipX180, float ox, float oy, float oz) {}
 
-    // Centralized per-bone offsets in block units (1/16 = 1 Steve pixel) for easy in-game tuning.
     private static final BoneBinding[] HEAD_PARTS = {
-            new BoneBinding("head", "0", 0f, 0f, 0f)
+            new BoneBinding("head", "0", true, 0f, 0f, 0f)
     };
     private static final BoneBinding[] CHEST_PARTS = {
-            new BoneBinding("body", "1", 0f, 0f, 0f),
-            new BoneBinding("right_arm", "3", 0f, 0f, 0f),
-            new BoneBinding("left_arm", "2", 0f, 0f, 0f)
+            new BoneBinding("body_upper", "1", true, 0f, 0f, 0f),
+            new BoneBinding("body_lower", "pelvis", false, 0f, 0f, 0f),
+            new BoneBinding("right_arm_upper", "3", true, 0f, 0f, 0f),
+            new BoneBinding("right_arm_lower", "103", true, 0f, 0f, 0f),
+            new BoneBinding("left_arm_upper", "2", true, 0f, 0f, 0f),
+            new BoneBinding("left_arm_lower", "102", true, 0f, 0f, 0f)
     };
     private static final BoneBinding[] LEGS_PARTS = {
-            new BoneBinding("waist", "waist", 0f, 0f, 0f),
-            new BoneBinding("right_leg", "5", 0f, 0f, 0f),
-            new BoneBinding("left_leg", "4", 0f, 0f, 0f)
+            new BoneBinding("waist", "pelvis", false, 0f, 0f, 0f),
+            new BoneBinding("right_leg_upper", "5", true, 0f, 0f, 0f),
+            new BoneBinding("left_leg_upper", "4", true, 0f, 0f, 0f)
     };
     private static final BoneBinding[] FEET_PARTS = {
-            new BoneBinding("right_leg", "5", 0f, 0f, 0f),
-            new BoneBinding("left_leg", "4", 0f, 0f, 0f)
+            new BoneBinding("right_leg_lower", "105", true, 0f, 0f, 0f),
+            new BoneBinding("left_leg_lower", "104", true, 0f, 0f, 0f)
     };
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -73,10 +81,13 @@ final class R3Armor3D {
                 pose.pushPose();
                 try {
                     pose.mulPoseMatrix(globals[nodeIndex]);
-                    pose.scale(-1f, 1f, 1f); // Restore vanilla quad winding under R3 mirrored root (prevents backface culling).
-                    pose.translate(b.ox, b.oy, b.oz);
-                    pose.mulPose(Axis.ZP.rotationDegrees(180f)); // R3 bone +Y points down: flip 180° around Z.
-                    pose.mulPose(Axis.YP.rotationDegrees(180f)); // Align Blockbench -Z front with R3 forward.
+                    pose.scale(-1f, 1f, 1f); // Cancels root ps.scale(-0.9375, ...) -> total det = +1 (no backface culling).
+                    if (b.flipX180) {
+                        pose.mulPose(Axis.XP.rotationDegrees(180f)); // Cancels R3 joint rest RotX(180°).
+                    }
+                    if (b.ox != 0f || b.oy != 0f || b.oz != 0f) {
+                        pose.translate(b.ox, b.oy, b.oz);
+                    }
                     pose.last().pose().normal(pose.last().normal());
                     var model = modelManager.getModel(new ResourceLocation("towerofentropy", "item/armor/" + modelId + "_" + b.suffix));
                     itemRenderer.render(stack, ItemDisplayContext.FIXED, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);

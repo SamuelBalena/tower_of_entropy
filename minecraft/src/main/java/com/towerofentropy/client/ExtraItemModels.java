@@ -19,17 +19,23 @@ public final class ExtraItemModels {
         event.register(new ResourceLocation("towerofentropy", "item/mage_scroll_3d_proto"));
         String[] armorParts = {
             "warrior_helmet_head",
-            "warrior_chestplate_body", "warrior_chestplate_right_arm", "warrior_chestplate_left_arm",
-            "warrior_leggings_waist", "warrior_leggings_right_leg", "warrior_leggings_left_leg",
-            "warrior_boots_right_leg", "warrior_boots_left_leg",
+            "warrior_chestplate_body_upper", "warrior_chestplate_body_lower",
+            "warrior_chestplate_right_arm_upper", "warrior_chestplate_right_arm_lower",
+            "warrior_chestplate_left_arm_upper", "warrior_chestplate_left_arm_lower",
+            "warrior_leggings_waist", "warrior_leggings_right_leg_upper", "warrior_leggings_left_leg_upper",
+            "warrior_boots_right_leg_lower", "warrior_boots_left_leg_lower",
             "archer_hood_head",
-            "archer_chestplate_body", "archer_chestplate_right_arm", "archer_chestplate_left_arm",
-            "archer_leggings_waist", "archer_leggings_right_leg", "archer_leggings_left_leg",
-            "archer_boots_right_leg", "archer_boots_left_leg",
+            "archer_chestplate_body_upper", "archer_chestplate_body_lower",
+            "archer_chestplate_right_arm_upper", "archer_chestplate_right_arm_lower",
+            "archer_chestplate_left_arm_upper", "archer_chestplate_left_arm_lower",
+            "archer_leggings_waist", "archer_leggings_right_leg_upper", "archer_leggings_left_leg_upper",
+            "archer_boots_right_leg_lower", "archer_boots_left_leg_lower",
             "mage_hat_head",
-            "mage_chestplate_body", "mage_chestplate_right_arm", "mage_chestplate_left_arm",
-            "mage_leggings_waist", "mage_leggings_right_leg", "mage_leggings_left_leg",
-            "mage_boots_right_leg", "mage_boots_left_leg"
+            "mage_chestplate_body_upper", "mage_chestplate_body_lower",
+            "mage_chestplate_right_arm_upper", "mage_chestplate_right_arm_lower",
+            "mage_chestplate_left_arm_upper", "mage_chestplate_left_arm_lower",
+            "mage_leggings_waist", "mage_leggings_right_leg_upper", "mage_leggings_left_leg_upper",
+            "mage_boots_right_leg_lower", "mage_boots_left_leg_lower"
         };
         for (String part : armorParts) {
             event.register(new ResourceLocation("towerofentropy", "item/armor/" + part));
