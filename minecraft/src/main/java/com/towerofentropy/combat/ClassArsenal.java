@@ -13,6 +13,8 @@ public final class ClassArsenal {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "towerofentropy");
     public static final net.minecraftforge.registries.RegistryObject<Item> GRIMOIRE =
             ITEMS.register("fire_grimoire", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final net.minecraftforge.registries.RegistryObject<Item> QUIVER =
+            ITEMS.register("quiver", () -> new Item(new Item.Properties().stacksTo(1)));
 
     public enum Profile {
         GREATAXE(Role.WARRIOR, 1.12f, 1.55f, .90),

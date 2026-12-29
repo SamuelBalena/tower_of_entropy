@@ -271,6 +271,7 @@ public final class PlayerRendererR3 {
                 if(!PREVIOUS && !VisualContext.PREVIOUS && forcedClip==null) {
                     R3BeltLantern.render(event,globals[c.getNodeIndex("pelvis")]);
                     coinPouch(player,ps,event,globals[c.getNodeIndex("pelvis")]);
+                    quiver(player,ps,event,globals[c.getNodeIndex("1")]);
                 }
                 if (player.isFallFlying()) {
                     if (renderer.wingsParent != event.getRenderer()) {
@@ -424,6 +425,25 @@ public final class PlayerRendererR3 {
             var model = Minecraft.getInstance().getModelManager().getModel(
                     new ResourceLocation("towerofentropy", "item/coin_pouch_3d_proto"));
             Minecraft.getInstance().getItemRenderer().render(pouch, ItemDisplayContext.FIXED, false,
+                    pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
+        } finally { pose.popPose(); }
+    }
+
+    private static void quiver(AbstractClientPlayer player,PoseStack pose,RenderPlayerEvent event,Matrix4f torso) {
+        ItemStack stack = player.getOffhandItem();
+        if (!stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())) return;
+        pose.pushPose();
+        try {
+            double backOffset = 4.2 / 16.0;
+            if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) backOffset += 1.0 / 16.0;
+            pose.mulPoseMatrix(torso);
+            pose.scale(-1, 1, 1); // Restore vanilla quad winding under R3 mirrored root (prevents backface culling).
+            pose.translate(0.06, 0.34, -backOffset);
+            pose.mulPose(Axis.ZP.rotationDegrees(30));
+            pose.last().pose().normal(pose.last().normal());
+            var model = Minecraft.getInstance().getModelManager().getModel(
+                    new ResourceLocation("towerofentropy", "item/quiver_3d_proto"));
+            Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
                     pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
         } finally { pose.popPose(); }
     }
