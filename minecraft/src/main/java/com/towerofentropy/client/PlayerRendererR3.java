@@ -265,6 +265,7 @@ public final class PlayerRendererR3 {
                         renderer.armorParent = event.getRenderer();
                     }
                     renderer.armor.render(player, globals, ps, event.getMultiBufferSource(), event.getPackedLight());
+                    R3Armor3D.render(player, globals, c, ps, event.getMultiBufferSource(), event.getPackedLight());
                     armorNanos += System.nanoTime() - armorStarted;
                     armorDraws++;
                 }

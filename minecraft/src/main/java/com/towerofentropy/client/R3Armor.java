@@ -42,7 +42,9 @@ final class R3Armor {
     private long frame;
 
     static boolean supports(ItemStack stack) {
-        return stack.isEmpty() || (stack.getItem() instanceof ArmorItem armor
+        return stack.isEmpty()
+                || com.towerofentropy.combat.ClassArmor.isCustomArmor(stack)
+                || (stack.getItem() instanceof ArmorItem armor
                 && armor.getMaterial() instanceof ArmorMaterials
                 && BuiltInRegistries.ITEM.getKey(armor).getNamespace().equals("minecraft"));
     }
@@ -136,6 +138,14 @@ final class R3Armor {
             position[i].set(globals[nodes[i]]).mul(inverseBind[i]);
             normal[i].set(position[i]).invert().transpose();
         }
+        boolean hasVanillaArmor = false;
+        for (var stack : player.getArmorSlots()) {
+            if (!stack.isEmpty() && !com.towerofentropy.combat.ClassArmor.isCustomArmor(stack)) {
+                hasVanillaArmor = true;
+                break;
+            }
+        }
+        if (!hasVanillaArmor) return;
         // Vanilla owns texture selection, dye, overlays, trims, glint and slot visibility.
         layer.render(pose, buffers, light, player, 0, 0, 0, 0, 0, 0);
     }
