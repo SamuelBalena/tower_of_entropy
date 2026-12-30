@@ -20,7 +20,23 @@ import net.minecraft.world.level.storage.LevelResource;
 
 final class InstanceStorage extends SavedData {
     record Entry(UUID id, String theme, long created, long entrance, long arena, UUID boss, boolean defeated,
-                 int referenceLevel, DungeonDifficulty difficulty) {}
+                 int referenceLevel, DungeonDifficulty difficulty,
+                 int kills, int currentTarget, int tier, int pendingPrompt, boolean rewardClaimed, int appliedBossTier) {
+        Entry(UUID id, String theme, long created, long entrance, long arena, UUID boss, boolean defeated,
+              int referenceLevel, DungeonDifficulty difficulty) {
+            this(id, theme, created, entrance, arena, boss, defeated, referenceLevel, difficulty,
+                    0, TowerRunRules.MILESTONE_1, 0, 0, defeated, -1);
+        }
+
+        Entry withRun(TowerRunRules.RunState run) {
+            return new Entry(id, theme, created, entrance, arena, boss, run.bossDefeated(), referenceLevel, difficulty,
+                    run.kills(), run.currentTarget(), run.tier(), run.pendingPrompt(), run.rewardClaimed(), run.appliedBossTier());
+        }
+
+        TowerRunRules.RunState toRunState() {
+            return new TowerRunRules.RunState(kills, currentTarget, tier, pendingPrompt, defeated, rewardClaimed, appliedBossTier);
+        }
+    }
 
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
 
@@ -52,7 +68,13 @@ final class InstanceStorage extends SavedData {
             var entry = new Entry(id, saved.getString("theme"), saved.getLong("created"), saved.getLong("entrance"),
                     saved.getLong("arena"), saved.hasUUID("boss") ? saved.getUUID("boss") : null,
                     saved.getBoolean("defeated"), Math.max(1, saved.getInt("referenceLevel")),
-                    DungeonDifficulty.load(saved.getString("difficulty")));
+                    DungeonDifficulty.load(saved.getString("difficulty")),
+                    saved.getInt("kills"),
+                    saved.contains("currentTarget") ? saved.getInt("currentTarget") : TowerRunRules.MILESTONE_1,
+                    saved.getInt("tier"),
+                    saved.getInt("pendingPrompt"),
+                    saved.getBoolean("rewardClaimed"),
+                    saved.contains("appliedBossTier") ? saved.getInt("appliedBossTier") : -1);
             data.entries.put(id, entry);
         }
         return data;
@@ -72,6 +94,12 @@ final class InstanceStorage extends SavedData {
             value.putBoolean("defeated", entry.defeated());
             value.putInt("referenceLevel", entry.referenceLevel());
             value.putString("difficulty", entry.difficulty().id());
+            value.putInt("kills", entry.kills());
+            value.putInt("currentTarget", entry.currentTarget());
+            value.putInt("tier", entry.tier());
+            value.putInt("pendingPrompt", entry.pendingPrompt());
+            value.putBoolean("rewardClaimed", entry.rewardClaimed());
+            value.putInt("appliedBossTier", entry.appliedBossTier());
             list.add(value);
         }
         tag.put("instances", list);

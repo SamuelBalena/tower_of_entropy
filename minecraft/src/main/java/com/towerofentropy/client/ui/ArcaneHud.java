@@ -35,13 +35,6 @@ public final class ArcaneHud {
         event.registerAboveAll("region_title", RegionTitles::render);
         event.registerAboveAll("rpg_level_up", LevelUpNotice::render);
         event.registerAboveAll("unlocked_title",TitleNotice::render);
-        event.registerAboveAll("bow_charge",(forge,gui,partial,width,height)->{
-            float charge=com.towerofentropy.client.CombatInput.bowCharge();
-            if (charge<0 || net.minecraft.client.Minecraft.getInstance().options.hideGui) return;
-            int x=width/2-12, y=height/2+12;
-            gui.fill(x,y,x+24,y+2,0x99584734);
-            gui.fill(x,y,x+Math.round(24*charge),y+2,0xFFE4BD84);
-        });
     }
 
     private static boolean activePlayer(Minecraft mc) {
@@ -93,6 +86,7 @@ public final class ArcaneHud {
             if (detailedHud) {
                 int mapBottom = EXPLORATION.render(mc, art, width, height, partialTick);
                 EFFECTS.render(mc, art, DATA, width, height, scale, mapBottom);
+                TowerQuestHud.render(art);
             } else {
                 EXPLORATION.clear();
             }

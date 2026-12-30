@@ -53,6 +53,16 @@ final class ExplorationHud {
                 break;
             }
         }
+        if(texture!=null && com.towerofentropy.client.TowerRunClient.showBossSignal()) {
+            var bossState = com.towerofentropy.client.TowerRunClient.state();
+            double bx = (bossState.bossX() + .5 - centerX) * factor;
+            double bz = (bossState.bossZ() + .5 - centerZ) * factor;
+            double blen = Math.hypot(bx, bz);
+            double clampedX = blen > radius && radius > 0 ? bx * radius / blen : bx;
+            double clampedZ = blen > radius && radius > 0 ? bz * radius / blen : bz;
+            int bossColor = com.towerofentropy.dimensions.TowerRunRules.specForTier(bossState.tier()).mapMarkerColor();
+            MapMarkers.dot(gui, midX + (int) Math.round(clampedX), midY + (int) Math.round(clampedZ), bossColor);
+        }
         double dx=(player.getX()-centerX)*factor, dz=(player.getZ()-centerZ)*factor;
         double length=Math.hypot(dx,dz);
         double limit=Math.min(1,Math.max(0,radius-4)/Math.max(1,length));

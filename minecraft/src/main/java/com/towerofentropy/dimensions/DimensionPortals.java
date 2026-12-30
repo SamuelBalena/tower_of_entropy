@@ -59,7 +59,7 @@ public final class DimensionPortals {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (player instanceof ServerPlayer serverPlayer) {
                 if (theme == null) TemporaryDimensions.leave(serverPlayer, false);
-                else DungeonEntryMenu.open(serverPlayer, position, theme);
+                else TemporaryDimensions.activateFromPortal(serverPlayer, position, theme);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

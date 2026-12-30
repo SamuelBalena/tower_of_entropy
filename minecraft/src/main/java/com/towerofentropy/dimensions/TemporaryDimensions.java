@@ -44,6 +44,7 @@ public final class TemporaryDimensions {
     private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
     private static final String RETURN = "TowerTemporaryReturn";
     private static final String ELIGIBLE_KILL = "TowerDungeonNaturalSpawn";
+    private static final UUID BOSS_HEALTH_MOD_UUID = UUID.fromString("8a4d9b12-6f3c-4e1a-9b2d-3c5e7f1a2b4c");
     private static final int MAX_INSTANCES = 4;
     private static final Map<UUID, Instance> INSTANCES = new HashMap<>();
     private static final Set<UUID> PORTAL_TRAVEL = new HashSet<>();
@@ -58,11 +59,13 @@ public final class TemporaryDimensions {
         long emptySince = -1;
         boolean completedExit;
         CompletableFuture<Void> deletion;
+        final TowerRunRules.RunState run;
         final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.towerofentropy.volcanic_guardian"),
                 BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
         Instance(InstanceStorage.Entry entry) {
             this.entry = entry;
+            this.run = entry.toRunState();
             bar.setName(Component.translatable("entity.towerofentropy.guardian." + entry.theme()));
         }
 
@@ -73,12 +76,24 @@ public final class TemporaryDimensions {
 
     private TemporaryDimensions() {}
 
+    /** Direct tower portal entry: skips manual difficulty selection and uses unified HARD difficulty. */
+    static boolean activateFromPortal(ServerPlayer player, BlockPos portal, String themeName) {
+        if (player.level().dimension() != Level.OVERWORLD) return false;
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                new ResourceLocation("towerofentropy", "dungeon_tower_" + themeName));
+        boolean tower = player.serverLevel().structureManager().getStructureWithPieceAt(portal, key).isValid();
+        int reference = com.towerofentropy.rpg.RpgData.level(com.towerofentropy.rpg.RpgData.data(player));
+        boolean entered = activate(player, themeName, DungeonDifficulty.HARD, reference);
+        if (entered && tower) com.towerofentropy.rpg.Titles.distinct(player, "towers", themeName);
+        return entered;
+    }
+
     static boolean activate(ServerPlayer player, String themeName) {
-        return activate(player, themeName, DungeonDifficulty.MEDIUM);
+        return activate(player, themeName, DungeonDifficulty.HARD);
     }
 
     static boolean activate(ServerPlayer player, String themeName, DungeonDifficulty difficulty) {
-        return activate(player, themeName, difficulty,
+        return activate(player, themeName, DungeonDifficulty.HARD,
                 com.towerofentropy.rpg.RpgData.level(com.towerofentropy.rpg.RpgData.data(player)));
     }
 
@@ -148,6 +163,7 @@ public final class TemporaryDimensions {
             player.getPersistentData().remove(RETURN);
             return false;
         }
+        syncRunToPlayer(player, instance);
         LOGGER.info("[Dungeon] Player {} entered {}", player.getScoreboardName(), instance.entry.id());
         return true;
     }
@@ -196,6 +212,7 @@ public final class TemporaryDimensions {
         transfer(player, overworld, x, y, z, data.getFloat("yaw"), data.getFloat("pitch"));
         if (player.level() != overworld) return false;
         player.getPersistentData().remove(RETURN);
+        TowerRunNetwork.clear(player);
         LOGGER.info("[Dungeon] Player {} returned to the Overworld", player.getScoreboardName());
         return true;
     }
@@ -276,12 +293,20 @@ public final class TemporaryDimensions {
 
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.getPersistentData().contains(RETURN)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!player.getPersistentData().contains(RETURN)) {
+            TowerRunNetwork.clear(player);
+            return;
+        }
         var data = player.getPersistentData().getCompound(RETURN);
         var instance = data.hasUUID("id") ? INSTANCES.get(data.getUUID("id")) : null;
         if (instance == null || instance.level != player.level()
-                || instance.state != State.ACTIVE && instance.state != State.BOSS_DEFEATED) returnToOverworld(player);
-        else player.connection.send(new net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket(instance.level.getWorldBorder()));
+                || instance.state != State.ACTIVE && instance.state != State.BOSS_DEFEATED) {
+            returnToOverworld(player);
+        } else {
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket(instance.level.getWorldBorder()));
+            syncRunToPlayer(player, instance);
+        }
     }
 
     @SubscribeEvent
@@ -344,7 +369,8 @@ public final class TemporaryDimensions {
         var instance = lookup(event.getEntity().level());
         if (instance != null && instance.theme != null && event.getSource().getEntity() != null
                 && event.getSource().getEntity().getUUID().equals(instance.entry.boss())) {
-            event.setAmount((float) instance.theme.bossDamage());
+            double mult = TowerRunRules.specForTier(instance.run.tier()).damageMultiplier();
+            event.setAmount((float) (instance.theme.bossDamage() * mult));
         }
     }
 
@@ -353,35 +379,138 @@ public final class TemporaryDimensions {
         if (event.getEntity().level().isClientSide()) return;
         var instance = lookup(event.getEntity().level());
         if (instance != null && instance.state == State.ACTIVE
-                && event.getEntity() instanceof Mob
-                && event.getEntity().getPersistentData().getBoolean(ELIGIBLE_KILL)
+                && event.getEntity() instanceof Mob mob
+                && (mob.getPersistentData().getBoolean(ELIGIBLE_KILL) || mob instanceof net.minecraft.world.entity.monster.Enemy)
                 && event.getSource().getEntity() instanceof ServerPlayer player && player.level() == instance.level
-                && !event.getEntity().getUUID().equals(instance.entry.boss())) {
-            var progress = player.getPersistentData().getCompound(RETURN);
-            if (progress.hasUUID("id") && progress.getUUID("id").equals(instance.entry.id()) && progress.getInt("kills") < 100) {
-                event.getEntity().getPersistentData().remove(ELIGIBLE_KILL);
-                int kills = progress.getInt("kills") + 1;
-                progress.putInt("kills", kills);
-                if (kills == 100) message(player, "challenge_ready");
+                && !mob.getUUID().equals(instance.entry.boss())) {
+            mob.getPersistentData().remove(ELIGIBLE_KILL);
+            int milestone = instance.run.onKill();
+            persistRun(instance);
+            applyBossScalingIfLoaded(instance);
+            syncRunToAll(instance);
+            if (milestone == TowerRunRules.MILESTONE_1 || milestone == TowerRunRules.MILESTONE_2) {
+                player.sendSystemMessage(Component.literal(
+                        "§6[Torre] §fVocê atingiu §e" + milestone + " abates§f (" + TowerRunRules.specForTier(instance.run.tier()).bonusLabel()
+                        + ")! Deseja ser teleportado para o boss? Pressione §a[Y] Sim§f ou §c[N] Não§f."));
+            } else if (milestone == TowerRunRules.MILESTONE_3) {
+                player.sendSystemMessage(Component.literal(
+                        "§c[Torre] §fMeta máxima §e75/75§f atingida (" + TowerRunRules.specForTier(instance.run.tier()).bonusLabel()
+                        + ")! Último aviso — pressione §a[Y] Sim§f para teleportar ao boss."));
             }
         }
         if (instance == null || instance.state != State.ACTIVE
                 || !event.getEntity().getUUID().equals(instance.entry.boss())) return;
-        var entry = instance.entry;
-        instance.entry = new InstanceStorage.Entry(entry.id(), entry.theme(), entry.created(), entry.entrance(),
-                entry.arena(), entry.boss(), true, entry.referenceLevel(), entry.difficulty());
-        InstanceStorage.get(instance.level.getServer()).put(instance.entry);
+        instance.run.onBossDefeated();
         instance.state = State.BOSS_DEFEATED;
         instance.bar.removeAllPlayers();
-        BlockPos reward = instance.arena().south(3);
-        instance.level.setBlockAndUpdate(reward, Blocks.CHEST.defaultBlockState());
-        if (instance.level.getBlockEntity(reward) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
-            chest.setLootTable(new ResourceLocation("towerofentropy", "chests/dungeon/" + entry.difficulty().id()),
-                    instance.level.random.nextLong());
-            chest.setChanged();
+        if (instance.run.claimRewardOnce()) {
+            BlockPos chestPos = TowerLootChest.spawn(instance.level, instance.arena().south(3), instance.run.tier());
+            var spec = TowerRunRules.specForTier(instance.run.tier());
+            for (var p : instance.level.players()) {
+                p.sendSystemMessage(Component.literal(
+                        "§6[Torre] §aBoss derrotado! §fBaú de recompensa gerado em §e" + chestPos.toShortString()
+                        + " §f(" + spec.bonusLabel() + ")."));
+            }
         }
+        persistRun(instance);
+        syncRunToAll(instance);
         instance.level.setBlockAndUpdate(instance.arena().south(5), DimensionPortals.EXIT.get().defaultBlockState());
-        LOGGER.info("[Dungeon] Guardian defeated and exit opened for {}", entry.id());
+        LOGGER.info("[Dungeon] Guardian defeated at tier={} and exit opened for {}", instance.run.tier(), instance.entry.id());
+    }
+
+    static void handlePromptResponse(ServerPlayer player, boolean accept) {
+        var instance = lookup(player.level());
+        if (instance == null || instance.state != State.ACTIVE) return;
+        var action = instance.run.respondPrompt(accept);
+        if (action == TowerRunRules.RunState.PromptAction.NONE) return;
+        persistRun(instance);
+        syncRunToAll(instance);
+        if (action == TowerRunRules.RunState.PromptAction.TELEPORT) {
+            teleportNearBoss(player, instance);
+        } else if (action == TowerRunRules.RunState.PromptAction.DECLINED) {
+            player.displayClientMessage(Component.literal(
+                    "§e[Torre] §fNova meta da quest: §6" + instance.run.kills() + " / " + instance.run.currentTarget() + " abates§f."), true);
+        }
+    }
+
+    private static boolean teleportNearBoss(ServerPlayer player, Instance instance) {
+        var level = instance.level;
+        BlockPos arena = instance.arena();
+        // Ensure arena chunks are loaded before finding a safe spot and teleporting
+        for (int cx = (arena.getX() - 16) >> 4; cx <= (arena.getX() + 16) >> 4; cx++) {
+            for (int cz = (arena.getZ() - 16) >> 4; cz <= (arena.getZ() + 16) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+        var bossEntity = level.getEntity(instance.entry.boss());
+        BlockPos bossPos = bossEntity != null ? bossEntity.blockPosition() : arena;
+        applyBossScalingIfLoaded(instance);
+
+        var spot = TowerRunRules.findSafeTeleport(
+                bossPos.getX(), bossPos.getY(), bossPos.getZ(),
+                (x, z) -> level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z),
+                (x, y, z) -> safe(level, new BlockPos(x, y, z)) && level.isEmptyBlock(new BlockPos(x, y + 2, z))
+        );
+        if (spot == null) {
+            // Fallback to north bridge of VolcanicArena
+            BlockPos fallback = arena.north(10);
+            spot = TowerRunRules.facingPoint(fallback.getX() + 0.5, fallback.getY(), fallback.getZ() + 0.5,
+                    bossPos.getX() + 0.5, bossPos.getY() + 1.0, bossPos.getZ() + 0.5);
+        }
+        player.teleportTo(level, spot.x(), spot.y(), spot.z(), spot.yaw(), spot.pitch());
+        // Short post-teleport invulnerability (3s / 60 ticks) to prevent hit-kill on arrival
+        player.invulnerableTime = Math.max(player.invulnerableTime, TowerRunRules.POST_TELEPORT_INVULN_TICKS);
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                TowerRunRules.POST_TELEPORT_INVULN_TICKS, 4, false, false, true));
+        player.displayClientMessage(Component.literal(
+                "§6[Torre] §fTeleportado para a arena do Boss (" + TowerRunRules.specForTier(instance.run.tier()).bonusLabel() + ")."), true);
+        return true;
+    }
+
+    private static void applyBossScalingIfLoaded(Instance instance) {
+        if (instance.level == null || !instance.run.needsBossScalingUpdate()) return;
+        var entity = instance.level.getEntity(instance.entry.boss());
+        if (!(entity instanceof Mob boss) || !boss.isAlive()) return;
+        var spec = TowerRunRules.specForTier(instance.run.tier());
+        var maxHealth = boss.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (maxHealth != null) {
+            double oldMax = maxHealth.getValue();
+            double currentHealth = boss.getHealth();
+            maxHealth.removeModifier(BOSS_HEALTH_MOD_UUID);
+            if (Math.abs(spec.healthMultiplier() - 1.0) > 1e-4) {
+                maxHealth.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        BOSS_HEALTH_MOD_UUID, "Tower boss tier health", spec.healthMultiplier() - 1.0,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+                // Preserve current health without healing an already-damaged boss
+                double newMax = maxHealth.getValue();
+                if (currentHealth >= oldMax - 0.5) boss.setHealth((float) newMax);
+                else boss.setHealth((float) Math.min(currentHealth, newMax));
+            }
+        }
+        instance.run.markBossScalingApplied(instance.run.tier());
+        persistRun(instance);
+    }
+
+    private static void persistRun(Instance instance) {
+        instance.entry = instance.entry.withRun(instance.run);
+        if (instance.level != null) {
+            InstanceStorage.get(instance.level.getServer()).put(instance.entry);
+        }
+    }
+
+    private static void syncRunToPlayer(ServerPlayer player, Instance instance) {
+        BlockPos arena = instance.arena();
+        TowerRunNetwork.sync(player, true, instance.run.kills(), instance.run.currentTarget(),
+                instance.run.tier(), instance.run.pendingPrompt(), instance.run.bossDefeated(),
+                arena.getX(), arena.getY(), arena.getZ());
+    }
+
+    private static void syncRunToAll(Instance instance) {
+        if (instance.level == null) return;
+        for (var p : instance.level.players()) {
+            syncRunToPlayer(p, instance);
+        }
     }
 
     @SubscribeEvent
@@ -414,10 +543,11 @@ public final class TemporaryDimensions {
         for (var player : instance.level.players()) recoverOutsideBorder(player);
         if (now % 10 == 0 && instance.state == State.ACTIVE) {
             for (var player : instance.level.players()) {
-                DungeonSurfaceSpawns.trySpawn(instance.level, player, instance.theme);
+                DungeonSurfaceSpawns.trySpawn(instance.level, player, instance.theme, instance.arena());
             }
         }
         if (now % 20 != 0 || instance.state != State.ACTIVE) return;
+        applyBossScalingIfLoaded(instance);
         var boss = instance.level.getEntity(instance.entry.boss());
         var viewers = instance.level.players().stream().filter(player ->
                 boss instanceof Mob mob && mob.isAlive() && player.distanceToSqr(mob) < 80 * 80).toList();
@@ -505,13 +635,8 @@ public final class TemporaryDimensions {
                 .then(Commands.literal("challenge").executes(command -> {
                     var player = command.getSource().getPlayerOrException();
                     var instance = lookup(player.level());
-                    var progress = player.getPersistentData().getCompound(RETURN);
-                    if (instance == null || instance.state != State.ACTIVE || progress.getInt("kills") < 100
-                            || !progress.hasUUID("id") || !progress.getUUID("id").equals(instance.entry.id())) return 0;
-                    var position = instance.arena().north(10);
-                    if (!safe(player.serverLevel(), position)) return 0;
-                    player.teleportTo(position.getX() + .5, position.getY(), position.getZ() + .5);
-                    return 1;
+                    if (instance == null || instance.state != State.ACTIVE) return 0;
+                    return teleportNearBoss(player, instance) ? 1 : 0;
                 })));
         event.getDispatcher().register(Commands.literal("toe").then(Commands.literal("dungeon")
                 .requires(source -> source.hasPermission(2))
@@ -527,18 +652,13 @@ public final class TemporaryDimensions {
                         .executes(command -> {
                             String theme = StringArgumentType.getString(command, "theme");
                             return DimensionTheme.available(command.getSource().getServer()).contains(theme)
-                                    && DungeonEntryMenu.openCommand(command.getSource().getPlayerOrException(), theme) ? 1 : 0;
+                                    && activate(command.getSource().getPlayerOrException(), theme, DungeonDifficulty.HARD) ? 1 : 0;
                         })
                         .then(Commands.argument("difficulty", StringArgumentType.word())
                                 .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                        java.util.List.of("easy", "medium", "normal", "hard"), builder))
-                                .executes(command -> {
-                                    String choice = StringArgumentType.getString(command, "difficulty");
-                                    var difficulty = DungeonDifficulty.load(choice);
-                                    if (!difficulty.id().equals(choice) && !choice.equals("normal")) return 0;
-                                    return activate(command.getSource().getPlayerOrException(),
-                                            StringArgumentType.getString(command, "theme"), difficulty) ? 1 : 0;
-                                }))))
+                                        java.util.List.of("hard"), builder))
+                                .executes(command -> activate(command.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(command, "theme"), DungeonDifficulty.HARD) ? 1 : 0))))
                 .then(Commands.literal("giveportal").then(Commands.argument("theme", StringArgumentType.word())
                         .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                 DimensionTheme.BUILT_INS, builder))
