@@ -98,44 +98,12 @@ public final class RpgData {
         int[] stats=startingAttributes(role);
         for (int i=0;i<ATTRIBUTES.length;i++) data.putInt(ATTRIBUTES[i],stats[i]);
         resetResources(data);
-        var weapon=new ItemStack(role == Role.MAGE ? com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get() : role.weapon);
-        if (role == Role.MAGE) data.putBoolean("fireGrimoireGranted", true);
-        var armor=ClassEquipment.bind(new ItemStack(role.armor),role);
-        ItemStack offhandKit=ItemStack.EMPTY;
-        if (role == Role.ARCHER) {
-            offhandKit=new ItemStack(com.towerofentropy.combat.ClassArsenal.QUIVER.get());
-            data.putBoolean("quiverGranted", true);
-            if (p.getInventory().getItem(QuickSlots.OFFHAND).isEmpty()) {
-                p.getInventory().setItem(QuickSlots.OFFHAND, offhandKit);
-                offhandKit=ItemStack.EMPTY;
-            }
-        } else if (role == Role.MAGE) {
-            offhandKit=new ItemStack(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get());
-            data.putBoolean("mageScrollGranted", true);
-            if (p.getInventory().getItem(QuickSlots.OFFHAND).isEmpty()) {
-                p.getInventory().setItem(QuickSlots.OFFHAND, offhandKit);
-                offhandKit=ItemStack.EMPTY;
-            }
-        }
-        if(p.getInventory().getItem(QuickSlots.WEAPON).isEmpty()) {
-            p.getInventory().setItem(QuickSlots.WEAPON,weapon);
-            weapon=ItemStack.EMPTY;
-        }
-        if(p.getItemBySlot(role.slot).isEmpty()) {
-            p.setItemSlot(role.slot,armor);
-            armor=ItemStack.EMPTY;
-        }
-        var pending=new net.minecraft.nbt.ListTag();
-        for(var stack:new ItemStack[]{weapon,armor,offhandKit,new ItemStack(Items.COOKED_BEEF,5)}) {
-            if(!stack.isEmpty()) pending.add(stack.save(new CompoundTag()));
-        }
-        data.put("pendingKit",pending);
-        grantBackpack(p,data);
-        var lantern=new ItemStack(Items.LANTERN);
-        if(com.towerofentropy.inventory.BeltLantern.equip(p,lantern)!=com.towerofentropy.inventory.BeltLantern.Result.EQUIPPED)
-            pending.add(lantern.save(new CompoundTag()));
-        data.putBoolean("kitGranted",true);
-        deliver(p,data);
+        // Starter items are no longer granted automatically on class selection (will come from quests / /toe kit starter).
+        data.putBoolean("fireGrimoireGranted", true);
+        data.putBoolean("quiverGranted", true);
+        data.putBoolean("mageScrollGranted", true);
+        data.putBoolean("backpackGranted", true);
+        data.putBoolean("kitGranted", true);
         RpgNetwork.sync(p);
     }
     static void deliver(ServerPlayer p,CompoundTag data) {

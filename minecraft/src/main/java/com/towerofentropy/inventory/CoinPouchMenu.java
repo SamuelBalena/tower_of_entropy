@@ -38,6 +38,7 @@ public final class CoinPouchMenu extends AbstractContainerMenu {
     private final SimpleContainer storage;
     private final SimpleContainer upgrade;
     private final Player player;
+    private boolean loading = true;
     private boolean upgrading;
 
     public CoinPouchMenu(int id, Inventory inv, FriendlyByteBuf buf) {
@@ -58,12 +59,13 @@ public final class CoinPouchMenu extends AbstractContainerMenu {
             @Override
             public void setChanged() {
                 super.setChanged();
-                persist();
+                if (!loading) persist();
             }
         };
         for (int i = 0; i < this.storageSlots; i++) {
-            this.storage.setItem(i, this.backing[i]);
+            this.storage.setItem(i, this.backing[i].copy());
         }
+        this.loading = false;
         this.upgrade = new SimpleContainer(1) {
             @Override
             public void setChanged() {
@@ -153,11 +155,17 @@ public final class CoinPouchMenu extends AbstractContainerMenu {
         upgrading = true;
         try {
             persist();
+            int nextTier = this.tier + 1;
+            int nextSlots = CoinPouchItem.slotsForTier(nextTier);
+            int used = CoinPouchItem.usedSlots(pouch);
+            if (!CoinPouchRules.canUpgrade(this.tier, nextTier, used, nextSlots)) {
+                return;
+            }
             input.shrink(1);
             this.upgrade.setItem(0, input.isEmpty() ? ItemStack.EMPTY : input);
-            int nextTier = this.tier + 1;
             CoinPouchItem.setTier(pouch, nextTier);
             sp.getInventory().setChanged();
+            this.broadcastChanges();
             sp.level().playSound(null, sp.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.7f, 1.15f);
             // Reopen menu with the new row count so client & server slots stay perfectly synced
             sp.getServer().execute(() -> CoinPouchItem.open(sp, invSlot));
