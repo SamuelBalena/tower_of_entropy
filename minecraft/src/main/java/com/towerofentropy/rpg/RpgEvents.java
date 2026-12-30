@@ -87,7 +87,7 @@ public final class RpgEvents {
         refreshArmor(player, role, data.getInt("str"));
         float resource = data.getFloat("resource");
         float shield = data.getFloat("shield");
-        if (role != RpgData.Role.WARRIOR) {
+        if (role != RpgData.Role.WARRIOR && !RpgBow.isChargingOrAiming(player.getUUID())) {
             int cycle = RpgBow.duration(player,role == RpgData.Role.MAGE);
             double regen = RpgConfig.RESOURCE_REGEN.get() * (1 + BuildAttribute.RECOVERY.effect(data)
                     + GearRolls.total(player,GearRolls.Stat.RECOVERY));
@@ -176,14 +176,27 @@ public final class RpgEvents {
                     double gearBase = direct == attacker ? GearRolls.base(attacker.getMainHandItem())
                             : direct.getPersistentData().contains("TowerGearBase") ? direct.getPersistentData().getDouble("TowerGearBase") : 1;
                     double flat=GearRolls.total(attacker,magic?GearRolls.Stat.MAGIC:GearRolls.Stat.PHYSICAL);
+                    double elemPen = GearRolls.total(attacker, GearRolls.Stat.ELEMENTAL_PEN);
                     for (var element:java.util.List.of(GearRolls.Stat.FIRE,GearRolls.Stat.ICE,GearRolls.Stat.LIGHTNING,GearRolls.Stat.NECROTIC)) {
                         if (element==GearRolls.Stat.FIRE && event.getEntity().fireImmune()) continue;
                         var resistance=GearRolls.Stat.valueOf(element.name()+"_RESIST");
                         double defense=event.getEntity() instanceof ServerPlayer defender?GearRolls.total(defender,resistance):0;
-                        flat+=GearRolls.total(attacker,element)*(1-Math.min(.50,defense));
+                        double effectiveResist = GearRules.applyElementalPenetration(defense, elemPen);
+                        flat+=GearRolls.total(attacker,element)*(1-effectiveResist);
                     }
                     double multiplier = 1 + BuildAttribute.POWER.effect(data)
                             + Titles.damageBonus(attacker,event.getEntity(),source);
+                    if (!magic) {
+                        double physPen = GearRolls.total(attacker, GearRolls.Stat.PHYSICAL_PEN);
+                        if (physPen > 0) {
+                            double targetArmor = event.getEntity().getArmorValue();
+                            double rawMit = Math.min(0.80, targetArmor * 0.04);
+                            double effMit = GearRules.applyPhysicalPenetration(rawMit, physPen);
+                            if (rawMit > effMit) {
+                                multiplier *= (1.0 - effMit) / Math.max(0.20, 1.0 - rawMit);
+                            }
+                        }
+                    }
                     if (attacker.getRandom().nextDouble() < Math.min(.35, .05 + BuildAttribute.PRECISION.effect(data)
                             +GearRolls.total(attacker,GearRolls.Stat.CRIT))) {
                         multiplier *= Math.min(2.5, 1.5 + BuildAttribute.FEROCITY.effect(data)

@@ -404,7 +404,9 @@ public final class TemporaryDimensions {
         instance.state = State.BOSS_DEFEATED;
         instance.bar.removeAllPlayers();
         if (instance.run.claimRewardOnce()) {
-            BlockPos chestPos = TowerLootChest.spawn(instance.level, instance.arena().south(3), instance.run.tier());
+            double killerLuck = event.getSource().getEntity() instanceof ServerPlayer killer
+                    ? com.towerofentropy.rpg.GearRolls.total(killer, com.towerofentropy.rpg.GearRolls.Stat.LUCK) : 0.0;
+            BlockPos chestPos = TowerLootChest.spawn(instance.level, instance.arena().south(3), instance.run.tier(), killerLuck);
             var spec = TowerRunRules.specForTier(instance.run.tier());
             for (var p : instance.level.players()) {
                 p.sendSystemMessage(Component.literal(

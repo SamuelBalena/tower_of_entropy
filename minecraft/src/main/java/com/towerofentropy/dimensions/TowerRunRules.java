@@ -181,8 +181,8 @@ public final class TowerRunRules {
     public static SafePoint findSafeTeleport(int bossX, int bossY, int bossZ,
                                              SurfaceHeightLookup surfaceLookup,
                                              SafePositionCheck safetyCheck) {
-        // Preferred distances (8..14 blocks from boss) and angles (north approach first, matching VolcanicArena bridge)
-        int[] radii = {10, 9, 11, 8, 12, 13, 14};
+        // Preferred distances (7..14 blocks from boss; 10 north hits VolcanicArena bridge, 7 covers E/W/S platform edges)
+        int[] radii = {10, 9, 11, 8, 12, 7, 13, 14};
         double[] anglesDeg = {180, 160, 200, 135, 225, 90, 270, 45, 315, 0};
 
         for (int radius : radii) {
@@ -244,20 +244,26 @@ public final class TowerRunRules {
             new LootEntry("minecraft:iron_chestplate",          1, 1, 2, new int[]{18, 10,  4,  1}),
             new LootEntry("minecraft:iron_leggings",            1, 1, 2, new int[]{16,  8,  4,  1}),
             new LootEntry("minecraft:shield",                   1, 1, 2, new int[]{12,  8,  4,  2}),
-            // Verified Tower of Entropy custom weapons & offhand gear (scaling strongly from Tier 1 -> 3)
+            // Verified Tower of Entropy custom weapons & offhand gear (quiver/mage_scroll removed from T2/T3)
             new LootEntry("towerofentropy:greataxe",            1, 1, 4, new int[]{ 4, 12, 16, 16}),
             new LootEntry("towerofentropy:ranger_dagger",       1, 1, 4, new int[]{ 4, 12, 16, 16}),
             new LootEntry("towerofentropy:arcane_dagger",       1, 1, 4, new int[]{ 4, 12, 16, 16}),
             new LootEntry("towerofentropy:fire_grimoire",       1, 1, 5, new int[]{ 2,  8, 14, 16}),
-            new LootEntry("towerofentropy:quiver",              1, 1, 3, new int[]{ 6, 10, 10,  8}),
-            new LootEntry("towerofentropy:mage_scroll",         1, 1, 3, new int[]{ 6, 10, 10,  8}),
-            // Verified Tower of Entropy 3D class armor pieces (Tier 1..3)
+            new LootEntry("towerofentropy:quiver",              1, 1, 3, new int[]{ 4,  2,  0,  0}),
+            new LootEntry("towerofentropy:mage_scroll",         1, 1, 3, new int[]{ 4,  2,  0,  0}),
+            // Verified Tower of Entropy 3D class armor sets (all 12 pieces: helmet/hood/hat, chestplate, leggings, boots)
             new LootEntry("towerofentropy:warrior_helmet",      1, 1, 5, new int[]{ 0,  4,  8, 10}),
             new LootEntry("towerofentropy:warrior_chestplate",  1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:warrior_leggings",    1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:warrior_boots",       1, 1, 5, new int[]{ 0,  4,  8, 10}),
             new LootEntry("towerofentropy:archer_hood",         1, 1, 5, new int[]{ 0,  4,  8, 10}),
             new LootEntry("towerofentropy:archer_chestplate",   1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:archer_leggings",     1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:archer_boots",        1, 1, 5, new int[]{ 0,  4,  8, 10}),
             new LootEntry("towerofentropy:mage_hat",            1, 1, 5, new int[]{ 0,  4,  8, 10}),
             new LootEntry("towerofentropy:mage_chestplate",     1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:mage_leggings",       1, 1, 5, new int[]{ 0,  4,  8, 10}),
+            new LootEntry("towerofentropy:mage_boots",          1, 1, 5, new int[]{ 0,  4,  8, 10}),
             // Diamond tier (moderate at Tier 1, strong at Tier 2/3)
             new LootEntry("minecraft:diamond_sword",            1, 1, 5, new int[]{ 1, 12, 20, 22}),
             new LootEntry("minecraft:diamond_axe",              1, 1, 5, new int[]{ 1, 10, 16, 18}),

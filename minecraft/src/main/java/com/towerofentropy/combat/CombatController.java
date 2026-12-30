@@ -224,7 +224,10 @@ public final class CombatController {
         if (heavyAir) {
             HeavyAirLock.begin(player);
         }
-        ActionNetwork.combatState(player, true, move.clip, move.durationTicks, 0, heavyAir);
+        int scaledDuration = com.towerofentropy.rpg.GearRules.meleeDurationTicks(
+                move.durationTicks,
+                com.towerofentropy.rpg.GearRolls.total(player, com.towerofentropy.rpg.GearRolls.Stat.ATTACK_SPEED));
+        ActionNetwork.combatState(player, true, move.clip, scaledDuration, 0, heavyAir);
         Mob intended = SwordTargeting.explicitTarget(player, target, s.settings.reach());
         float yaw = player.getYRot();
         if (intended != null) {
