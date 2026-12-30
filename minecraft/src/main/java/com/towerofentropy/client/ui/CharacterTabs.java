@@ -43,14 +43,16 @@ public final class CharacterTabs {
         Tab[] tabs = Tab.values();
         int count = tabs.length;
         int gap = 2;
-        int tabW = Math.max(36, (width - gap * (count - 1)) / count);
-        int totalW = tabW * count + gap * (count - 1);
+        int[] widths = computeTabWidths(font, width, gap);
+        int totalW = gap * (count - 1);
+        for (int w : widths) totalW += w;
         int startX = left + (width - totalW) / 2;
         int y = Math.max(4, top - BAR_HEIGHT - 2);
 
+        int x = startX;
         for (int i = 0; i < count; i++) {
             Tab tab = tabs[i];
-            int x = startX + i * (tabW + gap);
+            int tabW = widths[i];
             boolean isActive = tab == active;
             boolean hovered = mouseX >= x && mouseX < x + tabW && mouseY >= y && mouseY < y + BAR_HEIGHT;
             int bg = isActive ? 0xF2241C16 : (hovered ? 0xEA1E1813 : 0xDE171310);
@@ -63,8 +65,8 @@ public final class CharacterTabs {
 
             Component label = Component.translatable(tab.langKey);
             int rawW = font.width(label);
-            float scale = Math.min(1.0f, (tabW - 6f) / Math.max(1, rawW));
-            scale = Math.max(0.65f, scale);
+            float scale = Math.min(1.0f, (tabW - 8f) / Math.max(1, rawW));
+            scale = Math.max(0.68f, scale);
             int color = isActive ? 0xFFF4E6C8 : (hovered ? 0xFFEAD9B7 : 0xFFB8A990);
             int cx = x + tabW / 2;
             int ty = y + (BAR_HEIGHT - Math.round(8 * scale)) / 2;
@@ -77,7 +79,23 @@ public final class CharacterTabs {
                 gui.drawString(font, label, -rawW / 2, 0, color, false);
                 gui.pose().popPose();
             }
+            x += tabW + gap;
         }
+    }
+
+    private static int[] computeTabWidths(Font font, int maxTotalWidth, int gap) {
+        Tab[] tabs = Tab.values();
+        int[] widths = new int[tabs.length];
+        int sum = gap * (tabs.length - 1);
+        for (int i = 0; i < tabs.length; i++) {
+            widths[i] = font.width(Component.translatable(tabs[i].langKey)) + 12;
+            sum += widths[i];
+        }
+        if (sum > maxTotalWidth) {
+            float factor = (float) (maxTotalWidth - gap * (tabs.length - 1)) / Math.max(1, sum - gap * (tabs.length - 1));
+            for (int i = 0; i < tabs.length; i++) widths[i] = Math.max(32, Math.round(widths[i] * factor));
+        }
+        return widths;
     }
 
     public static boolean handleClick(Screen screen, Tab active, int left, int top, int width, double mouseX, double mouseY, int button) {
@@ -85,18 +103,21 @@ public final class CharacterTabs {
         Tab[] tabs = Tab.values();
         int count = tabs.length;
         int gap = 2;
-        int tabW = Math.max(36, (width - gap * (count - 1)) / count);
-        int totalW = tabW * count + gap * (count - 1);
+        int[] widths = computeTabWidths(ArcaneFont.get(), width, gap);
+        int totalW = gap * (count - 1);
+        for (int w : widths) totalW += w;
         int startX = left + (width - totalW) / 2;
         int y = Math.max(4, top - BAR_HEIGHT - 2);
         if (mouseY < y || mouseY >= y + BAR_HEIGHT) return false;
 
+        int x = startX;
         for (int i = 0; i < count; i++) {
-            int x = startX + i * (tabW + gap);
+            int tabW = widths[i];
             if (mouseX >= x && mouseX < x + tabW) {
                 if (tabs[i] != active) switchTo(tabs[i]);
                 return true;
             }
+            x += tabW + gap;
         }
         return false;
     }

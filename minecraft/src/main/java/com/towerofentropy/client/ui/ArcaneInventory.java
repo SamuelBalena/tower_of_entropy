@@ -63,6 +63,13 @@ public final class ArcaneInventory extends InventoryScreen {
         font = ArcaneFont.get();
         super.init();
         com.towerofentropy.rpg.CharacterUiNetwork.requestStatus();
+        // Remove vanilla green RecipeBook ImageButton completely from the Inventory tab
+        var toRemove = new java.util.ArrayList<ImageButton>();
+        for (var child : children()) {
+            if (child instanceof ImageButton btn) toRemove.add(btn);
+        }
+        for (var btn : toRemove) removeWidget(btn);
+
         if (original == null) {
             original = new int[menu.slots.size()][2];
             for (Slot slot : menu.slots) {
@@ -71,23 +78,27 @@ public final class ArcaneInventory extends InventoryScreen {
             }
         }
 
-        move(0, 204, 42);
-        for (int i=0;i<4;i++) {
-            move(1+i,136+i%2*23,31+i/2*23);
-            move(5+i,22,21+i*23);
-        }
+        // Disable vanilla 2x2 crafting slots (0..4) while in Inventory tab (moved to Craft tab)
+        for (int i = 0; i <= 4; i++) move(i, -10000, -10000);
+
+        // Left column: 4 armor slots (5..8) cleanly inside left subpanel
+        for (int i = 0; i < 4; i++) move(5 + i, 18, 22 + i * 22);
+
+        // Left column bottom: 8 dedicated equipment & tool slots
         int[] special = {EquipmentSlots.WEAPON, EquipmentSlots.OFFHAND, BackpackSlot.INDEX, EquipmentSlots.WINGS,
-                36+QuickSlots.PICKAXE, 36+QuickSlots.AXE, 9, 36+QuickSlots.HOE};
-        for (int i=0;i<special.length;i++) move(special[i],19+i%4*22,133+i/4*24);
-        for (int i=0;i<25;i++) storage(i,10+i);
-        for (int id=ExtraStorage.FIRST_MENU_SLOT;id<EquipmentSlots.WINGS;id++) {
-            storage(25+id-ExtraStorage.FIRST_MENU_SLOT,id);
+                36 + QuickSlots.PICKAXE, 36 + QuickSlots.AXE, 9, 36 + QuickSlots.HOE};
+        for (int i = 0; i < special.length; i++) move(special[i], 24 + (i % 4) * 26, 128 + (i / 4) * 24);
+
+        // Right column: full main inventory grid (28 slots = 4 rows x 7 cols)
+        for (int i = 0; i < 25; i++) storage(i, 10 + i);
+        for (int id = ExtraStorage.FIRST_MENU_SLOT; id < EquipmentSlots.WINGS; id++) {
+            storage(25 + id - ExtraStorage.FIRST_MENU_SLOT, id);
         }
         layout();
     }
 
-    private void storage(int i,int id) {
-        move(id,118+i%7*17,104+i/7*18);
+    private void storage(int i, int id) {
+        move(id, 168 + (i % 7) * 22, 30 + (i / 7) * 22);
     }
 
     public static int recipeThreshold(InventoryScreen screen) {
@@ -95,17 +106,14 @@ public final class ArcaneInventory extends InventoryScreen {
     }
 
     private void layout() {
-        boolean wide = getRecipeBookComponent().isVisible() && width >= WIDE_RECIPE_LAYOUT;
-        leftPos = wide ? width / 2 - 11 : (width - imageWidth) / 2;
-        viewScale = Math.min(1.25f, Math.min(width*.622f/WIDTH,height*.61f/HEIGHT));
-        originX = (width-width*viewScale)*.5f;
-        originY = (height-height*viewScale)*.5f-height*.026f;
-        for (var child : children()) {
-            if (child instanceof ImageButton button) button.setPosition(leftPos + 119, topPos + 77);
-        }
-        quickX = width/2 - leftPos - 48;
-        quickY = (int)((height-7-originY)/viewScale)-topPos-29;
-        for (int i=0;i<QuickSlots.COUNT;i++) move(36+i,quickX+i*20,quickY+5);
+        leftPos = (width - imageWidth) / 2;
+        viewScale = Math.min(1.25f, Math.min(width * .622f / WIDTH, height * .61f / HEIGHT));
+        originX = (width - width * viewScale) * .5f;
+        originY = (height - height * viewScale) * .5f - height * .018f;
+        // Hotbar (QuickSlots) neatly centered inside right column below main inventory
+        quickX = 188;
+        quickY = 136;
+        for (int i = 0; i < QuickSlots.COUNT; i++) move(36 + i, quickX + i * 22, quickY);
     }
 
     private double logicalX(double x) { return (x-originX)/viewScale; }
@@ -126,41 +134,28 @@ public final class ArcaneInventory extends InventoryScreen {
         int tabW = Math.round(WIDTH * viewScale);
         if (CharacterTabs.handleClick(this, CharacterTabs.Tab.INVENTORY, tabLeft, tabTop, tabW, x, y, button)) return true;
 
-        boolean visible = getRecipeBookComponent().isVisible();
         double panelX = logicalX(x) - leftPos, panelY = logicalY(y) - topPos;
-        if (button == 0 && (!visible || width >= WIDE_RECIPE_LAYOUT)) {
+        if (button == 0) {
             for (int i = 0; i < com.towerofentropy.inventory.AccessoryRules.COUNT; i++) {
-                int ax = 114, ay = 18 + i * 20;
+                int ax = 116, ay = 22 + i * 22;
                 if (panelX >= ax && panelX < ax + 18 && panelY >= ay && panelY < ay + 18) {
                     com.towerofentropy.rpg.CharacterUiNetwork.swapAccessory(i);
                     return true;
                 }
             }
         }
-        var backpack=menu.getSlot(BackpackSlot.INDEX);
-        if(button==1 && (!visible || width>=WIDE_RECIPE_LAYOUT)
-                && isHovering(backpack.x,backpack.y,16,16,logicalX(x),logicalY(y))
+        var backpack = menu.getSlot(BackpackSlot.INDEX);
+        if (button == 1
+                && isHovering(backpack.x, backpack.y, 16, 16, logicalX(x), logicalY(y))
                 && BackpackSlot.functional(backpack.getItem())) {
-            boolean attached=!BackpackSlot.lantern(backpack.getItem()).isEmpty();
-            var carried=menu.getCarried();
-            if(attached && carried.isEmpty()) {
+            boolean attached = !BackpackSlot.lantern(backpack.getItem()).isEmpty();
+            var carried = menu.getCarried();
+            if (attached && carried.isEmpty()) {
                 com.towerofentropy.rpg.RpgNetwork.toggleBackpackLantern();
                 return true;
             }
         }
-        if (button==0 && (!visible || width>=WIDE_RECIPE_LAYOUT)
-                && panelX>=270 && panelX<316 && panelY>=6 && panelY<21) {
-            CharacterTabs.switchTo(CharacterTabs.Tab.TITLES);
-            return true;
-        }
-        if (button == 0 && (!visible || width >= WIDE_RECIPE_LAYOUT) && ClientRpg.role() != null
-                && panelX >= 253 && panelX < 334 && panelY >= 164 && panelY < 179) {
-            CharacterTabs.switchTo(CharacterTabs.Tab.ATTRIBUTES);
-            return true;
-        }
-        boolean result = super.mouseClicked(logicalX(x),logicalY(y),button);
-        if (visible != getRecipeBookComponent().isVisible()) layout();
-        return result;
+        return super.mouseClicked(logicalX(x), logicalY(y), button);
     }
 
     @Override public boolean mouseReleased(double x,double y,int button) {
@@ -227,31 +222,27 @@ public final class ArcaneInventory extends InventoryScreen {
 
     @Override
     protected void renderBg(GuiGraphics gui,float partialTick,int mouseX,int mouseY) {
-        if (getRecipeBookComponent().isVisible() && width < WIDE_RECIPE_LAYOUT) return;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         var art = new ArcaneGraphics(gui,1);
         art.panel(leftPos+1,topPos+1,WIDTH-2,HEIGHT-2);
         INVENTORY_RAIL.draw(gui,leftPos-1,topPos-6,WIDTH+2,HEIGHT+7);
-        ArcaneSkin.inset(gui,leftPos+10,topPos+10,101,175);
-        ArcaneSkin.inset(gui,leftPos+112,topPos+10,132,175);
-        ArcaneSkin.inset(gui,leftPos+245,topPos+10,94,175);
-        ArcaneSkin.inset(gui,leftPos+46,topPos+17,60,94);
-        PORTRAIT_RAIL.draw(gui,leftPos+46,topPos+17,60,94);
-        ArcaneSkin.inset(gui,leftPos+250,topPos+22,86,154);
-        CHARACTER_HEADER.draw(gui,leftPos+248,topPos+21,90,22);
-        line(gui,20,101,120);
-        line(gui,119,239,97);
-        art.panel(leftPos+quickX-13,topPos+quickY,122,27);
-        HOTBAR_RAIL.draw(gui,leftPos+quickX-18,topPos+quickY-1,132,29);
+        // Clean 2-column layout: Left = Equipment/Portrait/Accessories, Right = Inventory + Hotbar
+        ArcaneSkin.inset(gui,leftPos+10,topPos+10,136,175);
+        ArcaneSkin.inset(gui,leftPos+150,topPos+10,188,175);
+        ArcaneSkin.inset(gui,leftPos+44,topPos+16,64,94);
+        PORTRAIT_RAIL.draw(gui,leftPos+44,topPos+16,64,94);
+        line(gui,18,138,118);
+        line(gui,160,328,124);
         var player = minecraft.player;
         int selected = player == null ? -1 : 36+player.getInventory().selected;
         for (Slot slot : menu.slots) {
+            if (slot.index <= 4) continue; // Crafting 2x2 disabled on Inventory tab
             int x=leftPos+slot.x;
             int y=topPos+slot.y;
             int frame = switch (slot.index) {
                 case 41, 45, BackpackSlot.INDEX, EquipmentSlots.WINGS -> 22;
-                case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 42, 43, 44 -> 22;
+                case 5, 6, 7, 8, 9, 42, 43, 44 -> 22;
                 default -> 18;
             };
             int inset = (frame - 16) / 2;
@@ -269,11 +260,10 @@ public final class ArcaneInventory extends InventoryScreen {
             };
             if (symbol != null && !slot.hasItem()) symbol.draw(gui,x+1,y+1,14,14);
         }
-        CRAFT_ARROW.draw(gui,leftPos+184,topPos+45,12,13);
-        // 4 Accessory slots (Amulet, Ring 1, Ring 2, Belt) beside the armor/portrait area
+        // 4 Accessory slots (Amulet, Ring 1, Ring 2, Belt) cleanly aligned to the right of the 3D portrait
         String[] accGlyphs = {"◈", "○", "○", "▬"};
         for (int i = 0; i < com.towerofentropy.inventory.AccessoryRules.COUNT; i++) {
-            int ax = leftPos + 114, ay = topPos + 18 + i * 20;
+            int ax = leftPos + 116, ay = topPos + 22 + i * 22;
             ArcaneSkin.Sprite.SLOT.draw(gui, ax, ay, 18, 18);
             var acc = CharacterUiClient.accessory(i);
             if (!acc.isEmpty()) {
@@ -284,8 +274,8 @@ public final class ArcaneInventory extends InventoryScreen {
             }
         }
         if (player != null) {
-            renderEntityInInventoryFollowsMouse(gui,leftPos+76,topPos+104,31,
-                    leftPos+76-mouseX,topPos+64-mouseY,player);
+            renderEntityInInventoryFollowsMouse(gui,leftPos+76,topPos+102,30,
+                    leftPos+76-mouseX,topPos+62-mouseY,player);
         }
     }
 
@@ -296,53 +286,7 @@ public final class ArcaneInventory extends InventoryScreen {
 
     @Override
     protected void renderLabels(GuiGraphics gui,int mouseX,int mouseY) {
-        var player = minecraft.player;
-        if (player == null) return;
-        heading(gui,title,176,14);
-        boolean titlesHover = mouseX >= leftPos + 270 && mouseX < leftPos + 316
-                && mouseY >= topPos + 6 && mouseY < topPos + 21;
-        ArcaneGraphics.button(gui,270,6,46,15,titlesHover,false,1);
-        heading(gui,Component.translatable("toe.title.menu"),293,10);
-        heading(gui,text("character"),293,26);
-        var role = ClientRpg.role();
-        if (role != null) {
-            heading(gui,ClientRpg.title(role),293,51);
-            stat(gui,STAT_HEALTH,"health",AttributeDisplay.integer(player.getHealth())+" / "+AttributeDisplay.integer(player.getMaxHealth()),61);
-            switch (role) {
-                case WARRIOR -> stat(gui,STAT_ARMOR,"armor",Integer.toString(player.getArmorValue()),72);
-                case ARCHER -> stat(gui,STAT_ARMOR,"rpg_evasion",ClientRpg.value("evasionPercent")+"%",72);
-                case MAGE -> stat(gui,STAT_ARMOR,"rpg_shield",AttributeDisplay.integer(ClientRpg.amount("shield"))
-                        +"/"+AttributeDisplay.integer(ClientRpg.amount("shieldMax")),72);
-            }
-            stat(gui,STAT_LEVEL,"level",Integer.toString(ClientRpg.value("level")),83);
-            int required = ClientRpg.nextXp();
-            stat(gui,STAT_XP,"xp",required > 0 ? ClientRpg.value("xp")+" / "+required : "MAX",94);
-            if (required > 0) new ArcaneGraphics(gui,1).fillMeter(258,105,72,2,
-                    HudData.fraction(ClientRpg.value("xp"), required),GOLD);
-            for (int i=0;i<com.towerofentropy.rpg.RpgData.ATTRIBUTES.length;i++) {
-                String key = com.towerofentropy.rpg.RpgData.ATTRIBUTES[i];
-                int row = 112 + 10*i;
-                int color = switch (i) { case 0 -> 0xD2A067; case 1 -> 0x91BB72; default -> 0x82A9DB; };
-                gui.drawString(font,Component.literal(key.toUpperCase(java.util.Locale.ROOT)),257,row,color,false);
-                String value = String.valueOf(ClientRpg.value(key));
-                gui.drawString(font,value,316-font.width(value),row,IVORY,false);
-            }
-
-            gui.fill(254,142,333,179,ArcaneTheme.alpha(ArcaneTheme.DEEP, .92f));
-            heading(gui,Component.translatable("toe.rpg.points",ClientRpg.value("points")),293,143);
-            String resource = "toe.rpg.resource."+role.name().toLowerCase(java.util.Locale.ROOT);
-            heading(gui,Component.translatable(resource,AttributeDisplay.integer(ClientRpg.amount("resource")),
-                    ClientRpg.capacity()),293,154);
-            boolean hover = mouseX >= leftPos + 253 && mouseX < leftPos + 334
-                    && mouseY >= topPos + 164 && mouseY < topPos + 179;
-            ArcaneGraphics.button(gui, 254, 164, 79, 14, hover, false, 1);
-            heading(gui, Component.translatable("toe.rpg.attributes"), 293, 167);
-            return;
-        }
-        stat(gui,STAT_HEALTH,"health",AttributeDisplay.integer(player.getHealth())+" / "+AttributeDisplay.integer(player.getMaxHealth()),52);
-        stat(gui,STAT_ARMOR,"armor",Integer.toString(player.getArmorValue()),70);
-        stat(gui,STAT_LEVEL,"level","—",88);
-        stat(gui,STAT_XP,"xp","—",106);
+        heading(gui, Component.translatable("toe.tab.inventory"), 244, 15);
     }
 
     @Override public int getSlotColor(int index) { return 0; }

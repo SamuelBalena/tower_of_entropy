@@ -44,7 +44,11 @@ public final class CharacterStatusScreen extends Screen {
         String roleText = s.roleKey().isEmpty() ? "—" : Component.translatable("toe.rpg." + s.roleKey()).getString();
         row(gui, "toe.status.class", roleText, c1, y, colW); y += 11;
         row(gui, "inventory.towerofentropy.level", String.valueOf(s.level()), c1, y, colW); y += 11;
-        row(gui, "inventory.towerofentropy.xp", s.nextXp() > 0 ? s.xp() + " / " + s.nextXp() : "MAX", c1, y, colW); y += 11;
+        row(gui, "inventory.towerofentropy.xp", s.nextXp() > 0 ? s.xp() + " / " + s.nextXp() : "MAX", c1, y, colW); y += 10;
+        if (s.nextXp() > 0) {
+            new ArcaneGraphics(gui, 1).fillMeter(c1, y, colW, 2, HudData.fraction(s.xp(), s.nextXp()), GOLD);
+            y += 6;
+        }
         row(gui, "toe.status.free_points", String.valueOf(s.freePoints()), c1, y, colW); y += 13;
         row(gui, "toe.rpg.str", String.valueOf(s.str()), c1, y, colW); y += 11;
         row(gui, "toe.rpg.dex", String.valueOf(s.dex()), c1, y, colW); y += 11;
