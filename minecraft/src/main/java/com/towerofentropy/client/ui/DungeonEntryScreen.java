@@ -42,8 +42,7 @@ public final class DungeonEntryScreen extends AbstractContainerScreen<DungeonEnt
                 @Override
                 protected void renderWidget(GuiGraphics gui, int mouseX, int mouseY, float partial) {
                     int x = getX(), y = getY();
-                    ArcaneGraphics.surface(gui, x, y, getWidth(), getHeight(), ArcaneTheme.PANEL,
-                            isHoveredOrFocused() ? ArcaneTheme.SELECTION : ArcaneTheme.INNER_EDGE, 1);
+                    ArcaneGraphics.button(gui, x, y, getWidth(), getHeight(), isHoveredOrFocused(), false, 1);
                     var arcane = ArcaneFont.get();
                     gui.drawString(arcane, name, x + 9, y + 5, ArcaneTheme.IVORY, false);
                     gui.drawString(arcane, details, x + 9, y + 17, ArcaneTheme.MUTED, false);
@@ -54,8 +53,7 @@ public final class DungeonEntryScreen extends AbstractContainerScreen<DungeonEnt
 
     @Override
     protected void renderBg(GuiGraphics gui, float partial, int mouseX, int mouseY) {
-        ArcaneGraphics.surface(gui, leftPos, topPos, imageWidth, imageHeight,
-                ArcaneTheme.BACKGROUND, ArcaneTheme.OUTER_EDGE, 1);
+        ArcaneGraphics.panel(gui, leftPos, topPos, imageWidth, imageHeight, 1);
     }
 
     @Override

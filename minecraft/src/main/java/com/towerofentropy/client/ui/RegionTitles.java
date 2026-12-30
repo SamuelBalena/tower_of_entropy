@@ -29,6 +29,20 @@ public final class RegionTitles {
         maximum=high;
     }
 
+    public static void structureTitle(String translationKey) {
+        if (translationKey == null || !I18n.exists(translationKey) || !HudConfig.REGION_TITLES.get()) return;
+        TopNotices.enqueue(new TopNotices.Notice(
+                TopNotices.Kind.REGION,
+                Component.translatable(translationKey),
+                null,
+                DURATION,
+                0xFFEAD2,
+                0xE0D2B8,
+                1.75f,
+                1.25f,
+                null));
+    }
+
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -41,7 +55,20 @@ public final class RegionTitles {
         if (level == null || mc.player == null || mc.isPaused() || !HudConfig.REGION_TITLES.get()) return;
         if (remaining > 0) remaining--;
         if (cooldown > 0) cooldown--;
-        String key = level.getBiome(mc.player.blockPosition()).unwrapKey().map(biome -> {
+        var pos = mc.player.blockPosition();
+        boolean isDungeon = level.getBiome(pos).unwrapKey()
+                .map(b -> b.location().getNamespace().equals("towerofentropy")
+                        && b.location().getPath().startsWith("dungeon_"))
+                .orElse(false);
+        // Hide biome titles while underground in caves (ignore tree canopies with MOTION_BLOCKING_NO_LEAVES).
+        if (!isDungeon && !level.canSeeSky(pos)) {
+            int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    pos.getX(), pos.getZ());
+            if (surfaceY - pos.getY() >= com.towerofentropy.rpg.RpgConfig.CAVE_DEPTH.get()) {
+                return;
+            }
+        }
+        String key = level.getBiome(pos).unwrapKey().map(biome -> {
             var id = biome.location();
             String path = id.getPath();
             if (id.getNamespace().equals("towerofentropy") && path.startsWith("dungeon_")) {
@@ -56,34 +83,27 @@ public final class RegionTitles {
         if (key == null || key.equals(shown) || !I18n.exists(key)) return;
         if (++stableTicks >= 20 && cooldown == 0) {
             shown = key;
-            remaining = DURATION;
             cooldown = 200;
+            Component title = Component.translatable(key);
+            Component subtitle = null;
+            if (minimum > 0 && level.dimension().location().equals(rangeDimension)) {
+                String range = minimum == maximum ? Integer.toString(minimum) : minimum + "-" + maximum;
+                subtitle = Component.translatable("toe.rpg.region_level", range);
+            }
+            TopNotices.enqueue(new TopNotices.Notice(
+                    TopNotices.Kind.REGION,
+                    title,
+                    subtitle,
+                    DURATION,
+                    0xFFEAD2,
+                    0xE0D2B8,
+                    1.85f,
+                    1.35f,
+                    null));
         }
     }
 
     static void render(ForgeGui forge, GuiGraphics gui, float partialTick, int width, int height) {
-        var mc = forge.getMinecraft();
-        if (shown == null || remaining <= 0 || mc.options.hideGui || mc.screen != null || !HudConfig.REGION_TITLES.get()) return;
-        var font = ArcaneFont.get();
-        Component title = Component.translatable(shown);
-        float time = remaining - partialTick;
-        int alpha = (int)(255 * Mth.clamp(Math.min((DURATION - time) / 10, time / 20), 0, 1));
-        if (alpha < 8) return;
-        var pose = gui.pose();
-        pose.pushPose();
-        pose.translate(width / 2f, height * .23f, 0);
-        float scale = Math.min(1.85f, (width - 24f) / Math.max(1, font.width(title)));
-        pose.scale(scale, scale, 1);
-        font.drawRegionTitle(gui,title,-font.width(title)/2f,0,alpha << 24 | 0xffead2);
-        pose.popPose();
-        if (minimum<=0 || level==null || !level.dimension().location().equals(rangeDimension)) return;
-        String range=minimum==maximum ? Integer.toString(minimum) : minimum+"-"+maximum;
-        Component subtitle=Component.translatable("toe.rpg.region_level",range);
-        float subtitleScale=Math.min(1.35f,(width-24f)/Math.max(1,font.width(subtitle)));
-        pose.pushPose();
-        pose.translate(width/2f,height*.23f+14*scale,0);
-        pose.scale(subtitleScale,subtitleScale,1);
-        font.drawRegionTitle(gui,subtitle,-font.width(subtitle)/2f,0,alpha << 24 | 0xe0d2b8);
-        pose.popPose();
+        TopNotices.render(forge, gui, partialTick, width, height);
     }
 }

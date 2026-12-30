@@ -13,7 +13,7 @@ final class PlayerResources {
         if (data.showFood) height = 2 * PRIMARY_HEIGHT + 4;
         if (data.classResource != null || data.showAir) {
             height = (data.showFood ? 2 : 1) * (PRIMARY_HEIGHT + 4);
-            if (data.classResource != null) height += 8;
+            if (data.classResource != null) height += ClassResource.height();
             if (data.showAir) height += 8;
         }
         return height;
@@ -37,6 +37,11 @@ final class PlayerResources {
             int glow = critical ? motion.criticalGlow() : Math.round(motion.recovery() * 115);
             if (glow > 0) art.gui.fill(BAR_X + 2, PRIMARY_HEIGHT - 1, WIDTH - 2, PRIMARY_HEIGHT, Math.round(glow*health) << 24 | (GOLD & 0xFFFFFF));
         }
+        if (HudConfig.NUMBERS.get()) {
+            String hp = AttributeDisplay.integer(data.health);
+            String maxHp = AttributeDisplay.integer(Math.max(1f, data.maxHealth));
+            drawBarValue(art, hp + " / " + maxHp, BAR_X + BAR_WIDTH / 2f, 4.5f, 0.8f, IVORY, health);
+        }
 
         art.gui.setColor(1,1,1,1);
         }
@@ -46,17 +51,36 @@ final class PlayerResources {
             art.gui.setColor(1,1,1,food);
             ArcaneSkin.Sprite.HUNGER.draw(art.gui, 0, next + 2, 12, 12);
             art.faded(food).bar(BAR_X, next, BAR_WIDTH, PRIMARY_HEIGHT, HudData.fraction(data.food, 20), 0, AMBER);
+            if (HudConfig.NUMBERS.get()) {
+                drawBarValue(art, data.food + " / 20", BAR_X + BAR_WIDTH / 2f, next + 4.5f, 0.8f, IVORY, food);
+            }
             art.gui.setColor(1,1,1,1);
             }
             next += PRIMARY_HEIGHT + 4;
         }
         if (data.classResource != null) {
             data.classResource.draw(art, BAR_X, next, BAR_WIDTH);
-            next += 8;
+            next += ClassResource.height();
         }
         if (data.showAir) {
             art.icon(BREATH, 1, next, AIR);
             art.bar(BAR_X, next, BAR_WIDTH, HudData.fraction(data.air, data.maxAir), 0, AIR);
+        }
+    }
+
+    static void drawBarValue(ArcaneGraphics art, String text, float centerX, float y, float scale, int rgb, float opacity) {
+        int alpha = Math.round(255 * Math.min(1f, Math.max(0f, opacity)));
+        if (alpha < 8) return;
+        var font = ArcaneFont.get();
+        var comp = net.minecraft.network.chat.Component.literal(text);
+        var pose = art.gui.pose();
+        pose.pushPose();
+        try {
+            pose.translate(centerX, y, 0);
+            pose.scale(scale, scale, 1);
+            font.drawOutlined(art.gui, comp, -font.width(comp) / 2f, 0, alpha << 24 | (rgb & 0xFFFFFF), 0.6f);
+        } finally {
+            pose.popPose();
         }
     }
 }

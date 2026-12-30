@@ -19,7 +19,6 @@ public final class CombatInput {
  private static boolean heldAttack;
  private static boolean aiming;
  private static boolean heldUse;
- private static boolean qBlocking;
  private static int chargeTicks;
  private static float zoom;
  private static long lastFrame;
@@ -92,20 +91,6 @@ public final class CombatInput {
       && mc.player.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem
       && com.towerofentropy.client.ui.ClientRpg.role()==com.towerofentropy.rpg.RpgData.Role.ARCHER;
  }
- private static boolean canShieldBlock(Minecraft mc) {
-  return mc.player!=null && mc.level!=null && mc.player.isAlive() && !mc.player.isSpectator()
-      && mc.screen==null && mc.getOverlay()==null
-      && ClientWeaponState.drawn() && !ClientRollMotion.busy()
-      && mc.player.getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem
-      && com.towerofentropy.client.ui.ClientRpg.role()==com.towerofentropy.rpg.RpgData.Role.WARRIOR;
- }
- @SubscribeEvent(priority=EventPriority.HIGHEST)
- public static void blockDropDuringCombat(InputEvent.Key event) {
-  var mc=Minecraft.getInstance();
-  if(event.getKey()==org.lwjgl.glfw.GLFW.GLFW_KEY_Q && canShieldBlock(mc)) {
-   while(mc.options.keyDrop.consumeClick()) {}
-  }
- }
  @SubscribeEvent(priority=EventPriority.LOWEST)
  public static void aimFov(net.minecraftforge.client.event.ViewportEvent.ComputeFov event) {
   if(!event.usedConfiguredFov()) return;
@@ -126,22 +111,6 @@ public final class CombatInput {
  }
  @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
   if(e.phase!=TickEvent.Phase.END)return;var mc=Minecraft.getInstance();
-  boolean qDown=mc.getWindow()!=null && com.mojang.blaze3d.platform.InputConstants.isKeyDown(
-      mc.getWindow().getWindow(),org.lwjgl.glfw.GLFW.GLFW_KEY_Q);
-  if(qDown && canShieldBlock(mc)) {
-   while(mc.options.keyDrop.consumeClick()) {}
-   if(!qBlocking) {
-    qBlocking=true;
-    if(!mc.player.isUsingItem() && mc.gameMode!=null)
-     mc.gameMode.useItem(mc.player,InteractionHand.OFF_HAND);
-   }
-   mc.options.keyUse.setDown(true);
-  } else if(qBlocking) {
-   qBlocking=false;
-   mc.options.keyUse.setDown(false);
-   if(mc.gameMode!=null && mc.player!=null && mc.player.isUsingItem())
-    mc.gameMode.releaseUsingItem(mc.player);
-  }
   boolean useDown=mc.options.keyUse.isDown();
   if(aiming) {
    boolean valid=canAim(mc);

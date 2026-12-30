@@ -74,8 +74,7 @@ final class ClassSelectionScreen extends Screen {
         confirm=addRenderableWidget(new Button(width/2-60,viewBottom+6,120,19,
                 Component.translatable("toe.rpg.confirm"),ignored->submit(),label->label.get()) {
             @Override protected void renderWidget(GuiGraphics gui,int x,int y,float partial) {
-                frame(gui,getX(),getY(),getWidth(),getHeight(),active&&isHoveredOrFocused()?0xffddb187:METAL,
-                        active?0xff593826:0xff382c25);
+                ArcaneGraphics.button(gui,getX(),getY(),getWidth(),getHeight(),active&&isHoveredOrFocused(),false,1);
                 center(gui,getMessage(),getX()+getWidth()/2,getY()+5,active?IVORY:MUTED);
             }
         });
@@ -120,7 +119,7 @@ final class ClassSelectionScreen extends Screen {
 
     @Override public void render(GuiGraphics gui,int x,int y,float partial) {
         gui.fill(0,0,width,height,0xc014100e);
-        frame(gui,left,top,panelWidth,viewBottom+31-top,METAL,0xff291e18);
+        ArcaneGraphics.panel(gui,left,top,panelWidth,viewBottom+31-top,1);
         center(gui,title,width/2,top+8,IVORY);
         gui.enableScissor(left+6,viewTop,left+panelWidth-6,viewBottom);
         for (var button:buttons) button.render(gui,x,y,partial);

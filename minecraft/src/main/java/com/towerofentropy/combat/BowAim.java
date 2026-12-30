@@ -7,12 +7,25 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
+@Mod.EventBusSubscriber(modid="towerofentropy")
 public final class BowAim {
     private record Intent(Vec3 point, long tick, net.minecraft.world.level.Level level) {}
     private static final Map<ServerPlayer,Intent> INTENTS=new WeakHashMap<>();
 
     private BowAim() {}
+
+    @SubscribeEvent
+    public static void preventSprintWhileDrawing(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
+        var player = event.player;
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem) {
+            player.setSprinting(false);
+        }
+    }
 
     public static void accept(ServerPlayer player, Vec3 point) {
         boolean vanilla = player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem;

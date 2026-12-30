@@ -24,8 +24,20 @@ record ClassResource(Kind kind, float current, float capacity) {
         return new ClassResource(kind, ClientRpg.amount("resource"), ClientRpg.capacity());
     }
 
+    static int height() {
+        return HudConfig.NUMBERS.get() ? 13 : 8;
+    }
+
     void draw(ArcaneGraphics art, int x, int y, int width) {
-        art.gui.fill(x, y, x + width, y + 4, ArcaneTheme.SHADOW);
-        art.fillMeter(x + 1, y + 1, width - 2, 2, HudData.fraction(current, capacity), kind.color);
+        if (HudConfig.NUMBERS.get()) {
+            art.gui.fill(x, y, x + width, y + 10, ArcaneTheme.SHADOW);
+            art.fillMeter(x + 1, y + 1, width - 2, 8, HudData.fraction(current, capacity), kind.color);
+            int cur = Math.round(Math.max(0f, current));
+            int max = Math.max(1, Math.round(capacity));
+            PlayerResources.drawBarValue(art, cur + " / " + max, x + width / 2f, y + 2.2f, 0.7f, ArcaneTheme.IVORY, 1f);
+        } else {
+            art.gui.fill(x, y, x + width, y + 4, ArcaneTheme.SHADOW);
+            art.fillMeter(x + 1, y + 1, width - 2, 2, HudData.fraction(current, capacity), kind.color);
+        }
     }
 }

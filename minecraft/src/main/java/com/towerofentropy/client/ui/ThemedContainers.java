@@ -75,10 +75,9 @@ public final class ThemedContainers {
     }
 
     private static void backdrop(GuiGraphics gui, AbstractContainerMenu menu, int x, int y, int w, int h) {
-        ArcaneGraphics.surface(gui, x, y, w, h, ArcaneTheme.BACKGROUND, ArcaneTheme.OUTER_EDGE, 1);
+        ArcaneGraphics.panel(gui, x, y, w, h, 1);
         for (var slot : menu.slots) {
-            if (slot.isActive()) ArcaneGraphics.surface(gui, x + slot.x - 1, y + slot.y - 1, 18, 18,
-                    ArcaneTheme.SLOT_FILL, ArcaneTheme.INNER_EDGE, 1);
+            if (slot.isActive()) ArcaneGraphics.sunkenSlot(gui, x + slot.x - 1, y + slot.y - 1, 18, 18, false, 1);
         }
     }
 

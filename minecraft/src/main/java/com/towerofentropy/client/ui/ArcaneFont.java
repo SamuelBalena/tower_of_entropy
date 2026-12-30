@@ -20,11 +20,12 @@ import org.joml.Matrix4f;
 /** Font for Tower surfaces, including vanilla widgets embedded in those surfaces. */
 public final class ArcaneFont extends Font {
     public static final ResourceLocation ID = new ResourceLocation("towerofentropy", "arcane");
+    private static final ResourceLocation ACTIVE_FONT = Style.DEFAULT_FONT;
     private static final Field FONT_SETS = ObfuscationReflectionHelper.findField(Font.class,"f_92713_");
     private static ArcaneFont instance;
 
     private ArcaneFont(Function<ResourceLocation,FontSet> sets) {
-        super(ignored -> sets.apply(ID),false);
+        super(ignored -> sets.apply(ACTIVE_FONT),false);
     }
 
     @SuppressWarnings("unchecked")
@@ -41,7 +42,7 @@ public final class ArcaneFont extends Font {
     }
 
     private static Style style(Style style) {
-        return style.withFont(ID).withBold(false).withObfuscated(false);
+        return style.withFont(ACTIVE_FONT).withBold(false).withObfuscated(false);
     }
 
     private static FormattedText styled(FormattedText text) {
@@ -61,9 +62,23 @@ public final class ArcaneFont extends Font {
         return Language.getInstance().getVisualOrder(styled((FormattedText) text));
     }
 
-    void drawRegionTitle(net.minecraft.client.gui.GuiGraphics gui, Component label, float x,float y,int color) {
-        super.drawInBatch(layout(label),x,y,color,true,gui.pose().last().pose(),gui.bufferSource(),
-                DisplayMode.NORMAL,0,net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+    void drawRegionTitle(net.minecraft.client.gui.GuiGraphics gui, Component label, float x, float y, int color) {
+        drawOutlined(gui, label, x, y, color, 0.6f);
+    }
+
+    /** Draws text with a thin 4-direction dark outline for legibility over bright world backgrounds. */
+    void drawOutlined(net.minecraft.client.gui.GuiGraphics gui, Component label, float x, float y, int color, float offset) {
+        FormattedCharSequence seq = layout(label);
+        Matrix4f pose = gui.pose().last().pose();
+        MultiBufferSource buffers = gui.bufferSource();
+        int alpha = color & 0xFF000000;
+        int outline = alpha | 0x14100C;
+        int light = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+        super.drawInBatch(seq, x - offset, y, outline, false, pose, buffers, DisplayMode.NORMAL, 0, light);
+        super.drawInBatch(seq, x + offset, y, outline, false, pose, buffers, DisplayMode.NORMAL, 0, light);
+        super.drawInBatch(seq, x, y - offset, outline, false, pose, buffers, DisplayMode.NORMAL, 0, light);
+        super.drawInBatch(seq, x, y + offset, outline, false, pose, buffers, DisplayMode.NORMAL, 0, light);
+        super.drawInBatch(seq, x, y, color, false, pose, buffers, DisplayMode.NORMAL, 0, light);
         gui.flush();
     }
 

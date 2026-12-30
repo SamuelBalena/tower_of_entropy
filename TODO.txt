@@ -1,0 +1,35 @@
+TOWER OF ENTROPY — TODO
+Atualizado em: 2026-12-27
+
+[EM ANDAMENTO]
+- Pipeline Blockbench (.bbmodel + export .json/.glb) para armas e armaduras 3D estilo voxel detalhado.
+- Refazer armas vanilla em 3D (começando pelas espadas — 1º protótipo: iron_sword).
+- Refazer armaduras vanilla em 3D (via renderer customizado / camadas com relevo).
+- Variantes de skins de mobs por bioma (ex.: zumbi, esqueleto, creeper com texturas diferentes dependendo do bioma de spawn).
+
+[PAUSADO TEMPORARIAMENTE]
+- Mudanças/polimentos de UI.
+
+[PENDENTE]
+- Conectar detecção automática server-side de estruturas vanilla (vilas, templos) ao RegionTitles.structureTitle(...).
+- Revisar se vale rodar as suítes de QA gráfico (-PtoeClassSelectionQa, -PtoeWildlifeQa,
+  -PtoeD009Qa a D011Qa).
+- Retomar pendências dos PDFs (D012 estabilização de combate/população de dungeons e
+  14 torres restantes; D013 afixos/títulos).
+
+[CONCLUÍDO RECENTEMENTE]
+- Durabilidade sem quebrar itens (para em 1 restante / "Gasto", curva gradual < 50% e 45% em 0%, tooltip e reparo universal proporcional na bigorna/forja) + test-durability.ps1.
+- RpgMobs e RegionTitles usando MOTION_BLOCKING_NO_LEAVES (ignora copas de árvores e oculta título de bioma em cavernas; suporte a títulos de estruturas em RegionTitles.structureTitle).
+- Blocos de portal adicionados ao shader Fantasy Foundation (nether_portal, end_portal, end_gateway).
+- Visual pixel-sharp padronizado nas 7 telas restantes (BuildAttributesScreen, TitlesScreen,
+  ClassSelectionScreen, DungeonEntryScreen, WorldMapScreen, WaypointListScreen e ThemedContainers).
+- Consumo automático de 1 toque na hotbar (com espera por SHEATHED e cancelamento em rolamento/troca/tela/logout).
+- Arco e Mago: separação botão direito (mirar) / botão esquerdo (disparar), slow -40%, bloqueio de sprint, congelamento de estamina e reset do zoom ao disparar.
+- Mapa mundial (M) corrigido para abrir diretamente em InputEvent.Key.
+- Barras de vida dos mobs (ordem Z corrigida e barra mais espessa/legível).
+- Fila única de notificações no topo (TopNotices: LEVEL_UP > TITLE > REGION).
+- Valores numéricos inteiros nas barras da HUD (estilo Path of Exile) + keybind opcional.
+- Restrição de classe apenas nos slots dedicados de equipamento (permitindo craftar/carregar no inventário).
+- Ocultação de itens comuns da hotbar na mão fora de ações ativas.
+- Fonte padrão nativa do Minecraft unificada via ArcaneFont + exceção de contorno fino de 4 direções sem sombra.
+- Bateria de 9 testes headless (combat, roll, horizontal, actions, locomotion, notices, consume, ranged, equipment) + regra obrigatória no AGENTS.md.

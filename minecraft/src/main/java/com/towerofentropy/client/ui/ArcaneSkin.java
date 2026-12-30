@@ -29,10 +29,10 @@ final class ArcaneSkin {
         void draw(GuiGraphics gui, int x, int y, int w, int h) {
             switch (this) {
                 case INVENTORY_RAIL, PORTRAIT_RAIL, CHARACTER_HEADER, HOTBAR_RAIL, MAP_RAIL, CARDINAL_RAIL ->
-                        ArcaneGraphics.surface(gui, x, y, w, h, BACKGROUND, OUTER_EDGE, 1);
-                case SLOT -> ArcaneGraphics.surface(gui, x, y, w, h, SLOT_FILL, INNER_EDGE, 1);
-                case SELECTED -> ArcaneGraphics.surface(gui, x, y, w, h, PANEL, SELECTION, 1);
-                case COMPASS_RAIL -> ArcaneGraphics.surface(gui, x, y, w, h, BACKGROUND, INNER_EDGE, 1);
+                        ArcaneGraphics.panel(gui, x, y, w, h, 1);
+                case SLOT -> ArcaneGraphics.sunkenSlot(gui, x, y, w, h, false, 1);
+                case SELECTED -> ArcaneGraphics.sunkenSlot(gui, x, y, w, h, true, 1);
+                case COMPASS_RAIL -> ArcaneGraphics.panel(gui, x, y, w, h, 1);
                 case COMPASS_FINIAL, COMPASS_FINIAL_RIGHT -> { }
                 default -> gui.blit(asset, x, y, w, h, 0, 0, width, height, width, height);
             }
@@ -40,7 +40,7 @@ final class ArcaneSkin {
     }
 
     static void inset(GuiGraphics gui, int x, int y, int w, int h) {
-        ArcaneGraphics.surface(gui, x, y, w, h, SLOT_FILL, INNER_EDGE, 1);
+        ArcaneGraphics.sunkenSlot(gui, x, y, w, h, false, 1);
     }
 
     static void centerText(GuiGraphics gui,net.minecraft.client.gui.Font font,Component text,int x,int y,int color) {

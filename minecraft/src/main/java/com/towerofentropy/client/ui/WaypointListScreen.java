@@ -52,8 +52,7 @@ final class WaypointListScreen extends Screen {
         return addRenderableWidget(new Button(left+x, top+y, w, 17, text(key),
                 ignored -> action.run(), ignored -> text(key)) {
             @Override protected void renderWidget(GuiGraphics gui, int mx, int my, float partial) {
-                ArcaneGraphics.surface(gui,getX(),getY(),getWidth(),getHeight(),PANEL,
-                        active && isHoveredOrFocused() ? SELECTION : INNER_EDGE,1);
+                ArcaneGraphics.button(gui,getX(),getY(),getWidth(),getHeight(),active && isHoveredOrFocused(),false,1);
                 ArcaneSkin.centerText(gui,font,font.plainSubstrByWidth(getMessage().getString(),getWidth()-6).isEmpty()
                         ? Component.empty() : Component.literal(font.plainSubstrByWidth(getMessage().getString(),getWidth()-6)),
                         getX()+getWidth()/2,getY()+4,active ? IVORY : MUTED);
@@ -92,7 +91,7 @@ final class WaypointListScreen extends Screen {
     }
     @Override public void render(GuiGraphics gui, int mx, int my, float partial) {
         renderBackground(gui);
-        ArcaneGraphics.surface(gui,left,top+20,panel,rows*27+68,BACKGROUND,OUTER_EDGE,1);
+        ArcaneGraphics.panel(gui,left,top+20,panel,rows*27+68,1);
         ArcaneSkin.centerText(gui,font,title,left+panel/2,top+5,IVORY);
         var points = entries();
         scroll = Math.min(scroll, Math.max(0,points.size()-rows));
@@ -100,7 +99,7 @@ final class WaypointListScreen extends Screen {
         for (int i=0;i<rows && i+scroll<points.size();i++) {
             var p = points.get(i+scroll);
             int y = top+46+i*27;
-            if (p.id().equals(selected)) gui.fill(left+6,y,left+panel-6,y+25,PANEL);
+            if (p.id().equals(selected)) ArcaneGraphics.sunkenSlot(gui,left+6,y,panel-12,25,true,1);
             MapMarkers.dot(gui,left+15,y+8,p.color());
             String details = p.x()+" / "+(p.y()==Integer.MIN_VALUE?"—":p.y())+" / "+p.z()
                     +(local(p)?"  ·  "+Math.round(distance(p))+" m":"");

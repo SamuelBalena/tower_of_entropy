@@ -70,7 +70,7 @@ public final class MobHealthBars {
         boolean sample = label.checkedAt == Integer.MIN_VALUE || tick - label.checkedAt >= 5;
         if (sample) {
             label.checkedAt = tick;
-            var anchor = mob.position().add(0, mob.getBbHeight() + .18, 0);
+            var anchor = mob.position().add(0, mob.getBbHeight() + .25, 0);
             var hit = mob.level().clip(new ClipContext(camera.getPosition(), anchor,
                     ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
             label.visible = hit.getType() == HitResult.Type.MISS;
@@ -138,22 +138,24 @@ public final class MobHealthBars {
             var camera = event.getCamera().getPosition();
             float delta = event.getPartialTick();
             pose.translate(Mth.lerp(delta, mob.xOld, mob.getX()) - camera.x,
-                    Mth.lerp(delta, mob.yOld, mob.getY()) - camera.y + mob.getBbHeight() + .075 * SCALE,
+                    Mth.lerp(delta, mob.yOld, mob.getY()) - camera.y + mob.getBbHeight() + .22 * SCALE,
                     Mth.lerp(delta, mob.zOld, mob.getZ()) - camera.z);
             pose.mulPose(event.getCamera().rotation());
             float unit = BASE_UNIT*SCALE;
             pose.scale(-unit,-unit,unit);
             var matrix = pose.last().pose();
-            float width = Mth.clamp(mob.getBbWidth()*.72f/BASE_UNIT, 18, 74), half = width/2;
+            float width = Mth.clamp(mob.getBbWidth()*.72f/BASE_UNIT, 22, 74), half = width/2;
             float fraction = HudData.fraction(mob.getHealth(),mob.getMaxHealth());
             var vertices = buffers.getBuffer(RenderType.debugQuads());
-            float fill = -half+.5f+(width-1)*fraction;
-            quad(vertices,matrix,-half,-3,half,-2.5f,0,0xff291e27);
-            quad(vertices,matrix,-half,-.5f,half,0,0,0xff291e27);
-            quad(vertices,matrix,-half,-2.5f,-half+.5f,-.5f,0,0xff291e27);
-            quad(vertices,matrix,fill,-2.5f,half,-.5f,0,0xff291e27);
-            if (fraction > 0) quad(vertices,matrix,-half+.5f,-2.5f,fill,-.5f,0,0xffb94651);
-            font.drawInBatch(label.text,label.textX,-13,0xfff2e7cf,false,matrix,
+            float border = .65f;
+            float top = -4.0f, bottom = 0f;
+            float fill = -half + border + (width - border * 2f) * fraction;
+            // Solid dark outer frame (z=0), inner background (z=-0.01), red fill in front (z=-0.02).
+            // With pose.scale(-unit, -unit, unit), negative Z faces the camera.
+            quad(vertices,matrix,-half,top,half,bottom,0,0xff291e27);
+            quad(vertices,matrix,-half+border,top+border,half-border,bottom-border,-.01f,0xff1a1316);
+            if (fraction > 0) quad(vertices,matrix,-half+border,top+border,fill,bottom-border,-.02f,0xffb94651);
+            font.drawInBatch(label.text,label.textX,-14.5f,0xfff2e7cf,false,matrix,
                     buffers,Font.DisplayMode.NORMAL,0x70211b17,LightTexture.FULL_BRIGHT);
         } finally {
             pose.popPose();

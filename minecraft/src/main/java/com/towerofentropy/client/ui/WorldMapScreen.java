@@ -73,6 +73,16 @@ public final class WorldMapScreen extends Screen {
     @Mod.EventBusSubscriber(modid="towerofentropy",value=Dist.CLIENT)
     public static final class Input {
         @SubscribeEvent
+        public static void key(net.minecraftforge.client.event.InputEvent.Key event) {
+            if (event.getAction()!=GLFW.GLFW_PRESS || !KEY.matches(event.getKey(),event.getScanCode())) return;
+            Minecraft mc=Minecraft.getInstance();
+            if (mc.player!=null && mc.screen==null && mc.getOverlay()==null) {
+                while (KEY.consumeClick()) {}
+                mc.setScreen(new WorldMapScreen(mc));
+            }
+        }
+
+        @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent event) {
             if (event.phase!=TickEvent.Phase.END) return;
             Minecraft mc=Minecraft.getInstance();
@@ -84,7 +94,9 @@ public final class WorldMapScreen extends Screen {
                 HudConfig.SPEC.save();
             }
             while (KEY.consumeClick()) {
-                if (mc.player!=null && mc.screen==null) mc.setScreen(new WorldMapScreen(mc));
+                if (mc.player!=null && mc.screen==null && mc.getOverlay()==null) {
+                    mc.setScreen(new WorldMapScreen(mc));
+                }
             }
         }
     }
@@ -478,11 +490,11 @@ public final class WorldMapScreen extends Screen {
             this.swatch=swatch;
         }
         @Override protected void renderWidget(GuiGraphics gui,int mx,int my,float partialTick) {
-            ArcaneSkin.inset(gui,getX(),getY(),getWidth(),getHeight());
             if(swatch>=0) {
-                if(color==swatch) gui.fill(getX()+1,getY()+1,getX()+getWidth()-1,getY()+getHeight()-1,GOLD);
+                ArcaneGraphics.sunkenSlot(gui,getX(),getY(),getWidth(),getHeight(),color==swatch,1);
                 MapMarkers.dot(gui,getX()+getWidth()/2,getY()+getHeight()/2,Waypoint.COLORS[swatch]);
             } else {
+                ArcaneGraphics.button(gui,getX(),getY(),getWidth(),getHeight(),active&&isHoveredOrFocused(),false,1);
                 var caption=getMessage();
                 if(font.width(caption)>getWidth()-4) caption=getMessage();
                 ArcaneSkin.centerText(gui,font,caption,getX()+getWidth()/2,getY()+5,!active?MUTED:isHoveredOrFocused()?GOLD:IVORY);
