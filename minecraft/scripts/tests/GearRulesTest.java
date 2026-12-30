@@ -48,6 +48,55 @@ public final class GearRulesTest {
         double elemRatio = elem / 20000.0;
         check(elemRatio >= 0.68 && elemRatio <= 0.72, "70/30 elemental ratio: " + elemRatio);
 
-        System.out.printf("PASS: %d GearRules checks (elemRatio=%.3f, melee30=%dt)%n", checks, elemRatio, at30);
+        // 6. PoE 7-tier scale: T1=5.00 > T2 > T3 > T4 > T5 > T6 > T7=1.00
+        check(GearRules.CURRENT_VERSION == 2, "Version bumped to 2");
+        check(Math.abs(GearRules.tierMultiplier(7) - 1.00) < 1e-6, "T7 = 1.00x");
+        check(Math.abs(GearRules.tierMultiplier(4) - 3.00) < 1e-6, "T4 = 3.00x");
+        check(Math.abs(GearRules.tierMultiplier(1) - 5.00) < 1e-6, "T1 = 5.00x");
+        for (int t = 1; t < 7; t++) {
+            check(GearRules.tierMultiplier(t) > GearRules.tierMultiplier(t + 1), "T" + t + " > T" + (t + 1));
+        }
+
+        // 7. Rarity tier ranges respected across 500 rolls per rank
+        int[][] expectedRanges = {{7, 7}, {5, 7}, {3, 7}, {2, 5}, {1, 2}};
+        for (int r = 0; r < expectedRanges.length; r++) {
+            var range = GearRules.rangeForRank(r);
+            check(range.strongestTier() == expectedRanges[r][0] && range.weakestTier() == expectedRanges[r][1], "rank range " + r);
+            for (int n = 0; n < 500; n++) {
+                int rolled = GearRules.rollTierInRange(range, rng);
+                check(rolled >= range.strongestTier() && rolled <= range.weakestTier(), "rolled tier in rank bounds");
+            }
+        }
+
+        // 8. Future orb ranges (ORB_I: T7..T5, ORB_II: T5..T3, ORB_III: T3..T1)
+        for (var orb : List.of(GearRules.ORB_I, GearRules.ORB_II, GearRules.ORB_III)) {
+            for (int n = 0; n < 300; n++) {
+                int rolled = GearRules.rollTierInRange(orb, rng);
+                check(rolled >= orb.strongestTier() && rolled <= orb.weakestTier(), "orb roll in bounds");
+            }
+        }
+
+        // 9. Legacy V1 -> V2 tier migration mapping + idempotence check
+        check(GearRules.migrateLegacyTierV1ToV2(1) == 7, "V1 1 -> T7");
+        check(GearRules.migrateLegacyTierV1ToV2(2) == 5, "V1 2 -> T5");
+        check(GearRules.migrateLegacyTierV1ToV2(3) == 4, "V1 3 -> T4");
+        check(GearRules.migrateLegacyTierV1ToV2(4) == 2, "V1 4 -> T2");
+        check(GearRules.migrateLegacyTierV1ToV2(5) == 1, "V1 5 -> T1");
+        // Idempotence: once Version == CURRENT_VERSION (2), migration is skipped so T7 stays T7 and T1 stays T1
+        int version = 1;
+        int tierA = 1, tierB = 5;
+        if (version < GearRules.CURRENT_VERSION) {
+            tierA = GearRules.migrateLegacyTierV1ToV2(tierA);
+            tierB = GearRules.migrateLegacyTierV1ToV2(tierB);
+            version = GearRules.CURRENT_VERSION;
+        }
+        // Second pass must be a no-op
+        if (version < GearRules.CURRENT_VERSION) {
+            tierA = GearRules.migrateLegacyTierV1ToV2(tierA);
+            tierB = GearRules.migrateLegacyTierV1ToV2(tierB);
+        }
+        check(tierA == 7 && tierB == 1 && version == 2, "idempotent double migration");
+
+        System.out.printf("PASS: %d GearRules checks (elemRatio=%.3f, melee30=%dt, PoE T7=1.00x..T1=5.00x)%n", checks, elemRatio, at30);
     }
 }

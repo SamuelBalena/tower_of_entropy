@@ -21,6 +21,66 @@ public final class GearRules {
     public static final double MAX_LUCK_BONUS = 0.30;
     public static final double MAX_MELEE_ATTACK_SPEED = 0.30;
 
+    public static final int CURRENT_VERSION = 2;
+    public static final int MAX_POWER_TIER = 1; // Strongest (5.00x)
+    public static final int MIN_POWER_TIER = 7; // Weakest   (1.00x)
+
+    public record TierRange(int strongestTier, int weakestTier) {
+        public TierRange {
+            if (strongestTier < MAX_POWER_TIER || weakestTier > MIN_POWER_TIER || strongestTier > weakestTier) {
+                throw new IllegalArgumentException("Invalid PoE tier range: T" + strongestTier + "..T" + weakestTier);
+            }
+        }
+    }
+
+    /** Centralized rarity tier ranges (PoE scale: T7 weakest -> T1 strongest). */
+    public static final TierRange[] RANK_TIER_RANGES = {
+            new TierRange(7, 7), // COMMON:    T7
+            new TierRange(5, 7), // UNCOMMON:  T7-T5
+            new TierRange(3, 7), // RARE:      T7-T3
+            new TierRange(2, 5), // EPIC:      T5-T2
+            new TierRange(1, 2), // LEGENDARY: T2-T1
+    };
+
+    /** Reference tier ranges ready for future equipment orbs (no orbs registered yet). */
+    public static final TierRange ORB_I = new TierRange(5, 7);   // T7..T5
+    public static final TierRange ORB_II = new TierRange(3, 5);  // T5..T3
+    public static final TierRange ORB_III = new TierRange(1, 3); // T3..T1
+
+    /** Preserves the 1.00x..5.00x power ceiling across 7 tiers: T7=1.00, T6=1.67, T5=2.33, T4=3.00, T3=3.67, T2=4.33, T1=5.00. */
+    public static double tierMultiplier(int tier) {
+        int clamped = Math.max(MAX_POWER_TIER, Math.min(MIN_POWER_TIER, tier));
+        return 1.0 + (MIN_POWER_TIER - clamped) * (4.0 / 6.0);
+    }
+
+    public static TierRange rangeForRank(int rankOrdinal) {
+        int idx = Math.max(0, Math.min(RANK_TIER_RANGES.length - 1, rankOrdinal));
+        return RANK_TIER_RANGES[idx];
+    }
+
+    public static int rollTierInRange(int strongestTier, int weakestTier, Random random) {
+        if (strongestTier < MAX_POWER_TIER || weakestTier > MIN_POWER_TIER || strongestTier > weakestTier) {
+            throw new IllegalArgumentException("Invalid PoE tier range: T" + strongestTier + "..T" + weakestTier);
+        }
+        return strongestTier + (weakestTier > strongestTier ? random.nextInt(weakestTier - strongestTier + 1) : 0);
+    }
+
+    public static int rollTierInRange(TierRange range, Random random) {
+        return rollTierInRange(range.strongestTier(), range.weakestTier(), random);
+    }
+
+    /** Idempotent V1 (1..5 ascending) -> V2 (T7..T1 descending) tier number mapping. */
+    public static int migrateLegacyTierV1ToV2(int oldTier) {
+        return switch (oldTier) {
+            case 1 -> 7;
+            case 2 -> 5;
+            case 3 -> 4;
+            case 4 -> 2;
+            case 5 -> 1;
+            default -> Math.max(MAX_POWER_TIER, Math.min(MIN_POWER_TIER, 8 - oldTier));
+        };
+    }
+
     private GearRules() {}
 
     /** Applies physical penetration against target armor mitigation (clamped, never negative mitigation). */

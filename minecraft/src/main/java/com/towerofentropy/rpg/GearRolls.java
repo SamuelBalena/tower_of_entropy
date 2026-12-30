@@ -170,22 +170,20 @@ public final class GearRolls {
                 if (roll < 0) { rank = candidate; break; }
             }
         }
-        int minTier = rank == Rank.LEGENDARY ? 4 : 1;
-        int maxTier = rank == Rank.LEGENDARY ? 5 : rank.ordinal() + 1;
-        generate(stack, random, source, rank, minTier, maxTier);
+        var range = GearRules.rangeForRank(rank.ordinal());
+        generate(stack, random, source, rank, range.strongestTier(), range.weakestTier());
     }
 
     public static void generate(ItemStack stack, RandomSource random, Source source, Rank rank) {
-        int minTier = rank == Rank.LEGENDARY ? 4 : 1;
-        int maxTier = rank == Rank.LEGENDARY ? 5 : rank.ordinal() + 1;
-        generate(stack, random, source, rank, minTier, maxTier);
+        var range = GearRules.rangeForRank(rank.ordinal());
+        generate(stack, random, source, rank, range.strongestTier(), range.weakestTier());
     }
 
-    /** Modular generator accepting explicit tier bounds [minTier..maxTier] (ready for future orbs). */
-    public static void generate(ItemStack stack, RandomSource random, Source source, Rank rank, int minTier, int maxTier) {
+    /** Modular generator accepting explicit PoE tier bounds [strongestTier..weakestTier] (1 <= best <= worst <= 7). */
+    public static void generate(ItemStack stack, RandomSource random, Source source, Rank rank, int strongestTier, int weakestTier) {
         if (!eligible(stack) || read(stack).getInt("Version") != 0) return;
         var data = new CompoundTag();
-        data.putInt("Version", 1);
+        data.putInt("Version", GearRules.CURRENT_VERSION);
         data.putInt("Rank", rank.ordinal());
         data.putInt("Quality", source == Source.LEGACY ? 50 : random.nextInt(101));
         data.putString("Origin", source.name());
@@ -193,8 +191,7 @@ public final class GearRolls {
         List<Stat> prefixes = new ArrayList<>(), suffixes = new ArrayList<>();
         for (var stat : pool(stack)) (stat.prefix ? prefixes : suffixes).add(stat);
         Random javaRng = new Random(random.nextLong());
-        int lo = Math.max(1, minTier);
-        int hi = Math.max(lo, maxTier);
+        var range = new GearRules.TierRange(strongestTier, weakestTier);
 
         for (int i = 0; i < rank.count; i++) {
             boolean wantPrefix = (i % 2 == 0);
@@ -210,16 +207,35 @@ public final class GearRolls {
             } else {
                 stat = candidates.remove(random.nextInt(candidates.size()));
             }
-            int tier = lo + (hi > lo ? random.nextInt(hi - lo + 1) : 0);
+            int tier = GearRules.rollTierInRange(range, javaRng);
             var affix = new CompoundTag();
             affix.putString("Stat", stat.name());
             affix.putInt("Tier", tier);
-            affix.putDouble("Value", stat.unit * tier * (.85 + random.nextDouble() * .3));
+            affix.putDouble("Value", stat.unit * GearRules.tierMultiplier(tier) * (.85 + random.nextDouble() * .3));
             rolls.add(affix);
         }
         data.put("Affixes", rolls);
         stack.getOrCreateTag().put(KEY, data);
         if (rank == Rank.LEGENDARY) enchant(stack);
+    }
+
+    /** Idempotently migrates V1 (1..5 ascending) TowerGear items to V2 (T7..T1 descending) preserving rolled Values. */
+    public static boolean migrateVersion(ItemStack stack) {
+        if (stack.isEmpty() || !stack.hasTag()) return false;
+        CompoundTag data = read(stack);
+        int ver = data.getInt("Version");
+        if (ver == 0 || ver >= GearRules.CURRENT_VERSION) return false;
+        if (ver == 1) {
+            for (var tag : data.getList("Affixes", 10)) {
+                if (tag instanceof CompoundTag affix) {
+                    affix.putInt("Tier", GearRules.migrateLegacyTierV1ToV2(affix.getInt("Tier")));
+                }
+            }
+            data.putInt("Version", GearRules.CURRENT_VERSION);
+            stack.getOrCreateTag().put(KEY, data);
+            return true;
+        }
+        return false;
     }
 
     static List<Stat> pool(ItemStack stack) {
@@ -359,11 +375,13 @@ public final class GearRolls {
     @SubscribeEvent
     public static void migrate(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || player.tickCount % 80 != 0) return;
-        for (var stack : player.getInventory().items) generate(stack, player.getRandom(), Source.LEGACY);
-        for (var stack : player.getInventory().armor) generate(stack, player.getRandom(), Source.LEGACY);
-        for (var stack : player.getInventory().offhand) generate(stack, player.getRandom(), Source.LEGACY);
+        for (var stack : player.getInventory().items) { migrateVersion(stack); generate(stack, player.getRandom(), Source.LEGACY); }
+        for (var stack : player.getInventory().armor) { migrateVersion(stack); generate(stack, player.getRandom(), Source.LEGACY); }
+        for (var stack : player.getInventory().offhand) { migrateVersion(stack); generate(stack, player.getRandom(), Source.LEGACY); }
         if (BackpackSlot.INDEX < player.getInventory().getContainerSize()) {
-            generate(player.getInventory().getItem(BackpackSlot.INDEX), player.getRandom(), Source.LEGACY);
+            var bp = player.getInventory().getItem(BackpackSlot.INDEX);
+            migrateVersion(bp);
+            generate(bp, player.getRandom(), Source.LEGACY);
         }
     }
 
@@ -419,11 +437,13 @@ public final class GearRolls {
             try {
                 percent = Stat.valueOf(statName).percent;
             } catch (IllegalArgumentException ignored) {}
+            int tier = affix.getInt("Tier");
             String amount = com.towerofentropy.client.ui.AttributeDisplay.modifier(affix.getDouble("Value") * (percent ? 100 : 1));
             String suffix = statKey.equals("durability") ? "% (evitar desgaste)" : (percent ? "%" : "");
-            lines.add(Component.translatable("toe.gear.affix", affix.getInt("Tier"),
-                    Component.translatable("toe.gear.stat." + statKey),
-                    amount + suffix));
+            int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
+            lines.add(Component.literal("+" + amount + suffix + " ")
+                    .append(Component.translatable("toe.gear.stat." + statKey))
+                    .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor))));
         }
     }
 }
