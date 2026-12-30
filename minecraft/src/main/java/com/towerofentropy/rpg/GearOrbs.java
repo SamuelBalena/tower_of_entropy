@@ -128,70 +128,110 @@ public final class GearOrbs {
             };
             lines.add(Component.literal(target).withStyle(s -> s.withColor(0xFFAAB4C4)));
             lines.add(Component.literal(effect).withStyle(s -> s.withColor(0xFFDCE6F2)));
-            lines.add(Component.literal("Clique direito sobre o item no inventário").withStyle(s -> s.withColor(0xFF7D899B)));
+            lines.add(Component.literal("Botão direito seleciona · Botão esquerdo aplica").withStyle(s -> s.withColor(0xFF7D899B)));
+        }
+    }
+
+    /** Client/server shared eligibility check for hover preview and server validation. */
+    public static GearOrbsRules.CheckResult checkEligibility(OrbItem orb, ItemStack target) {
+        if (target.isEmpty() || !GearRolls.eligible(target)) {
+            return new GearOrbsRules.CheckResult(false, GearOrbsRules.FAIL_INELIGIBLE);
+        }
+        CompoundTag data = GearRolls.read(target);
+        int currentRank = data.getInt("Version") == 0 ? GearOrbsRules.RANK_COMMON : GearRolls.rank(target).ordinal();
+        List<GearOrbsRules.AffixData> currentAffixes = readAffixes(data);
+        List<GearOrbsRules.PoolStat> pool = GearRolls.pool(target).stream()
+                .map(st -> new GearOrbsRules.PoolStat(st.name(), st.prefix, st.unit))
+                .toList();
+        return GearOrbsRules.canApply(orb.orbType, orb.orbLevel, currentRank, currentAffixes, pool);
+    }
+
+    /** Server-authoritative handler for {@link GearOrbsNetwork.ApplyOrbRequest}. */
+    public static void handleApplyRequest(ServerPlayer player, int containerId, int orbSlotIndex, int targetSlotIndex) {
+        var menu = player.containerMenu;
+        if (menu == null || menu.containerId != containerId) {
+            GearOrbsNetwork.sendFeedback(player, false, GearOrbsRules.FAIL_SLOT, "", false);
+            return;
+        }
+        if (orbSlotIndex < 0 || orbSlotIndex >= menu.slots.size()
+                || targetSlotIndex < 0 || targetSlotIndex >= menu.slots.size()
+                || orbSlotIndex == targetSlotIndex) {
+            GearOrbsNetwork.sendFeedback(player, false, GearOrbsRules.FAIL_SLOT, "", false);
+            return;
+        }
+        Slot orbSlot = menu.slots.get(orbSlotIndex);
+        Slot targetSlot = menu.slots.get(targetSlotIndex);
+        ItemStack orbStack = orbSlot.getItem();
+        if (orbStack.isEmpty() || !(orbStack.getItem() instanceof OrbItem orb)) {
+            GearOrbsNetwork.sendFeedback(player, false, GearOrbsRules.FAIL_SLOT, "", false);
+            return;
+        }
+        boolean keepIfFail = orbStack.getCount() >= 1;
+        if (targetSlot instanceof ResultSlot || !targetSlot.mayPickup(player) || !targetSlot.allowModification(player)
+                || !orbSlot.mayPickup(player) || !orbSlot.allowModification(player)) {
+            playFailSound(player);
+            GearOrbsNetwork.sendFeedback(player, false, GearOrbsRules.FAIL_SLOT, "", keepIfFail);
+            return;
+        }
+        ItemStack target = targetSlot.getItem();
+        if (target.isEmpty() || !GearRolls.eligible(target)) {
+            playFailSound(player);
+            GearOrbsNetwork.sendFeedback(player, false, GearOrbsRules.FAIL_INELIGIBLE, "", keepIfFail);
+            return;
         }
 
-        @Override
-        public boolean overrideStackedOnOther(ItemStack orbStack, Slot targetSlot, ClickAction action, Player player) {
-            if (action != ClickAction.SECONDARY) return false;
-            ItemStack target = targetSlot.getItem();
-            if (target.isEmpty() || !GearRolls.eligible(target)) return false;
-            // Block read-only / output / preview slots
-            if (targetSlot instanceof ResultSlot || !targetSlot.mayPickup(player) || !targetSlot.allowModification(player)) {
-                return false;
-            }
-            if (player.level().isClientSide()) {
-                // Prevent unwanted slot swap on client while server executes authoritative roll
-                return true;
-            }
-            if (!(player instanceof ServerPlayer serverPlayer)) return false;
+        GearRolls.migrateVersion(target);
+        CompoundTag data = GearRolls.read(target);
+        int currentRank = data.getInt("Version") == 0 ? GearOrbsRules.RANK_COMMON : GearRolls.rank(target).ordinal();
+        List<GearOrbsRules.AffixData> currentAffixes = readAffixes(data);
+        List<GearOrbsRules.PoolStat> pool = GearRolls.pool(target).stream()
+                .map(st -> new GearOrbsRules.PoolStat(st.name(), st.prefix, st.unit))
+                .toList();
 
-            GearRolls.migrateVersion(target);
-            CompoundTag data = GearRolls.read(target);
-            int currentRank = data.getInt("Version") == 0 ? GearOrbsRules.RANK_COMMON : GearRolls.rank(target).ordinal();
-            List<GearOrbsRules.AffixData> currentAffixes = readAffixes(data);
-            List<GearOrbsRules.PoolStat> pool = GearRolls.pool(target).stream()
-                    .map(st -> new GearOrbsRules.PoolStat(st.name(), st.prefix, st.unit))
-                    .toList();
+        var result = GearOrbsRules.apply(
+                orb.orbType, orb.orbLevel, currentRank, currentAffixes, pool,
+                new Random(player.getRandom().nextLong()));
 
-            var result = GearOrbsRules.apply(
-                    orbType, orbLevel, currentRank, currentAffixes, pool,
-                    new Random(serverPlayer.getRandom().nextLong()));
-
-            if (!result.applied()) {
-                serverPlayer.level().playSound(null, serverPlayer.blockPosition(),
-                        SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.5f, 1.1f);
-                serverPlayer.displayClientMessage(Component.literal("§c" + result.message()), true);
-                return true;
-            }
-
-            // Apply mutated TowerGear while preserving Quality, Origin, Damage, Enchants, CustomName, and Locked affixes
-            CompoundTag updated = data.copy();
-            updated.putInt("Version", GearRules.CURRENT_VERSION);
-            updated.putInt("Rank", result.newRankOrdinal());
-            if (!updated.contains("Quality")) updated.putInt("Quality", 50);
-            if (!updated.contains("Origin")) updated.putString("Origin", GearRolls.Source.CRAFT.name());
-
-            ListTag affixList = new ListTag();
-            for (var a : result.newAffixes()) {
-                CompoundTag tag = new CompoundTag();
-                tag.putString("Stat", a.stat());
-                tag.putInt("Tier", a.tier());
-                tag.putDouble("Value", a.value());
-                if (a.locked()) tag.putBoolean("Locked", true);
-                affixList.add(tag);
-            }
-            updated.put("Affixes", affixList);
-            target.getOrCreateTag().put(GearRolls.KEY, updated);
-
-            orbStack.shrink(1);
-            targetSlot.setChanged();
-            serverPlayer.containerMenu.broadcastChanges();
-            serverPlayer.level().playSound(null, serverPlayer.blockPosition(),
-                    SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.65f, 1.15f);
-            serverPlayer.displayClientMessage(Component.literal("§a" + result.message()), true);
-            return true;
+        if (!result.applied()) {
+            playFailSound(player);
+            GearOrbsNetwork.sendFeedback(player, false, result.messageKey(), "",
+                    GearOrbsRules.shouldKeepArmed(false, orbStack.getCount()));
+            return;
         }
+
+        // Apply mutated TowerGear while preserving Quality, Origin, Damage, Enchants, CustomName, and Locked affixes
+        CompoundTag updated = data.copy();
+        updated.putInt("Version", GearRules.CURRENT_VERSION);
+        updated.putInt("Rank", result.newRankOrdinal());
+        if (!updated.contains("Quality")) updated.putInt("Quality", 50);
+        if (!updated.contains("Origin")) updated.putString("Origin", GearRolls.Source.CRAFT.name());
+
+        ListTag affixList = new ListTag();
+        for (var a : result.newAffixes()) {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("Stat", a.stat());
+            tag.putInt("Tier", a.tier());
+            tag.putDouble("Value", a.value());
+            if (a.locked()) tag.putBoolean("Locked", true);
+            affixList.add(tag);
+        }
+        updated.put("Affixes", affixList);
+        target.getOrCreateTag().put(GearRolls.KEY, updated);
+
+        orbStack.shrink(1);
+        orbSlot.setChanged();
+        targetSlot.setChanged();
+        menu.broadcastChanges();
+
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.65f, 1.15f);
+        boolean keepArmed = GearOrbsRules.shouldKeepArmed(true, orbStack.getCount());
+        GearOrbsNetwork.sendFeedback(player, true, result.messageKey(), "", keepArmed);
+    }
+
+    private static void playFailSound(ServerPlayer player) {
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.5f, 1.1f);
     }
 
     private static List<GearOrbsRules.AffixData> readAffixes(CompoundTag data) {

@@ -105,11 +105,69 @@ public final class GearOrbsTest {
         for (var a : chaos.newAffixes()) {
             if (!a.locked()) check(a.tier() >= 1 && a.tier() <= 3, "Chaos III rerolled unlocked affixes in T3..T1");
         }
-        // All locked -> Chaos & Annulment refuse
+        // All locked -> Chaos & Annulment refuse with explicit keys
         List<AffixData> allLocked = List.of(lockedMod);
-        check(!GearOrbsRules.apply(OrbType.CHAOS, OrbLevel.III, RANK_RARE, allLocked, weaponPool, rng).applied(), "Chaos refuses all-locked");
-        check(!GearOrbsRules.apply(OrbType.ANNULMENT, OrbLevel.I, RANK_UNCOMMON, allLocked, weaponPool, rng).applied(), "Annulment refuses all-locked");
+        var chLocked = GearOrbsRules.apply(OrbType.CHAOS, OrbLevel.III, RANK_RARE, allLocked, weaponPool, rng);
+        check(!chLocked.applied() && FAIL_CANNOT_REROLL.equals(chLocked.messageKey()), "Chaos refuses all-locked with FAIL_CANNOT_REROLL");
+        var anLocked = GearOrbsRules.apply(OrbType.ANNULMENT, OrbLevel.I, RANK_UNCOMMON, allLocked, weaponPool, rng);
+        check(!anLocked.applied() && FAIL_NO_ANNUL_TARGET.equals(anLocked.messageKey()), "Annulment refuses all-locked with FAIL_NO_ANNUL_TARGET");
 
-        System.out.printf("PASS: %d GearOrbsRules checks (7 orbs x 3 tiers, PoE ranges, Locked protection)%n", checks);
+        // 5. Explicit refusal reason keys & canApply/apply parity
+        check(FAIL_HAS_AFFIXES.equals(GearOrbsRules.apply(OrbType.TRANSMUTATION, OrbLevel.I, RANK_UNCOMMON, r1.newAffixes(), weaponPool, rng).messageKey()),
+                "Transmutation on item with affixes -> FAIL_HAS_AFFIXES");
+        check(FAIL_HAS_AFFIXES.equals(GearOrbsRules.apply(OrbType.ALCHEMY, OrbLevel.I, RANK_UNCOMMON, r1.newAffixes(), weaponPool, rng).messageKey()),
+                "Alchemy on item with affixes -> FAIL_HAS_AFFIXES");
+        check(FAIL_NEED_ONE_AFFIX.equals(GearOrbsRules.apply(OrbType.AUGMENTATION, OrbLevel.I, RANK_COMMON, List.of(), weaponPool, rng).messageKey()),
+                "Augmentation on 0 affixes -> FAIL_NEED_ONE_AFFIX");
+        check(FAIL_NEED_ONE_AFFIX.equals(GearOrbsRules.apply(OrbType.AUGMENTATION, OrbLevel.I, RANK_UNCOMMON, r2.newAffixes(), weaponPool, rng).messageKey()),
+                "Augmentation on 2 affixes -> FAIL_NEED_ONE_AFFIX");
+        check(FAIL_NEED_UNCOMMON.equals(GearOrbsRules.apply(OrbType.REGAL, OrbLevel.I, RANK_RARE, r3.newAffixes(), weaponPool, rng).messageKey()),
+                "Regal on Rare -> FAIL_NEED_UNCOMMON");
+        check(FAIL_NO_OPEN_SLOT.equals(exFull.messageKey()), "Exalted full 6-affix -> FAIL_NO_OPEN_SLOT");
+        check(FAIL_LEGENDARY.equals(GearOrbsRules.apply(OrbType.CHAOS, OrbLevel.III, RANK_LEGENDARY, curAff, weaponPool, rng).messageKey()),
+                "Legendary -> FAIL_LEGENDARY");
+        check(FAIL_NO_ANNUL_TARGET.equals(GearOrbsRules.apply(OrbType.ANNULMENT, OrbLevel.II, RANK_UNCOMMON, highTiersOnly, weaponPool, rng).messageKey()),
+                "Annulment II on T3..T1 only -> FAIL_NO_ANNUL_TARGET");
+        check(FAIL_INELIGIBLE.equals(GearOrbsRules.canApply(OrbType.TRANSMUTATION, OrbLevel.I, RANK_COMMON, List.of(), List.of()).messageKey()),
+                "Empty pool -> FAIL_INELIGIBLE");
+
+        // Parity check: canApply().allowed() == apply().applied() across all orb types on white, 1-affix, 2-affix, rare-4, epic-6, legendary
+        List<Object[]> parityStates = List.of(
+                new Object[]{RANK_COMMON, List.of()},
+                new Object[]{RANK_UNCOMMON, r1.newAffixes()},
+                new Object[]{RANK_UNCOMMON, r2.newAffixes()},
+                new Object[]{RANK_RARE, alch.newAffixes()},
+                new Object[]{RANK_EPIC, curAff},
+                new Object[]{RANK_LEGENDARY, curAff}
+        );
+        for (var st : parityStates) {
+            int rk = (int) st[0];
+            @SuppressWarnings("unchecked") List<AffixData> af = (List<AffixData>) st[1];
+            for (var ot : OrbType.values()) {
+                for (var ol : OrbLevel.values()) {
+                    var chk = GearOrbsRules.canApply(ot, ol, rk, af, weaponPool);
+                    var res = GearOrbsRules.apply(ot, ol, rk, af, weaponPool, new Random(77L));
+                    check(chk.allowed() == res.applied(), "canApply/apply parity for " + ot + " " + ol + " rank=" + rk);
+                    if (!chk.allowed()) {
+                        check(chk.messageKey().equals(res.messageKey()), "canApply/apply failure key parity for " + ot);
+                    }
+                }
+            }
+        }
+
+        // 6. Sequential stack consumption: 5 -> 4 keeps armed; 1 -> 0 disarms
+        int stack5 = 5;
+        var seq1 = GearOrbsRules.apply(OrbType.CHAOS, OrbLevel.II, RANK_RARE, alch.newAffixes(), weaponPool, rng);
+        check(seq1.applied(), "Sequential Chaos from stack 5");
+        stack5--;
+        check(stack5 == 4 && GearOrbsRules.shouldKeepArmed(true, stack5), "5 -> 4 keeps orb armed");
+
+        int stack1 = 1;
+        var seqLast = GearOrbsRules.apply(OrbType.CHAOS, OrbLevel.II, RANK_RARE, seq1.newAffixes(), weaponPool, rng);
+        check(seqLast.applied(), "Last Chaos from stack 1");
+        stack1--;
+        check(stack1 == 0 && !GearOrbsRules.shouldKeepArmed(true, stack1), "1 -> 0 disarms orb");
+
+        System.out.printf("PASS: %d GearOrbsRules checks (7 orbs x 3 tiers, PoE ranges, Locked protection, refusal keys, parity, sequential)%n", checks);
     }
 }

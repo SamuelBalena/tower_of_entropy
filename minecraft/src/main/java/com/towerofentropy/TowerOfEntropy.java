@@ -43,6 +43,7 @@ public final class TowerOfEntropy {
         com.towerofentropy.animation.ActionNetwork.register();
         com.towerofentropy.exploration.WaypointNetwork.register();
         com.towerofentropy.rpg.RpgNetwork.register();
+        com.towerofentropy.rpg.GearOrbsNetwork.register();
         com.towerofentropy.inventory.CoinPouchNetwork.register();
         com.towerofentropy.dimensions.TowerRunNetwork.register();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
