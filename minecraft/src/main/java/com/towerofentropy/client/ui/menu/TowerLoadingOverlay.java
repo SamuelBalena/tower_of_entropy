@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.util.Mth;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
@@ -57,7 +58,7 @@ public final class TowerLoadingOverlay extends LoadingOverlay {
         smoothProgress = Mth.clamp(smoothProgress * 0.90f + raw * 0.10f, 0.0f, 1.0f);
         if (reload.isDone()) smoothProgress = 1.0f;
 
-        TowerLoadingRenderer.render(gui, w, h, smoothProgress);
+        TowerLoadingRenderer.render(gui, w, h, Component.translatable("toe.loading.resources"), smoothProgress);
 
         if (fadeOutStart == -1L && reload.isDone()) {
             fadeOutStart = now;

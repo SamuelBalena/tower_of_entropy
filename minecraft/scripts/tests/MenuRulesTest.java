@@ -48,14 +48,13 @@ public final class MenuRulesTest {
                     "in bounds above footer at " + gs[0] + "x" + gs[1]);
         }
 
-        // 4. TowerLoadingRules: clean loading screen (NO %, NO stage text, NO tips)
-        check(!TowerLoadingRules.SHOW_PERCENTAGE, "loading screen hides percentage");
-        check(!TowerLoadingRules.SHOW_STAGE_TEXT, "loading screen hides stage text");
-        check(!TowerLoadingRules.SHOW_TIPS, "loading screen hides tips");
-        check(TowerLoadingRules.clampProgress(-0.5f) == 0.0f && TowerLoadingRules.clampProgress(1.5f) == 1.0f, "progress clamped 0..1");
+        // 4. TowerLoadingRules: progress clamping, percentage, bar fill, rotating tips
+        check(TowerLoadingRules.percent(-0.5f) == 0 && TowerLoadingRules.percent(1.5f) == 100, "progress clamped 0..100%");
+        check(TowerLoadingRules.percent(0.42f) == 42, "0.42 -> 42%");
         check(TowerLoadingRules.barFillWidth(200, 0.5f) == 100 && TowerLoadingRules.barFillWidth(200, Float.NaN) == 0, "barFillWidth safe");
+        check("toe.loading.tip.1".equals(TowerLoadingRules.tipKey(6000)), "tip rotates");
 
-        // 5. Source invariants: clean loading, unified title logo, redesigned SelectWorld/CreateWorld, zero procedural fallback
+        // 5. Source invariants: Render.Pre cancels vanilla loading screens, custom loading texts present, unified logo
         Path root = Path.of(args.length > 0 ? args[0] : ".");
         Path menuPkg = root.resolve("src/main/java/com/towerofentropy/client/ui/menu");
         String rendererSrc = Files.readString(menuPkg.resolve("MenuBackgroundRenderer.java"));
@@ -66,10 +65,9 @@ public final class MenuRulesTest {
         check(titleSrc.contains("TowerTitleLogo.render("), "TowerTitleScreen uses unified TowerTitleLogo");
 
         String loadingSrc = Files.readString(menuPkg.resolve("TowerLoadingRenderer.java"));
-        check(loadingSrc.contains("TowerTitleLogo.renderCentered("), "TowerLoadingRenderer uses unified TowerTitleLogo");
-        check(!loadingSrc.contains("drawString"), "TowerLoadingRenderer renders ZERO text");
-        check(!loadingSrc.contains("\"%\"") && !loadingSrc.contains("tipKey") && !loadingSrc.contains("stageLabel"),
-                "TowerLoadingRenderer has NO %, NO stage text, NO tips");
+        check(loadingSrc.contains("TowerTitleLogo.render("), "TowerLoadingRenderer uses unified TowerTitleLogo");
+        check(loadingSrc.contains("stageLabel") && loadingSrc.contains("TowerLoadingRules.percent(") && loadingSrc.contains("TowerLoadingRules.tipKey("),
+                "TowerLoadingRenderer keeps custom stage label, percentage, and rotating tips");
 
         String pauseSrc = Files.readString(menuPkg.resolve("TowerPauseScreen.java"));
         check(pauseSrc.contains("TowerTitleLogo.render("), "TowerPauseScreen uses unified TowerTitleLogo");
@@ -82,6 +80,14 @@ public final class MenuRulesTest {
         check(hooksSrc.contains("DarkFantasyWorldScreens.renderSelectWorld")
                 && hooksSrc.contains("DarkFantasyWorldScreens.renderCreateWorld"),
                 "DarkFantasyMenuHooks intercepts SelectWorldScreen and CreateWorldScreen");
+        check(hooksSrc.contains("onScreenRenderPre(ScreenEvent.Render.Pre")
+                && hooksSrc.contains("instanceof LevelLoadingScreen")
+                && hooksSrc.contains("instanceof ReceivingLevelScreen")
+                && hooksSrc.contains("instanceof GenericDirtMessageScreen")
+                && hooksSrc.contains("instanceof ProgressScreen")
+                && hooksSrc.contains("instanceof ConnectScreen")
+                && !hooksSrc.contains("onScreenRenderPost"),
+                "DarkFantasyMenuHooks cancels vanilla loading screens in ScreenEvent.Render.Pre");
 
         String worldScreensSrc = Files.readString(menuPkg.resolve("DarkFantasyWorldScreens.java"));
         check(worldScreensSrc.contains("MenuBackgroundRenderer.renderStatic")
