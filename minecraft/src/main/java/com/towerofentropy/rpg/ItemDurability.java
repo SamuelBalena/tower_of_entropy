@@ -1,5 +1,8 @@
 package com.towerofentropy.rpg;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -9,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
@@ -18,12 +22,20 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Prevents items from breaking (clamps at 1 remaining = "worn"),
- * applies gradual efficiency penalties below 50%, adds tooltip warnings,
- * and allows universal proportional repair at an anvil/smithing station.
+ * UNIVERSAL NON-BREAKING DURABILITY RULE (MANDATORY FOR ALL EXISTING AND FUTURE ITEMS):
+ * No damageable item used by a player (vanilla or mod: weapons, bows, tools, armor, shield,
+ * quiver, mage_scroll, or any future item) may EVER break or disappear when reaching 0 durability.
+ *
+ * - All mod code that applies durability wear MUST call {@link #damageItem(ItemStack, int, Player)}
+ *   instead of raw {@code ItemStack.hurtAndBreak(...)}.
+ * - At 1 remaining durability ("worn", clamped at {@code maxDamage - 1}), the item remains in its
+ *   slot with all NBT ({@code TowerGear}, enchants, {@code CustomName}, {@code Locked} affixes)
+ *   intact, drops to 45% efficiency ({@link DurabilityRules#WORN_EFFICIENCY}), and remains repairable.
  */
 @Mod.EventBusSubscriber(modid = "towerofentropy")
 public final class ItemDurability {
+    private static final Map<UUID, ItemStack[]> ARMOR_SNAPSHOTS = new HashMap<>();
+
     private ItemDurability() {}
 
     public static double stackEfficiency(ItemStack stack) {
@@ -33,24 +45,84 @@ public final class ItemDurability {
         return DurabilityRules.efficiency(remaining, max);
     }
 
+    /**
+     * Safe durability wear for all mod-side item usage (bows, daggers, tools, etc.).
+     * Never shrinks or destroys the stack; clamps at {@code maxDamage - 1} ("worn").
+     */
+    public static void damageItem(ItemStack stack, int amount, Player player) {
+        if (stack.isEmpty() || !stack.isDamageableItem() || amount <= 0) return;
+        if (player != null && player.getAbilities().instabuild) return;
+        int max = stack.getMaxDamage();
+        if (max <= 1) return;
+        int effective = player != null ? GearRolls.wear(stack, amount, player.getRandom()) : amount;
+        if (effective <= 0) return;
+        int next = DurabilityRules.clampDamage(stack.getDamageValue() + effective, max);
+        if (stack.getDamageValue() != next) {
+            stack.setDamageValue(next);
+        }
+    }
+
     @SubscribeEvent
     public static void preventBreak(TickEvent.PlayerTickEvent event) {
         Player player = event.player;
         if (player == null || player.level().isClientSide) return;
+        restoreBrokenArmorIfAny(player);
         clamp(player.getMainHandItem());
         clamp(player.getOffhandItem());
         var inv = player.getInventory();
-        for (int index : new int[]{
-                com.towerofentropy.inventory.QuickSlots.WEAPON,
-                com.towerofentropy.inventory.QuickSlots.PICKAXE,
-                com.towerofentropy.inventory.QuickSlots.AXE,
-                com.towerofentropy.inventory.QuickSlots.HOE,
-                com.towerofentropy.inventory.QuickSlots.SHOVEL,
-                com.towerofentropy.inventory.QuickSlots.OFFHAND}) {
-            clamp(inv.getItem(index));
+        for (ItemStack stack : inv.items) clamp(stack);
+        for (ItemStack armor : inv.armor) clamp(armor);
+        for (ItemStack off : inv.offhand) clamp(off);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void snapshotArmorBeforeHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        ItemStack[] snap = new ItemStack[4];
+        var armor = player.getInventory().armor;
+        boolean any = false;
+        for (int i = 0; i < 4 && i < armor.size(); i++) {
+            ItemStack piece = armor.get(i);
+            if (!piece.isEmpty() && piece.isDamageableItem()) {
+                snap[i] = piece.copy();
+                any = true;
+            } else {
+                snap[i] = ItemStack.EMPTY;
+            }
         }
-        for (ItemStack armor : inv.armor) {
-            clamp(armor);
+        if (any) ARMOR_SNAPSHOTS.put(player.getUUID(), snap);
+        else ARMOR_SNAPSHOTS.remove(player.getUUID());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void restoreArmorAfterDamage(LivingDamageEvent event) {
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
+            restoreBrokenArmorIfAny(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void clearSnapshotOnLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        ARMOR_SNAPSHOTS.remove(event.getEntity().getUUID());
+    }
+
+    private static void restoreBrokenArmorIfAny(Player player) {
+        ItemStack[] snap = ARMOR_SNAPSHOTS.remove(player.getUUID());
+        if (snap == null) return;
+        var armor = player.getInventory().armor;
+        boolean changed = false;
+        for (int i = 0; i < 4 && i < armor.size(); i++) {
+            if (!snap[i].isEmpty() && armor.get(i).isEmpty()) {
+                ItemStack worn = snap[i].copy();
+                worn.setCount(1);
+                worn.setDamageValue(DurabilityRules.clampDamage(worn.getMaxDamage(), worn.getMaxDamage()));
+                armor.set(i, worn);
+                changed = true;
+            }
+        }
+        if (changed) {
+            player.getInventory().setChanged();
+            player.inventoryMenu.broadcastChanges();
         }
     }
 

@@ -221,8 +221,7 @@ public final class RpgBow {
         if (!shot.level().addFreshEntity(projectile)) return false;
         FLIGHTS.add(projectile);
         data.putFloat("resource", data.getFloat("resource") - cost);
-        if (!shot.fire()) shot.weapon().hurtAndBreak(1, player,
-                user -> user.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
+        if (!shot.fire()) ItemDurability.damageItem(shot.weapon(), 1, player);
         RpgNetwork.sync(player);
         return true;
     }

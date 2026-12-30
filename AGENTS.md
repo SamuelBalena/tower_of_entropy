@@ -4,7 +4,9 @@ A instância jogável de desenvolvimento é `minecraft/run`, usada pelo `runClie
 
 ## Checklist de entrega
 
-1. Implemente a funcionalidade e execute os testes técnicos pertinentes.
+1. Implemente a funcionalidade e execute **todos os testes e verificações aplicáveis** antes de responder — nunca considere uma alteração de código concluída apenas com `compileJava`. Se algum teste falhar, investigue a causa raiz e corrija antes de encerrar.
+   - Bateria headless obrigatória (na pasta `minecraft/`): `.\scripts\test-combat.ps1`, `.\scripts\test-roll.ps1`, `.\scripts\test-horizontal.ps1`, `.\scripts\test-actions.ps1`, `.\scripts\test-locomotion.ps1`, `.\scripts\test-notices.ps1`, `.\scripts\test-consume.ps1`, `.\scripts\test-ranged.ps1`, `.\scripts\test-equipment.ps1` e `.\scripts\test-durability.ps1`, além de `.\scripts\gradle.ps1 compileJava --offline` (ou `test --offline`).
+   - Quando a mudança envolver uma frente com suíte de integração/simulação em cliente (ex.: `-PtoeD009Qa`, `-PtoeD010Qa`, `-PtoeD011Qa`, `-PtoeClassSelectionQa`, `test-a1..a3.ps1`), execute também ou documente claramente se foi necessário omitir por exigir janela gráfica longa.
 2. Corrija problemas críticos antes da instalação e use mundos descartáveis para validar geração, migração e persistência.
 3. Disponibilize a funcionalidade na instância jogável quando ela estiver apta para teste manual. Recursos experimentais podem ser opcionais e precisam ter um meio de acesso documentado.
 4. Confirme no cliente habitual que os arquivos, dependências e recursos atualizados são carregados. Preserve os saves do desenvolvedor e as preferências existentes.
@@ -25,8 +27,18 @@ Apresente atributos do personagem como inteiros na interface. Preserve a precis�
 
 ### Política obrigatória de tipografia e interfaces
 
-Use fontes Bold verdadeiras em todas as interfaces personalizadas do Tower of Entropy. Renderize cada texto uma vez, sem sombra, contorno artificial ou repetição de glifos para simular negrito. Reuse `ArcaneFont` em HUDs, telas, widgets e indicadores novos.
+Use a fonte padrão nativa do Minecraft (`minecraft:default`) em toda a UI personalizada do Tower of Entropy para consistência visual com as tooltips. Reuse `ArcaneFont` em HUDs, telas, widgets e indicadores novos (mantendo os arquivos de fonte antigos preservados caso seja necessário reverter).
+
+Exceção aprovada: em títulos e indicadores exibidos diretamente sobre o mundo/HUD sem painel de fundo (como títulos de região), é permitido usar um contorno escuro fino de 4 direções (com `dropShadow = false`, apenas contorno e sem sombra) via `ArcaneFont.drawOutlined(...)` para garantir legibilidade sobre céu claro ou neve. Textos dentro de painéis escuros (inventário, botões e telas) permanecem limpos, sem contorno nem sombra.
 
 Use os algarismos arábicos de 0 a 9 para níveis RPG. Reserve algarismos romanos para usos aprovados explicitamente.
 
 Priorize a legibilidade. Preserve as fontes aprovadas e evite adicionar divisórias, molduras, ornamentos, sombras ou outros elementos decorativos sem solicitação.
+
+## Regra obrigatória de itens com durabilidade
+
+**Nenhum item com durabilidade usado pelo jogador** (vanilla ou do mod — armas, arcos, grimórios, ferramentas, armaduras, `shield`, `quiver`, `mage_scroll` e qualquer item futuro) **pode quebrar ou sumir ao zerar a durabilidade.**
+
+- Ao atingir o limite mínimo (`damageValue = maxDamage - 1`, estado **"Gasto"**), o item permanece no inventário/slot com todo o seu NBT intacto (`TowerGear`, encantamentos, `CustomName`, afixos `Locked`), sofre redução de efetividade centralizada em `DurabilityRules` / `ItemDurability` (`45%` de efetividade quando gasto) e continua elegível para reparo.
+- Todo código novo do mod que aplicar desgaste em itens **deve** chamar `ItemDurability.damageItem(stack, amount, player)` em vez de `ItemStack.hurtAndBreak(...)` diretamente.
+

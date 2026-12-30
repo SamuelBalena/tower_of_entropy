@@ -132,9 +132,8 @@ public final class SwordSweep {
             mark(player,mob.getBoundingBox().getCenter(),CONTACT);
             if (!worn) {
                 worn=true;
-                if (offhandDagger == null) player.getMainHandItem().hurtEnemy(mob,player);
-                else offhandDagger.hurtAndBreak(1, player,
-                        user -> user.broadcastBreakEvent(net.minecraft.world.InteractionHand.OFF_HAND));
+                if (offhandDagger == null) com.towerofentropy.rpg.ItemDurability.damageItem(player.getMainHandItem(), 1, player);
+                else com.towerofentropy.rpg.ItemDurability.damageItem(offhandDagger, 1, player);
                 player.serverLevel().playSound(null,mob.blockPosition(),net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,
                         net.minecraft.sounds.SoundSource.PLAYERS,1,1);
             }
