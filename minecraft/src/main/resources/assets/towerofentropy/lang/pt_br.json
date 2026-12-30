@@ -638,5 +638,9 @@
   "toe.quests.no_story": "Nenhuma missão de história ativa.",
   "toe.gear.stat.durability_suffix": "% (evitar desgaste)",
   "toe.gear.base_physical_damage": "Dano Físico Base: %s",
-  "toe.gear.base_magic_damage": "Dano Mágico Base: %s"
+  "toe.gear.base_magic_damage": "Dano Mágico Base: %s",
+  "toe.menu.title": "Tower of Entropy",
+  "toe.menu.multiplayer_soon": "Multijogador do mod em breve (lista de servidores disponível)",
+  "toe.menu.footer_brand": "Tower of Entropy",
+  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge"
 }

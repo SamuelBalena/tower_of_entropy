@@ -638,5 +638,9 @@
   "toe.quests.no_story": "No active story quests.",
   "toe.gear.stat.durability_suffix": "% (avoid wear)",
   "toe.gear.base_physical_damage": "Base Physical Damage: %s",
-  "toe.gear.base_magic_damage": "Base Magic Damage: %s"
+  "toe.gear.base_magic_damage": "Base Magic Damage: %s",
+  "toe.menu.title": "Tower of Entropy",
+  "toe.menu.multiplayer_soon": "Mod multiplayer coming soon (server list available)",
+  "toe.menu.footer_brand": "Tower of Entropy",
+  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge"
 }
