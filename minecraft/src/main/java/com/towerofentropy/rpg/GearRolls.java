@@ -434,6 +434,26 @@ public final class GearRolls {
 
         lines.add(Component.translatable("toe.gear.rank." + rank.key()).withStyle(style -> style.withColor(rank.color)));
         lines.add(Component.translatable("toe.gear.quality", data.getInt("Quality")));
+
+        // Base weapon damage line (integer, reflects item quality/rank and current durability efficiency)
+        double eff = ItemDurability.stackEfficiency(stack);
+        double baseMult = base(stack) * eff;
+        if (stack.is(ClassArsenal.GRIMOIRE.get())) {
+            long dmg = Math.max(1, Math.round(6.0 * baseMult));
+            lines.add(Component.translatable("toe.gear.base_magic_damage", dmg).withStyle(style -> style.withColor(0xFFB388FF)));
+        } else if (stack.getItem() instanceof ProjectileWeaponItem) {
+            long dmg = Math.max(1, Math.round(6.09 * baseMult));
+            lines.add(Component.translatable("toe.gear.base_physical_damage", dmg).withStyle(style -> style.withColor(0xFFEAD9B7)));
+        } else if (stack.getItem() instanceof SwordItem || stack.getItem() instanceof TridentItem || WeaponTags.isEquippedWeapon(stack)) {
+            double attrDmg = 1.0;
+            for (var mod : stack.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
+                    .get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+                attrDmg += mod.getAmount();
+            }
+            long dmg = Math.max(1, Math.round(attrDmg * baseMult));
+            lines.add(Component.translatable("toe.gear.base_physical_damage", dmg).withStyle(style -> style.withColor(0xFFEAD9B7)));
+        }
+
         for (var tag : affixes) {
             if (!(tag instanceof CompoundTag affix)) continue;
             String statName = affix.getString("Stat");
@@ -445,9 +465,14 @@ public final class GearRolls {
             int tier = affix.getInt("Tier");
             boolean locked = affix.getBoolean("Locked");
             String amount = GearRules.formatAffixAmount(affix.getDouble("Value") * (percent ? 100 : 1));
-            String suffix = statKey.equals("durability") ? "% (evitar desgaste)" : (percent ? "%" : "");
             int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
-            var line = Component.literal("+" + amount + suffix + " ")
+            var line = Component.literal("+" + amount);
+            if (statKey.equals("durability")) {
+                line.append(Component.translatable("toe.gear.stat.durability_suffix"));
+            } else if (percent) {
+                line.append(Component.literal("%"));
+            }
+            line.append(Component.literal(" "))
                     .append(Component.translatable("toe.gear.stat." + statKey))
                     .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor)));
             if (locked) {

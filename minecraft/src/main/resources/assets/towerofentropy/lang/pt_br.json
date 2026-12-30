@@ -474,10 +474,10 @@
   "toe.gear.stat.physical_pen": "Penetração física",
   "toe.gear.stat.elemental_pen": "Penetração elemental",
   "toe.gear.stat.luck": "Sorte",
-  "toe.gear.stat.fire": "Fogo",
-  "toe.gear.stat.ice": "Gelo",
-  "toe.gear.stat.lightning": "Raio",
-  "toe.gear.stat.necrotic": "Necrótico",
+  "toe.gear.stat.fire": "dano de fogo",
+  "toe.gear.stat.ice": "dano de gelo",
+  "toe.gear.stat.lightning": "dano de raio",
+  "toe.gear.stat.necrotic": "dano necrótico",
   "toe.gear.stat.venom": "Veneno",
   "toe.gear.stat.bleed": "Sangramento",
   "toe.gear.stat.attack_speed": "Velocidade de ataque",
@@ -635,5 +635,8 @@
   "toe.quests.boss_defeated": "Guardião derrotado!",
   "toe.quests.no_dungeon": "Nenhuma dungeon ativa no momento.",
   "toe.quests.character_section": "Missões do Personagem",
-  "toe.quests.no_story": "Nenhuma missão de história ativa."
+  "toe.quests.no_story": "Nenhuma missão de história ativa.",
+  "toe.gear.stat.durability_suffix": "% (evitar desgaste)",
+  "toe.gear.base_physical_damage": "Dano Físico Base: %s",
+  "toe.gear.base_magic_damage": "Dano Mágico Base: %s"
 }

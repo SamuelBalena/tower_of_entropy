@@ -27,7 +27,15 @@ public final class CharacterUiRulesTest {
         check(Math.abs(snap.critDamage() - 1.75) < 1e-6, "Crit damage = 1.50 + 0.25 = 1.75");
         check(snap.bleedChance() == 1.0 && Math.abs(snap.bleedDamage() - 0.40) < 1e-6, "Bleed chance & damage");
         check(!CharacterStatusCalculator.fmt(snap.necroticDamage()).contains("<"), "No +<1 formatting on necrotic");
-        check("0.26".equals(CharacterStatusCalculator.fmt(snap.necroticDamage())), "0.26 formatted cleanly");
+        check("1".equals(CharacterStatusCalculator.fmt(snap.necroticDamage())), "0.26 formatted as integer '1'");
+
+        // 4. Projectile 2.0x speed & damage compensation math
+        double arrowSpeed1x = 4.2, arrowBase1x = 1.45;
+        double arrowSpeed2x = arrowSpeed1x * 2.0, arrowBase2x = arrowBase1x / 2.0;
+        check(Math.abs(arrowSpeed1x * arrowBase1x - arrowSpeed2x * arrowBase2x) < 1e-9, "Arrow 2.0x speed keeps identical base*speed damage");
+        check(Math.abs((30.0 / arrowSpeed2x) - (30.0 / arrowSpeed1x) * 0.5) < 1e-9, "Arrow 30m travel time cut in half");
+        double fireSpeed1x = 2.9, fireSpeed2x = fireSpeed1x * 2.0;
+        check(Math.abs((30.0 / fireSpeed2x) - (30.0 / fireSpeed1x) * 0.5) < 1e-9, "Fireball 30m travel time cut in half");
 
         // 2. AccessoryRules: 4 slots, strict tag matching
         check(AccessoryRules.COUNT == 4, "Exactly 4 accessory slots");

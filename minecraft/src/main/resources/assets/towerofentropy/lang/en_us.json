@@ -474,10 +474,10 @@
   "toe.gear.stat.physical_pen": "physical penetration",
   "toe.gear.stat.elemental_pen": "elemental penetration",
   "toe.gear.stat.luck": "luck",
-  "toe.gear.stat.fire": "fire",
-  "toe.gear.stat.ice": "ice",
-  "toe.gear.stat.lightning": "lightning",
-  "toe.gear.stat.necrotic": "necrotic",
+  "toe.gear.stat.fire": "fire damage",
+  "toe.gear.stat.ice": "cold damage",
+  "toe.gear.stat.lightning": "lightning damage",
+  "toe.gear.stat.necrotic": "necrotic damage",
   "toe.gear.stat.venom": "venom",
   "toe.gear.stat.bleed": "bleed",
   "toe.gear.stat.attack_speed": "attack speed",
@@ -635,5 +635,8 @@
   "toe.quests.boss_defeated": "Guardian defeated!",
   "toe.quests.no_dungeon": "No active dungeon right now.",
   "toe.quests.character_section": "Character Quests",
-  "toe.quests.no_story": "No active story quests."
+  "toe.quests.no_story": "No active story quests.",
+  "toe.gear.stat.durability_suffix": "% (avoid wear)",
+  "toe.gear.base_physical_damage": "Base Physical Damage: %s",
+  "toe.gear.base_magic_damage": "Base Magic Damage: %s"
 }

@@ -31,6 +31,10 @@ import net.minecraft.world.phys.EntityHitResult;
 
 @Mod.EventBusSubscriber(modid="towerofentropy")
 public final class RpgBow {
+    // Centralized player-only projectile speed multipliers (does NOT affect mobs; arrow baseDamage is compensated 1/mult)
+    public static final double PLAYER_ARROW_SPEED_MULTIPLIER = 2.0;
+    public static final double PLAYER_FIREBALL_SPEED_MULTIPLIER = 2.0;
+
     private record Shot(ItemStack weapon, net.minecraft.server.level.ServerLevel level, long start, boolean fire,
                         int windup,int duration) {}
     private record Aim(ItemStack bow, net.minecraft.server.level.ServerLevel level,long start) {}
@@ -203,7 +207,7 @@ public final class RpgBow {
             var arrow = new Arrow(shot.level(), player);
             int power = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
                     net.minecraft.world.item.enchantment.Enchantments.POWER_ARROWS, shot.weapon());
-            arrow.setBaseDamage(1.45 + (power > 0 ? (power * .5 + .5) / 4.2 : 0));
+            arrow.setBaseDamage((1.45 + (power > 0 ? (power * .5 + .5) / 4.2 : 0)) / PLAYER_ARROW_SPEED_MULTIPLIER);
             int punch = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
                     net.minecraft.world.item.enchantment.Enchantments.PUNCH_ARROWS, shot.weapon());
             arrow.setKnockback(punch);
@@ -216,7 +220,8 @@ public final class RpgBow {
             projectile = arrow;
         }
         projectile.getPersistentData().putDouble("TowerGearBase",GearRolls.base(shot.weapon()));
-        float speed =(shot.fire()?2.9f:4.2f)*(float)(1+Math.min(.35,GearRolls.value(shot.weapon(),GearRolls.Stat.PROJECTILE)));
+        double speedMult = shot.fire() ? PLAYER_FIREBALL_SPEED_MULTIPLIER : PLAYER_ARROW_SPEED_MULTIPLIER;
+        float speed = (float) ((shot.fire() ? 2.9 : 4.2) * speedMult * (1 + Math.min(.35, GearRolls.value(shot.weapon(), GearRolls.Stat.PROJECTILE))));
         com.towerofentropy.combat.BowAim.shootQuick(projectile, player, speed);
         if (!shot.level().addFreshEntity(projectile)) return false;
         FLIGHTS.add(projectile);
