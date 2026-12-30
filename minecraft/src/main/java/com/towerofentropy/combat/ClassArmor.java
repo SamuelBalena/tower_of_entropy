@@ -76,8 +76,8 @@ public final class ClassArmor {
 
         @Override
         public @Nullable String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-            // 3D voxel geometry is rendered by R3Armor3D; return vanilla empty-safe fallback if vanilla layer queries.
-            return "minecraft:textures/models/armor/iron_layer_" + (slot == EquipmentSlot.LEGS ? "2" : "1") + ".png";
+            // 3D voxel geometry is rendered by R3Armor3D; never fall back to vanilla iron armor texture.
+            return "towerofentropy:textures/models/armor/empty_layer.png";
         }
     }
 

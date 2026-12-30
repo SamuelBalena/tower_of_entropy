@@ -105,6 +105,7 @@ public final class VisualContext {
    var animation=used.getUseAnimation();
    if(animation!=UseAnim.EAT&&animation!=UseAnim.DRINK&&animation!=UseAnim.NONE)return true;
   }
-  return p.isCrouching()&&HorizontalLocomotion.MOTION.directionalFallback()&&ClientSwingPose.clip(p)==null;
+  // Stay in R3 for crouching in all directions (including crouch + backward / strafe -> crouch_move).
+  return false;
  }
 }

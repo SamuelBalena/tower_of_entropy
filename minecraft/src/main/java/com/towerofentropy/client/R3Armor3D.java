@@ -17,35 +17,40 @@ import org.joml.Matrix4f;
 /**
  * Renders 3D voxel armor parts split per sub-bone directly on the R3 player rig joints.
  *
- * R3 GLB joint space (under PlayerRendererR3's root ps.scale(-0.9375, 0.9375, 0.9375)):
+ * Coordinate contract (under PlayerRendererR3's root ps.scale(-0.9375, 0.9375, 0.9375)):
+ * - Applying pose.scale(-1, 1, 1) cancels the negative root determinant so ItemRenderer keeps positive
+ *   winding (no OpenGL backface culling), and negates model-local X.
+ * - export_armor_parts.js pre-mirrors X around 8 (and swaps east/west + horizontal UVs) so that
+ *   scale(-1, 1, 1) maps every armor cube back to its exact glTF bone-local (+X, +Y, +Z) coordinates.
  * - "pelvis" (Y=12px) and "waist" (Y=18px) have rest rotation = identity (+Y up).
- *   Applying scale(-1, 1, 1) restores positive determinant (+1) and maps Blockbench (+X, +Y, -Z) -> Player (+X, +Y, -Z).
- * - "1" (torso Y=24px), "0" (head Y=24px), "2"/"102" (left arm/forearm), "3"/"103" (right arm/forearm),
- *   "4"/"104" (left leg/shin), "5"/"105" (right leg/shin) inherit rest rotation = RotX(180°).
- *   Applying scale(-1, 1, 1) + RotX(180°) restores positive determinant (+1) and maps Blockbench (+X, +Y, -Z) -> Player (+X, +Y, -Z).
+ * - "1" (torso), "0" (head), "2"/"102" (left arm/forearm), "3"/"103" (right arm/forearm),
+ *   "4"/"104" (left leg/shin), "5"/"105" (right leg/shin) have rest rotation = RotX(180°);
+ *   flipX180 applies RotX(180°) to cancel that rest rotation.
  */
 final class R3Armor3D {
-    private record BoneBinding(String suffix, String joint, boolean flipX180, float ox, float oy, float oz) {}
+    private record BoneBinding(String suffix, String joint, boolean flipX180, float scale) {}
 
     private static final BoneBinding[] HEAD_PARTS = {
-            new BoneBinding("head", "0", true, 0f, 0f, 0f)
+            new BoneBinding("head", "0", true, 1.06f)
     };
     private static final BoneBinding[] CHEST_PARTS = {
-            new BoneBinding("body_upper", "1", true, 0f, 0f, 0f),
-            new BoneBinding("body_lower", "pelvis", false, 0f, 0f, 0f),
-            new BoneBinding("right_arm_upper", "3", true, 0f, 0f, 0f),
-            new BoneBinding("right_arm_lower", "103", true, 0f, 0f, 0f),
-            new BoneBinding("left_arm_upper", "2", true, 0f, 0f, 0f),
-            new BoneBinding("left_arm_lower", "102", true, 0f, 0f, 0f)
+            new BoneBinding("body_upper", "1", true, 1.05f),
+            new BoneBinding("body_lower", "pelvis", false, 1.05f),
+            new BoneBinding("right_arm_upper", "3", true, 1.05f),
+            new BoneBinding("right_arm_lower", "103", true, 1.05f),
+            new BoneBinding("left_arm_upper", "2", true, 1.05f),
+            new BoneBinding("left_arm_lower", "102", true, 1.05f)
     };
     private static final BoneBinding[] LEGS_PARTS = {
-            new BoneBinding("waist", "pelvis", false, 0f, 0f, 0f),
-            new BoneBinding("right_leg_upper", "5", true, 0f, 0f, 0f),
-            new BoneBinding("left_leg_upper", "4", true, 0f, 0f, 0f)
+            new BoneBinding("waist", "pelvis", false, 1.05f),
+            new BoneBinding("right_leg_upper", "5", true, 1.05f),
+            new BoneBinding("right_leg_lower", "105", true, 1.05f),
+            new BoneBinding("left_leg_upper", "4", true, 1.05f),
+            new BoneBinding("left_leg_lower", "104", true, 1.05f)
     };
     private static final BoneBinding[] FEET_PARTS = {
-            new BoneBinding("right_leg_lower", "105", true, 0f, 0f, 0f),
-            new BoneBinding("left_leg_lower", "104", true, 0f, 0f, 0f)
+            new BoneBinding("right_leg_lower", "105", true, 1.05f),
+            new BoneBinding("left_leg_lower", "104", true, 1.05f)
     };
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -81,12 +86,9 @@ final class R3Armor3D {
                 pose.pushPose();
                 try {
                     pose.mulPoseMatrix(globals[nodeIndex]);
-                    pose.scale(-1f, 1f, 1f); // Cancels root ps.scale(-0.9375, ...) -> total det = +1 (no backface culling).
+                    pose.scale(-b.scale, b.scale, b.scale); // Cancels root ps.scale(-0.9375, ...) -> total det = +1, with skin outer-layer clearance.
                     if (b.flipX180) {
                         pose.mulPose(Axis.XP.rotationDegrees(180f)); // Cancels R3 joint rest RotX(180°).
-                    }
-                    if (b.ox != 0f || b.oy != 0f || b.oz != 0f) {
-                        pose.translate(b.ox, b.oy, b.oz);
                     }
                     pose.last().pose().normal(pose.last().normal());
                     var model = modelManager.getModel(new ResourceLocation("towerofentropy", "item/armor/" + modelId + "_" + b.suffix));
