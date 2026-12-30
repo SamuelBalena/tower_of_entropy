@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +43,63 @@ public final class StarterKitCommand {
                                 .executes(ctx -> giveStarterKit(
                                         ctx.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(ctx, "class")))))));
+
+        event.getDispatcher().register(Commands.literal("toe").then(Commands.literal("class")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("class", StringArgumentType.word())
+                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(List.of("warrior", "archer", "mage"), b))
+                        .executes(ctx -> switchClass(
+                                ctx.getSource().getPlayerOrException(),
+                                StringArgumentType.getString(ctx, "class"), false))
+                        .then(Commands.literal("equip")
+                                .executes(ctx -> switchClass(
+                                        ctx.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(ctx, "class"), true))))));
+    }
+
+    private static int switchClass(ServerPlayer player, String classArg, boolean equipArmor) {
+        String key = classArg.toLowerCase(Locale.ROOT);
+        RpgData.Role target = switch (key) {
+            case "warrior" -> RpgData.Role.WARRIOR;
+            case "archer" -> RpgData.Role.ARCHER;
+            case "mage" -> RpgData.Role.MAGE;
+            default -> null;
+        };
+        if (target == null) {
+            player.sendSystemMessage(Component.literal("§cClasse inválida. Use: /toe class <warrior|archer|mage> [equip]"));
+            return 0;
+        }
+        var data = RpgData.data(player);
+        data.putString("role", target.name());
+        RpgData.updateNatural(data);
+        RpgData.resetResources(data);
+        RpgNetwork.sync(player);
+        CharacterUiNetwork.syncStatus(player);
+
+        if (equipArmor) {
+            Item[] armorSet = switch (target) {
+                case WARRIOR -> new Item[]{ClassArmor.WARRIOR_HELMET.get(), ClassArmor.WARRIOR_CHESTPLATE.get(),
+                        ClassArmor.WARRIOR_LEGGINGS.get(), ClassArmor.WARRIOR_BOOTS.get()};
+                case ARCHER -> new Item[]{ClassArmor.ARCHER_HOOD.get(), ClassArmor.ARCHER_CHESTPLATE.get(),
+                        ClassArmor.ARCHER_LEGGINGS.get(), ClassArmor.ARCHER_BOOTS.get()};
+                case MAGE -> new Item[]{ClassArmor.MAGE_HAT.get(), ClassArmor.MAGE_CHESTPLATE.get(),
+                        ClassArmor.MAGE_LEGGINGS.get(), ClassArmor.MAGE_BOOTS.get()};
+            };
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            for (int i = 0; i < slots.length; i++) {
+                ItemStack prev = player.getItemBySlot(slots[i]).copy();
+                player.setItemSlot(slots[i], cleanGear(armorSet[i]));
+                if (!prev.isEmpty() && !player.getInventory().add(prev)) {
+                    var drop = player.drop(prev, false);
+                    if (drop != null) drop.setNoPickUpDelay();
+                }
+            }
+            player.inventoryMenu.broadcastChanges();
+            player.sendSystemMessage(Component.literal("§aClasse alterada para §e" + key + "§a e armadura equipada (itens anteriores preservados no inventário)."));
+        } else {
+            player.sendSystemMessage(Component.literal("§aClasse alterada para §e" + key + "§a. Use §e/toe class " + key + " equip§a para vestir a armadura da classe."));
+        }
+        return 1;
     }
 
     private static int giveStarterKit(ServerPlayer player, String classArg) {
