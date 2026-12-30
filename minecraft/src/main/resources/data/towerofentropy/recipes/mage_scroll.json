@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "PPP",
+    " T "
+  ],
+  "key": {
+    "T": { "item": "minecraft:stick" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "item": "towerofentropy:mage_scroll",
+    "count": 1
+  }
+}
