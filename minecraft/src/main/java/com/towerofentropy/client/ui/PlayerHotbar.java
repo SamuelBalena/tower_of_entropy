@@ -17,8 +17,7 @@ final class PlayerHotbar {
 
     void render(Minecraft mc, ArcaneGraphics art, HudData data, float partialTick) {
         LocalPlayer player = data.player;
-        ArcaneSkin.inset(art.gui, OFFSET + 2, 5, HOTBAR - 4, 26);
-        ArcaneSkin.Sprite.HOTBAR_RAIL.draw(art.gui, OFFSET - 8, 5, HOTBAR + 16, 26);
+        ArcaneGraphics.gothicHotbar(art.gui, OFFSET - 4, 4, HOTBAR + 8, 28, 1f);
         boolean jumping = player.jumpableVehicle() != null;
         if (jumping) art.bar(OFFSET + 8, -5, HOTBAR - 16, player.getJumpRidingScale(), 0, AMBER);
 

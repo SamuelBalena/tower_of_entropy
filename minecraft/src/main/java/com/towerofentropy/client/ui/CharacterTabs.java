@@ -55,26 +55,38 @@ public final class CharacterTabs {
             int tabW = widths[i];
             boolean isActive = tab == active;
             boolean hovered = mouseX >= x && mouseX < x + tabW && mouseY >= y && mouseY < y + BAR_HEIGHT;
-            int bg = isActive ? 0xF2241C16 : (hovered ? 0xEA1E1813 : 0xDE171310);
-            int border = isActive ? 0xFFC2A578 : (hovered ? 0xFFA68B63 : 0xFF857052);
-            gui.fill(x, y, x + tabW, y + BAR_HEIGHT, bg);
-            gui.fill(x, y, x + tabW, y + 1, border);
-            gui.fill(x, y + BAR_HEIGHT - 1, x + tabW, y + BAR_HEIGHT, isActive ? 0xFF241C16 : border);
-            gui.fill(x, y, x + 1, y + BAR_HEIGHT, border);
-            gui.fill(x + tabW - 1, y, x + tabW, y + BAR_HEIGHT, border);
+            int ty0 = isActive ? y - 1 : y;
+            int th = isActive ? BAR_HEIGHT + 2 : BAR_HEIGHT;
+
+            int bg = isActive ? ArcaneTheme.PANEL : (hovered ? ArcaneTheme.BUTTON_HOVER : ArcaneTheme.SLATE_DARK);
+            int outer = isActive ? ArcaneTheme.SILVER_ACCENT : (hovered ? ArcaneTheme.BRONZE_HOVER : ArcaneTheme.IRON_MID);
+            int inner = isActive ? ArcaneTheme.IRON_LIGHT : ArcaneTheme.IRON_DARK;
+
+            // Arched forged-iron tab (stepped 1px top corners, seamless bottom on active tab)
+            gui.fill(x + 2, ty0, x + tabW - 2, ty0 + th, ArcaneTheme.DEEP);
+            gui.fill(x + 1, ty0 + 1, x + tabW - 1, ty0 + th, ArcaneTheme.DEEP);
+            gui.fill(x, ty0 + 2, x + tabW, ty0 + th, ArcaneTheme.DEEP);
+
+            gui.fill(x + 2, ty0 + 1, x + tabW - 2, ty0 + th, outer);
+            gui.fill(x + 1, ty0 + 2, x + tabW - 1, ty0 + th, outer);
+            gui.fill(x + 2, ty0 + 2, x + tabW - 2, ty0 + th - (isActive ? 0 : 1), bg);
+            gui.fill(x + 2, ty0 + 2, x + tabW - 2, ty0 + 3, inner);
+            if (!isActive) {
+                gui.fill(x, ty0 + th - 1, x + tabW, ty0 + th, ArcaneTheme.IRON_MID);
+            }
 
             Component label = Component.translatable(tab.langKey);
             int rawW = font.width(label);
             float scale = Math.min(1.0f, (tabW - 8f) / Math.max(1, rawW));
             scale = Math.max(0.68f, scale);
-            int color = isActive ? 0xFFF4E6C8 : (hovered ? 0xFFEAD9B7 : 0xFFB8A990);
+            int color = isActive ? ArcaneTheme.IVORY : (hovered ? ArcaneTheme.SILVER_ACCENT : ArcaneTheme.MUTED);
             int cx = x + tabW / 2;
-            int ty = y + (BAR_HEIGHT - Math.round(8 * scale)) / 2;
+            int textY = ty0 + (th - Math.round(8 * scale)) / 2;
             if (scale >= 0.999f) {
-                gui.drawString(font, label, cx - rawW / 2, ty, color, false);
+                gui.drawString(font, label, cx - rawW / 2, textY, color, false);
             } else {
                 gui.pose().pushPose();
-                gui.pose().translate(cx, ty, 0);
+                gui.pose().translate(cx, textY, 0);
                 gui.pose().scale(scale, scale, 1.0f);
                 gui.drawString(font, label, -rawW / 2, 0, color, false);
                 gui.pose().popPose();

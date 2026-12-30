@@ -224,16 +224,21 @@ public final class ArcaneInventory extends InventoryScreen {
     protected void renderBg(GuiGraphics gui,float partialTick,int mouseX,int mouseY) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        var art = new ArcaneGraphics(gui,1);
-        art.panel(leftPos+1,topPos+1,WIDTH-2,HEIGHT-2);
-        INVENTORY_RAIL.draw(gui,leftPos-1,topPos-6,WIDTH+2,HEIGHT+7);
-        // Clean 2-column layout: Left = Equipment/Portrait/Accessories, Right = Inventory + Hotbar
-        ArcaneSkin.inset(gui,leftPos+10,topPos+10,136,175);
-        ArcaneSkin.inset(gui,leftPos+150,topPos+10,188,175);
-        ArcaneSkin.inset(gui,leftPos+44,topPos+16,64,94);
-        PORTRAIT_RAIL.draw(gui,leftPos+44,topPos+16,64,94);
-        line(gui,18,138,118);
-        line(gui,160,328,124);
+        // Gothic dark-slate inventory panel with double forged-iron frame, corner brackets & top runic heraldry
+        ArcaneGraphics.gothicPanel(gui, leftPos + 1, topPos + 1, WIDTH - 2, HEIGHT - 2, 1);
+
+        // Left & right dark-slate subpanels separated by a forged-iron vertical divider
+        ArcaneGraphics.surface(gui, leftPos + 10, topPos + 10, 136, 175, SLATE_DARK, IRON_DARK, 1);
+        ArcaneGraphics.surface(gui, leftPos + 150, topPos + 10, 188, 175, SLATE_DARK, IRON_DARK, 1);
+        // Central forged-iron vertical bar + diamond medallion
+        gui.fill(leftPos + 147, topPos + 10, leftPos + 149, topPos + 185, IRON_MID);
+        gui.fill(leftPos + 146, topPos + 96, leftPos + 150, topPos + 100, BRONZE_RIVET);
+        gui.fill(leftPos + 147, topPos + 97, leftPos + 149, topPos + 99, SILVER_ACCENT);
+
+        // Arched gothic stone & iron niche for the 3D player model
+        ArcaneGraphics.gothicNiche(gui, leftPos + 44, topPos + 16, 64, 94, 1);
+        line(gui, 18, 138, 118);
+        line(gui, 160, 328, 124);
         var player = minecraft.player;
         int selected = player == null ? -1 : 36+player.getInventory().selected;
         for (Slot slot : menu.slots) {
@@ -280,8 +285,11 @@ public final class ArcaneInventory extends InventoryScreen {
     }
 
     private void line(GuiGraphics gui,int x,int end,int y) {
-        gui.hLine(leftPos+x,leftPos+end,topPos+y,ArcaneTheme.SEPARATOR);
-        COMPASS_CENTER.draw(gui,leftPos+(x+end)/2-3,topPos+y-3,6,6);
+        gui.hLine(leftPos+x,leftPos+end,topPos+y,IRON_MID);
+        int mid = leftPos + (x + end) / 2;
+        gui.fill(mid - 2, topPos + y - 2, mid + 3, topPos + y + 3, IRON_DARK);
+        gui.fill(mid - 1, topPos + y - 1, mid + 2, topPos + y + 2, BRONZE_RIVET);
+        gui.fill(mid, topPos + y, mid + 1, topPos + y + 1, SILVER_ACCENT);
     }
 
     @Override
@@ -326,7 +334,7 @@ public final class ArcaneInventory extends InventoryScreen {
     }
 
     private void heading(GuiGraphics gui,Component text,int x,int y) {
-        ArcaneSkin.centerText(gui,font,text,x,y,GOLD);
+        ArcaneSkin.centerText(gui,font,text,x,y,IVORY);
     }
 
     private void stat(GuiGraphics gui,ArcaneSkin.Sprite icon,String key,String value,int y) {
