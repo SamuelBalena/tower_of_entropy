@@ -301,6 +301,33 @@ public final class TowerRunRules {
         return out;
     }
 
+    /** Bonus orb drops per boss chest tier (separate from ore/gear rolls, easy to tune). */
+    public static final String[] ORB_TYPES = {
+            "transmutation", "augmentation", "regal", "alchemy", "exalted", "chaos", "annulment"
+    };
+
+    public static List<String> rollOrbDrops(int tier, Random random) {
+        int t = Math.max(0, Math.min(3, tier));
+        int count = switch (t) {
+            case 0 -> random.nextInt(2);     // 0..1 orb (Level I)
+            case 1 -> 1 + random.nextInt(2); // 1..2 orbs (80% I, 20% II)
+            case 2 -> 2;                     // 2 orbs (70% II, 30% III)
+            default -> 2 + random.nextInt(2);// 2..3 orbs (55% II, 45% III)
+        };
+        List<String> out = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            String type = ORB_TYPES[random.nextInt(ORB_TYPES.length)];
+            String lvl = switch (t) {
+                case 0 -> "i";
+                case 1 -> random.nextDouble() < 0.80 ? "i" : "ii";
+                case 2 -> random.nextDouble() < 0.70 ? "ii" : "iii";
+                default -> random.nextDouble() < 0.55 ? "ii" : "iii";
+            };
+            out.add("towerofentropy:orb_" + type + "_" + lvl);
+        }
+        return out;
+    }
+
     private static LootRoll pickWeighted(List<LootEntry> pool, int tier, Random random) {
         int total = 0;
         for (var e : pool) total += e.tierWeights()[tier];

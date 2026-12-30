@@ -438,12 +438,17 @@ public final class GearRolls {
                 percent = Stat.valueOf(statName).percent;
             } catch (IllegalArgumentException ignored) {}
             int tier = affix.getInt("Tier");
+            boolean locked = affix.getBoolean("Locked");
             String amount = com.towerofentropy.client.ui.AttributeDisplay.modifier(affix.getDouble("Value") * (percent ? 100 : 1));
             String suffix = statKey.equals("durability") ? "% (evitar desgaste)" : (percent ? "%" : "");
             int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
-            lines.add(Component.literal("+" + amount + suffix + " ")
+            var line = Component.literal("+" + amount + suffix + " ")
                     .append(Component.translatable("toe.gear.stat." + statKey))
-                    .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor))));
+                    .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor)));
+            if (locked) {
+                line.append(Component.literal(" [Fixo]").withStyle(style -> style.withColor(0xFF7CE8E8)));
+            }
+            lines.add(line);
         }
     }
 }

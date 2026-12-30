@@ -68,6 +68,12 @@ final class TowerLootChest {
                 }
                 chest.setItem(slots.get(slotCursor++), stack);
             }
+            for (String orbId : TowerRunRules.rollOrbDrops(tier, random)) {
+                if (slotCursor >= slots.size()) break;
+                Item orbItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation(orbId));
+                if (orbItem == null || orbItem == Items.AIR) continue;
+                chest.setItem(slots.get(slotCursor++), new ItemStack(orbItem, 1));
+            }
             chest.setChanged();
         }
         return target;
