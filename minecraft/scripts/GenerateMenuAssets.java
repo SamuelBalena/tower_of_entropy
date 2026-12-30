@@ -56,9 +56,9 @@ public final class GenerateMenuAssets {
         gm.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 
         String fontName = pickDarkFantasySerifFont();
-        var nobleTransform = java.awt.geom.AffineTransform.getScaleInstance(0.92, 1.12);
-        Font mainFont = new Font(fontName, Font.PLAIN, 54).deriveFont(nobleTransform);
-        Font smallFont = new Font(fontName, Font.PLAIN, 34).deriveFont(nobleTransform);
+        var unifiedTransform = java.awt.geom.AffineTransform.getScaleInstance(0.95, 1.06);
+        Font mainFont = new Font(fontName, Font.PLAIN, 54).deriveFont(unifiedTransform);
+        Font smallFont = new Font(fontName, Font.PLAIN, 34).deriveFont(unifiedTransform);
 
         String leftWord = "TOWER";
         String midWord = "OF";
@@ -107,21 +107,12 @@ public final class GenerateMenuAssets {
         }
         g.dispose();
 
-        // 2. Smooth noble metallic gradient: #EFE6D5 (top) -> #C6B28E (mid) -> #7C6D56 (bottom), clean intact strokes
+        // 2. Smooth pale-parchment -> aged-bronze gradient: #F2E9D8 (top) -> #C6B28E (bottom), clean intact strokes
         for (int y = 1; y < h - 1; y++) {
             float gy = Math.max(0.0f, Math.min(1.0f, (y - 36.0f) / 56.0f));
-            int baseR, baseG, baseB;
-            if (gy < 0.55f) {
-                float t = gy / 0.55f;
-                baseR = (int) (239 + (198 - 239) * t);
-                baseG = (int) (230 + (178 - 230) * t);
-                baseB = (int) (213 + (142 - 213) * t);
-            } else {
-                float t = (gy - 0.55f) / 0.45f;
-                baseR = (int) (198 + (124 - 198) * t);
-                baseG = (int) (178 + (109 - 178) * t);
-                baseB = (int) (142 + (86 - 142) * t);
-            }
+            int baseR = (int) (242 + (198 - 242) * gy);
+            int baseG = (int) (233 + (178 - 233) * gy);
+            int baseB = (int) (216 + (142 - 216) * gy);
             for (int x = 1; x < w - 1; x++) {
                 int a = (glyphMask.getRGB(x, y) >>> 24) & 0xFF;
                 if (a < 10) continue;
