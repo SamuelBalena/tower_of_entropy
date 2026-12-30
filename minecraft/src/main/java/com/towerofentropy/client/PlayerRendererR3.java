@@ -229,7 +229,7 @@ public final class PlayerRendererR3 {
             }
             profiler.pop();profilingPose=false;
             displayed=globals;poseNanos+=System.nanoTime()-pipelineStart;
-            skin=player.getSkinTextureLocation();lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
+            skin=SoftSkinCache.resolve(player.getSkinTextureLocation());lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
             if(forcedClip==null&&ClientWallVisual.owns(wanted))lastYaw=ClientWallVisual.yaw();
             if(!VisualContext.PREVIOUS&&(wanted.equals("backward")||wanted.startsWith("strafe_")))lastYaw=player.getYRot();
             if(!PREVIOUS&&!VisualContext.PREVIOUS&&forcedClip==null&&(airSword||wanted.equals("idle")||wanted.equals("walk")||wanted.equals("jog")||wanted.equals("sprint")||wanted.startsWith("jump_")||wanted.startsWith("swim")))
@@ -238,11 +238,18 @@ public final class PlayerRendererR3 {
             if (forcedClip==null && R3ActionPose.tooling()) {
                 lastYaw=ClientGathering.active()?ClientGathering.targetYaw():player.getViewYRot(event.getPartialTick());
             }
+            boolean smoothBusy = ClientRollMotion.busy() || !ClientCombatState.clip().isEmpty() || player.isFallFlying() || R3ActionPose.tooling() || swordBlock;
+            var smooth = SmoothPlayerAnim.sample(player, lastYaw, now / 20.0, smoothBusy);
+            lastYaw = smooth.yaw();
             long start=System.nanoTime();var ps=event.getPoseStack();ps.pushPose();
             Matrix4f lightRoot = EquippedLightSources.needsAttachments(player) ? new Matrix4f(ps.last().pose()).invert() : null;
             try{
                 // glTF is Y-up. Reflect X to preserve the original Minecraft model handedness.
                 ps.mulPose(Axis.YP.rotationDegrees(180-lastYaw));ps.scale(-.9375f,.9375f,.9375f);
+                if (smooth.breathY() != 0f || smooth.leanPitchDeg() != 0f) {
+                    ps.translate(0, smooth.breathY(), 0);
+                    ps.mulPose(Axis.XP.rotationDegrees(smooth.leanPitchDeg()));
+                }
                 if (player.isFallFlying()) {
                     ps.translate(0,.95,0);
                     ps.mulPose(Axis.XP.rotationDegrees(-90-player.getViewXRot(event.getPartialTick())));
