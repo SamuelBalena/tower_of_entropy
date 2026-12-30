@@ -26,9 +26,9 @@ public final class MenuRulesTest {
         }
         check(MenuVideoRules.frameIndex(500, 0, 24) == -1, "0 frames -> -1");
         check(MenuVideoRules.frameIndex(5000, 1, 24) == 0, "1 frame -> 0");
-        check(MenuVideoRules.frameIndex(0, 240, 24) == 0, "t=0 -> frame 0");
-        check(MenuVideoRules.frameIndex(1000, 240, 24) == 24, "t=1s @ 24fps -> frame 24");
-        check(MenuVideoRules.frameIndex(10000, 240, 24) == 0, "t=10s @ 24fps wraps to frame 0");
+        check(MenuVideoRules.frameIndex(0, 192, 24) == 0, "t=0 -> frame 0");
+        check(MenuVideoRules.frameIndex(1000, 192, 24) == 24, "t=1s @ 24fps -> frame 24");
+        check(MenuVideoRules.frameIndex(8000, 192, 24) == 0, "t=8s @ 24fps wraps to frame 0");
 
         // 2. MenuAudioRules: volume clamping, mute at 0, fade-out
         check(MenuAudioRules.effectiveGain(0.0f, 1.0f, 1.0f) == 0.0f, "master=0 mutes audio");
@@ -36,16 +36,16 @@ public final class MenuRulesTest {
         check(MenuAudioRules.effectiveGain(1.0f, 1.0f, 1.0f) > 0.5f && MenuAudioRules.effectiveGain(2.0f, 2.0f, 1.0f) <= 1.0f, "gain clamped <= 1");
         check(MenuAudioRules.fadeOutFactor(0) == 1.0f && MenuAudioRules.fadeOutFactor(MenuAudioRules.FADE_OUT_MS) == 0.0f, "fadeOut 1 -> 0");
 
-        // 3. MenuLayoutRules: centered top/bottom split with >= 28% central gap
+        // 3. MenuLayoutRules: centered horizontal alignment + balanced 8%..18% gap between title and options
         int[][] guiSizes = {{1280, 720}, {1920, 1080}, {640, 360}, {960, 540}, {854, 480}};
         for (int[] gs : guiSizes) {
             var l = MenuLayoutRules.compute(gs[0], gs[1]);
             check(Math.abs(l.logoCenterX() - gs[0] / 2) <= 2, "logo horizontally centered at " + gs[0] + "x" + gs[1]);
             check(Math.abs(l.optionCenterX() - gs[0] / 2) <= 2, "options horizontally centered at " + gs[0] + "x" + gs[1]);
-            check(l.logoY() >= 0 && l.logoY() + l.logoH() <= (int) (gs[1] * 0.30f), "logo in upper band <=30% at " + gs[0] + "x" + gs[1]);
-            check(l.btnY() >= (int) (gs[1] * 0.55f), "options start >=55% at " + gs[0] + "x" + gs[1]);
-            check(l.stackBottom() <= (int) (gs[1] * 0.93f) && l.stackBottom() < l.footerY(), "options end <=93% above footer at " + gs[0] + "x" + gs[1]);
-            check(l.centralGap() >= (int) (gs[1] * 0.28f), "central gap >= 28% at " + gs[0] + "x" + gs[1] + " gap=" + l.centralGap());
+            double gapPct = 100.0 * l.centralGap() / gs[1];
+            check(gapPct >= 8.0 && gapPct <= 18.0, "gap in 8%..18% at " + gs[0] + "x" + gs[1] + " gap=" + gapPct + "%");
+            check(l.logoY() >= 0 && l.stackBottom() <= (int) (gs[1] * 0.90f) && l.stackBottom() < l.footerY(),
+                    "in bounds above footer at " + gs[0] + "x" + gs[1]);
         }
 
         // 4. TowerLoadingRules
@@ -73,7 +73,7 @@ public final class MenuRulesTest {
         check(ch == 2 && sr == 48000 && bits == 16, "WAV is 48kHz 16-bit stereo");
         int dataBytes = wav.length - 44;
         double durSec = (double) dataBytes / (sr * ch * 2);
-        check(durSec >= 9.0 && durSec <= 10.5, "WAV duration ~10s: " + durSec);
+        check(durSec >= 7.4 && durSec <= 8.4, "Trimmed WAV duration ~8s: " + durSec);
         double sumSq = 0;
         int samples = dataBytes / 2;
         for (int i = 0; i < samples; i++) {
@@ -94,8 +94,8 @@ public final class MenuRulesTest {
                 "All menu visual assets exist");
 
         String manifestTxt = Files.readString(manifest).replaceAll("\\s+", "");
-        check(manifestTxt.contains("\"frameCount\":240") && manifestTxt.contains("\"width\":1280") && manifestTxt.contains("\"height\":720"),
-                "manifest has 240 native 1280x720 frames");
+        check(manifestTxt.contains("\"frameCount\":192") && manifestTxt.contains("\"width\":1280") && manifestTxt.contains("\"height\":720"),
+                "manifest has 192 trimmed native 1280x720 frames");
 
         BufferedImage logoImg = ImageIO.read(logo.toFile());
         check(logoImg.getWidth() == 760 && logoImg.getHeight() == 136, "logo is 760x136");

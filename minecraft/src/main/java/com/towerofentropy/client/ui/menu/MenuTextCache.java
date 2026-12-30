@@ -34,7 +34,7 @@ public final class MenuTextCache {
     public static String fontFamily() {
         if (resolvedFont == null) {
             var installed = Set.of(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
-            for (String pref : new String[]{"Sylfaen", "Palatino Linotype", "Constantia", "Times New Roman", "Georgia"}) {
+            for (String pref : new String[]{"Palatino Linotype", "Constantia", "Sylfaen", "Georgia", "Times New Roman"}) {
                 if (installed.contains(pref)) {
                     resolvedFont = pref;
                     break;
@@ -54,8 +54,8 @@ public final class MenuTextCache {
         int supersample = 2;
         int texH = Math.max(24, targetHeightPx * supersample);
         Font font = new Font(fontFamily(), Font.PLAIN, Math.max(16, (int) (texH * 0.56f)))
-                .deriveFont(AffineTransform.getScaleInstance(0.84, 1.14));
-        float tracking = hovered ? 2.4f : 2.0f;
+                .deriveFont(AffineTransform.getScaleInstance(0.95, 1.06));
+        float tracking = hovered ? 2.0f : 1.6f;
 
         BufferedImage probe = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
         Graphics2D pg = probe.createGraphics();
@@ -83,8 +83,8 @@ public final class MenuTextCache {
             drawTracked(g, font, text, startX + o[0], baseY + o[1], tracking);
         }
 
-        // Main letter fill: aged bone-silver normal -> pale warm bone on hover
-        g.setColor(new Color(hovered ? 0xFFF4ECE0 : 0xFFAFA79C, true));
+        // Main letter fill: aged parchment-silver normal -> warm ivory on hover
+        g.setColor(new Color(hovered ? 0xFFF5EBDC : 0xFFB8AEA0, true));
         drawTracked(g, font, text, startX, baseY, tracking);
 
         // Subtle ethereal thin flourish lines on sides when hovered (NO box, NO border!)
