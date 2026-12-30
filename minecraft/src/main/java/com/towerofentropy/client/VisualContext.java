@@ -34,7 +34,8 @@ public final class VisualContext {
  public static String locomotion(){return switch(HorizontalLocomotion.MOTION.state()){case MOVE_BACKWARD->"backward";case STRAFE_LEFT->"strafe_left";case STRAFE_RIGHT->"strafe_right";default->HorizontalLocomotion.MOTION.clip();};}
  public static String selected(){var mc=Minecraft.getInstance();var p=mc.player;if(p==null||PREVIOUS)return null;
   if(p.isDeadOrDying())return "death";
-  if(p.isPassenger()||p.isFallFlying()||p.getAbilities().flying||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return null;
+  if(p.isPassenger()||p.isFallFlying()||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return null;
+  if(p.getAbilities().flying)return HorizontalLocomotion.MOTION.speed()>.025?"jump_loop":"idle";
   if(aquatic(p)){return HorizontalLocomotion.swimMoving()?"swim":"swim_idle";}
   if(age-lastHit<4)return hit;
   String parkour=ClientWallVisual.clip();if(parkour!=null)return parkour;
@@ -96,7 +97,7 @@ public final class VisualContext {
  public static boolean unsupported(){
   var p=Minecraft.getInstance().player;
   if(p==null)return true;
-  if(p.getPose()==Pose.SLEEPING||p.isPassenger()||p.isFallFlying()||p.getAbilities().flying
+  if(p.getPose()==Pose.SLEEPING||p.isPassenger()||p.isFallFlying()
     ||p.isInLava()||p.getPose()==Pose.SWIMMING&&!p.isInWater())return true;
   if(p.isUsingItem()){
    var used=p.getUseItem();
