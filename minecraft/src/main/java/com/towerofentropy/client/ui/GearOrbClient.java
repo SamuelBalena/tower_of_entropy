@@ -228,51 +228,86 @@ public final class GearOrbClient {
         gui.pose().translate(0, 0, 350);
 
         if (armedOrb != null) {
-            // 1. Highlight armed orb slot with glowing border + top-left checkmark
-            int sx = left + armedSlot.x;
-            int sy = top + armedSlot.y;
+            // 1. Highlight armed orb slot using exact screen-space coordinates (respects ArcaneInventory origin/viewScale)
+            int[] rect = slotScreenRect(screen, armedSlot);
+            int sx = rect[0], sy = rect[1], sw = rect[2], sh = rect[3];
             int borderColor = orbHighlightColor(armedOrb);
-            drawSlotOutline(gui, sx - 1, sy - 1, 18, 18, borderColor);
-            gui.fill(sx, sy, sx + 16, sy + 16, (borderColor & 0x00FFFFFF) | 0x26000000);
-            // Small dark badge + bright checkmark in top-left corner (keeps stack count in bottom-right clear)
-            gui.fill(sx, sy, sx + 7, sy + 7, 0xCC171310);
+            drawSlotOutline(gui, sx - 1, sy - 1, sw + 2, sh + 2, borderColor);
+            gui.fill(sx, sy, sx + sw, sy + sh, (borderColor & 0x00FFFFFF) | 0x26000000);
+            // Compact dark badge + bright checkmark inside top-left corner of slot (keeps bottom-right stack count clear)
+            int badge = Math.min(8, Math.max(6, sw / 2));
+            gui.fill(sx, sy, sx + badge, sy + badge, 0xCC171310);
             gui.drawString(font, "✓", sx + 1, sy, 0xFF66FF88, false);
 
-            // 2. Hover preview outline on target slot (green = eligible, red = ineligible)
+            // 2. Hover preview outline on target slot (green = eligible, red = ineligible), clamped to visible screen
             Slot hovered = screen.getSlotUnderMouse();
             if (hovered != null && hovered.index != armedSlot.index && !hovered.getItem().isEmpty()) {
-                boolean valid = !(hovered instanceof ResultSlot)
-                        && GearOrbs.checkEligibility(armedOrb, hovered.getItem()).allowed();
-                int hx = left + hovered.x;
-                int hy = top + hovered.y;
-                int hc = valid ? 0xFF4CD964 : 0xFFE5534B;
-                drawSlotOutline(gui, hx - 1, hy - 1, 18, 18, hc);
-                gui.fill(hx, hy, hx + 16, hy + 16, (hc & 0x00FFFFFF) | 0x24000000);
+                int[] hRect = slotScreenRect(screen, hovered);
+                int hx = hRect[0], hy = hRect[1], hw = hRect[2], hh = hRect[3];
+                if (hx >= 0 && hy >= 0 && hx + hw <= screen.width && hy + hh <= screen.height) {
+                    boolean valid = !(hovered instanceof ResultSlot)
+                            && GearOrbs.checkEligibility(armedOrb, hovered.getItem()).allowed();
+                    int hc = valid ? 0xFF4CD964 : 0xFFE5534B;
+                    drawSlotOutline(gui, hx - 1, hy - 1, hw + 2, hh + 2, hc);
+                    gui.fill(hx, hy, hx + hw, hy + hh, (hc & 0x00FFFFFF) | 0x24000000);
+                }
             }
 
-            // 3. Compact armed status bar above the container
-            Component barText = Component.translatable("toe.orb.armed_bar",
+            // 3. Compact 2-line arcane status box centered at top of screen (never overflows width, clears minimap)
+            Component line1 = Component.translatable("toe.orb.armed_bar_line1",
                     armedStack.getHoverName().getString(), armedStack.getCount());
-            int barW = Math.min(screen.width - 16, font.width(barText) + 14);
-            int barX = Math.max(8, left + (width - barW) / 2);
-            int barY = Math.max(4, top - 16);
-            gui.fill(barX, barY, barX + barW, barY + 13, 0xEB171310);
-            drawSlotOutline(gui, barX, barY, barW, 13, 0xFFC2A578);
-            gui.drawCenteredString(font, barText, barX + barW / 2, barY + 3, 0xFFEAD9B7);
+            Component line2 = Component.translatable("toe.orb.armed_bar_line2");
+            int maxWidth = Math.max(120, screen.width - 24);
+            int rawW = Math.max(font.width(line1), font.width(line2));
+            float textScale = Math.min(1.0f, (maxWidth - 14f) / Math.max(1, rawW));
+            textScale = Math.max(0.70f, textScale);
+            int boxW = Math.min(maxWidth, Math.round(rawW * textScale) + 14);
+            int lineH = Math.max(8, Math.round(9 * textScale));
+            int boxH = lineH * 2 + 7;
+            int boxX = (screen.width - boxW) / 2;
+            int boxY = 6;
+            gui.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xEB171310);
+            drawSlotOutline(gui, boxX, boxY, boxW, boxH, 0xFFC2A578);
+            drawScaledCentered(gui, font, line1, boxX + boxW / 2, boxY + 3, 0xFFEAD9B7, textScale);
+            drawScaledCentered(gui, font, line2, boxX + boxW / 2, boxY + 3 + lineH + 1, 0xFFB8A990, textScale);
         }
 
-        // 4. High-Z toast feedback banner visible inside inventory
+        // 4. High-Z toast feedback banner visible inside inventory (clamped to screen width)
         if (toastTicks > 0 && !toastText.getString().isEmpty()) {
-            int tw = Math.min(screen.width - 16, font.width(toastText) + 18);
-            int tx = Math.max(8, left + (width - tw) / 2);
-            int ty = Math.max(armedOrb != null ? 20 : 6, top - (armedOrb != null ? 32 : 18));
+            int maxWidth = Math.max(120, screen.width - 24);
+            int rawW = font.width(toastText);
+            float textScale = Math.min(1.0f, (maxWidth - 16f) / Math.max(1, rawW));
+            textScale = Math.max(0.70f, textScale);
+            int tw = Math.min(maxWidth, Math.round(rawW * textScale) + 16);
+            int th = Math.max(12, Math.round(10 * textScale) + 5);
+            int tx = (screen.width - tw) / 2;
+            int ty = armedOrb != null ? 34 : 6;
             int border = toastSuccess ? 0xFF5BD475 : 0xFFE05A4F;
             int textColor = toastSuccess ? 0xFFD9FFE2 : 0xFFFFD6D2;
-            gui.fill(tx, ty, tx + tw, ty + 14, 0xF0171310);
-            drawSlotOutline(gui, tx, ty, tw, 14, border);
-            gui.drawCenteredString(font, toastText, tx + tw / 2, ty + 3, textColor);
+            gui.fill(tx, ty, tx + tw, ty + th, 0xF0171310);
+            drawSlotOutline(gui, tx, ty, tw, th, border);
+            drawScaledCentered(gui, font, toastText, tx + tw / 2, ty + 3, textColor, textScale);
         }
 
+        gui.pose().popPose();
+    }
+
+    private static int[] slotScreenRect(AbstractContainerScreen<?> screen, Slot slot) {
+        if (screen instanceof ArcaneInventory arcane) {
+            return arcane.getSlotScreenRect(slot);
+        }
+        return new int[]{screen.getGuiLeft() + slot.x, screen.getGuiTop() + slot.y, 16, 16};
+    }
+
+    private static void drawScaledCentered(GuiGraphics gui, Font font, Component text, int centerX, int y, int color, float scale) {
+        if (scale >= 0.999f) {
+            gui.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
+            return;
+        }
+        gui.pose().pushPose();
+        gui.pose().translate(centerX, y, 0);
+        gui.pose().scale(scale, scale, 1.0f);
+        gui.drawString(font, text, -font.width(text) / 2, 0, color, false);
         gui.pose().popPose();
     }
 

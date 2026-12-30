@@ -100,7 +100,7 @@ public final class GearOrbs {
                 case II -> 0xFF7FD4FF;
                 case III -> 0xFFFFD866;
             };
-            return Component.literal("Orbe de " + orbType.ptName + " " + orbLevel.name())
+            return Component.translatable(getDescriptionId())
                     .withStyle(s -> s.withColor(color).withItalic(false));
         }
 

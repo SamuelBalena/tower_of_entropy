@@ -143,4 +143,19 @@ public final class GearRules {
         }
         return ailments.get(random.nextInt(ailments.size()));
     }
+
+    /**
+     * Formats a gear affix display value cleanly without ever producing "&lt;1".
+     * Values in (0, 1) are formatted with up to 2 decimal places (trimmed); values &gt;= 1 round to integer.
+     */
+    public static String formatAffixAmount(double displayValue) {
+        if (!Double.isFinite(displayValue) || displayValue <= 0) return "0";
+        if (displayValue < 1.0) {
+            String s = String.format(java.util.Locale.ROOT, "%.2f", displayValue);
+            while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
+            if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
+            return s;
+        }
+        return Long.toString(Math.round(displayValue));
+    }
 }

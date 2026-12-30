@@ -110,6 +110,14 @@ public final class ArcaneInventory extends InventoryScreen {
     private double logicalX(double x) { return (x-originX)/viewScale; }
     private double logicalY(double y) { return (y-originY)/viewScale; }
 
+    /** Returns the visual screen-space rectangle {x, y, w, h} of a slot after ArcaneInventory's origin/scale transform. */
+    public int[] getSlotScreenRect(Slot slot) {
+        int x = Math.round(originX + (leftPos + slot.x) * viewScale);
+        int y = Math.round(originY + (topPos + slot.y) * viewScale);
+        int size = Math.round(16f * viewScale);
+        return new int[]{x, y, size, size};
+    }
+
     @Override
     public boolean mouseClicked(double x,double y,int button) {
         boolean visible = getRecipeBookComponent().isVisible();
@@ -259,7 +267,9 @@ public final class ArcaneInventory extends InventoryScreen {
         var player = minecraft.player;
         if (player == null) return;
         heading(gui,title,176,14);
-        ArcaneGraphics.surface(gui,270,6,46,15,PANEL,INNER_EDGE,1);
+        boolean titlesHover = mouseX >= leftPos + 270 && mouseX < leftPos + 316
+                && mouseY >= topPos + 6 && mouseY < topPos + 21;
+        ArcaneGraphics.button(gui,270,6,46,15,titlesHover,false,1);
         heading(gui,Component.translatable("toe.title.menu"),293,10);
         heading(gui,text("character"),293,26);
         var role = ClientRpg.role();
@@ -293,7 +303,7 @@ public final class ArcaneInventory extends InventoryScreen {
                     ClientRpg.capacity()),293,154);
             boolean hover = mouseX >= leftPos + 253 && mouseX < leftPos + 334
                     && mouseY >= topPos + 164 && mouseY < topPos + 179;
-            ArcaneGraphics.surface(gui, 254, 164, 79, 14, PANEL, hover ? SELECTION : INNER_EDGE, 1);
+            ArcaneGraphics.button(gui, 254, 164, 79, 14, hover, false, 1);
             heading(gui, Component.translatable("toe.rpg.attributes"), 293, 167);
             return;
         }

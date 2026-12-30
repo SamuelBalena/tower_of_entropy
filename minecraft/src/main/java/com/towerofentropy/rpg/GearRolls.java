@@ -439,7 +439,7 @@ public final class GearRolls {
             } catch (IllegalArgumentException ignored) {}
             int tier = affix.getInt("Tier");
             boolean locked = affix.getBoolean("Locked");
-            String amount = com.towerofentropy.client.ui.AttributeDisplay.modifier(affix.getDouble("Value") * (percent ? 100 : 1));
+            String amount = GearRules.formatAffixAmount(affix.getDouble("Value") * (percent ? 100 : 1));
             String suffix = statKey.equals("durability") ? "% (evitar desgaste)" : (percent ? "%" : "");
             int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
             var line = Component.literal("+" + amount + suffix + " ")

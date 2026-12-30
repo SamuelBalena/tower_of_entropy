@@ -168,6 +168,15 @@ public final class GearOrbsTest {
         stack1--;
         check(stack1 == 0 && !GearOrbsRules.shouldKeepArmed(true, stack1), "1 -> 0 disarms orb");
 
-        System.out.printf("PASS: %d GearOrbsRules checks (7 orbs x 3 tiers, PoE ranges, Locked protection, refusal keys, parity, sequential)%n", checks);
+        // 7. Affix formatting (< 1.0 never produces "<1")
+        for (double v : new double[]{0.10, 0.26, 0.50, 0.85, 0.99, 1.0, 2.4, 15.0}) {
+            String fmt = com.towerofentropy.rpg.GearRules.formatAffixAmount(v);
+            check(!fmt.contains("<"), "formatAffixAmount(" + v + ") must never contain '<': " + fmt);
+        }
+        check("0.26".equals(com.towerofentropy.rpg.GearRules.formatAffixAmount(0.26)), "0.26 -> '0.26'");
+        check("0.5".equals(com.towerofentropy.rpg.GearRules.formatAffixAmount(0.50)), "0.50 -> '0.5'");
+        check("1".equals(com.towerofentropy.rpg.GearRules.formatAffixAmount(1.0)), "1.0 -> '1'");
+
+        System.out.printf("PASS: %d GearOrbsRules checks (7 orbs x 3 tiers, PoE ranges, Locked protection, refusal keys, parity, sequential, format)%n", checks);
     }
 }
