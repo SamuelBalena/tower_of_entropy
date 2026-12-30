@@ -111,28 +111,60 @@ function syntheticFlankCubes(cls, slot, texW, texH) {
     const sleeveUv = norm([16.5, 16.5, 23.5, 23.5]);
     if (cls === "mage") {
       const tunicUv = norm([0.5, 0.5, 7.5, 7.5]);
-      // Left & right torso flanks (BB Y=3.6..13.5 -> glTF Y=13.6..23.5)
-      out.push({ region: 1, name: "tunic_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(tunicUv) });
-      out.push({ region: 1, name: "tunic_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(tunicUv) });
-      // Full-height inner sleeves (glTF Y=14.4..23.8) covering inner elbow and armpit
-      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
-      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      // Left & right torso flanks (Y=13.6..24.38) + torso top shoulder caps (Y=23.45..24.38)
+      out.push({ region: 1, name: "tunic_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 1, name: "tunic_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 1, name: "torso_top_r", from: [-4.40, 23.45, -2.40], to: [-1.75, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 1, name: "torso_top_l", from: [1.75, 23.45, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
+      // Full-height inner sleeves + inner-shoulder front/back/top caps (covering GLB arm outer layer X=+/-3.75..8.25, Y<=24.25)
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 3, name: "shoulder_r_cap_in", from: [-8.40, 24.00, -2.40], to: [-3.60, 24.42, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 2, name: "shoulder_l_cap_in", from: [3.60, 24.00, -2.40], to: [8.40, 24.42, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 3, name: "shoulder_r_in_front", from: [-4.40, 20.50, -2.40], to: [-3.60, 24.38, -2.02], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 3, name: "shoulder_r_in_back", from: [-4.40, 20.50, 2.02], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 2, name: "shoulder_l_in_front", from: [3.60, 20.50, -2.40], to: [4.40, 24.38, -2.02], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 2, name: "shoulder_l_in_back", from: [3.60, 20.50, 2.02], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(tunicUv) });
     } else if (cls === "archer") {
       const vestUv = norm([0.5, 16.5, 7.5, 23.5]);
-      out.push({ region: 1, name: "vest_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(vestUv) });
-      out.push({ region: 1, name: "vest_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(vestUv) });
-      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
-      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      const leatherUv = norm([0.5, 0.5, 7.5, 7.5]);
+      // Left & right torso flanks + torso top shoulder caps
+      out.push({ region: 1, name: "vest_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 24.38, 2.40], faces: makeSolidFaces(vestUv) });
+      out.push({ region: 1, name: "vest_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(vestUv) });
+      out.push({ region: 1, name: "torso_top_r", from: [-4.40, 23.45, -2.40], to: [-1.75, 24.38, 2.40], faces: makeSolidFaces(vestUv) });
+      out.push({ region: 1, name: "torso_top_l", from: [1.75, 23.45, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(vestUv) });
+      // Close the missing Y=20.95..22.40 front/back shoulder band under the tiered leather pauldrons + full inner sleeves + top caps
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 3, name: "shoulder_r_mid_front", from: [-8.40, 20.95, -2.40], to: [-3.60, 22.40, -2.02], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 3, name: "shoulder_r_mid_back", from: [-8.40, 20.95, 2.02], to: [-3.60, 22.40, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "shoulder_l_mid_front", from: [3.60, 20.95, -2.40], to: [8.40, 22.40, -2.02], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "shoulder_l_mid_back", from: [3.60, 20.95, 2.02], to: [8.40, 22.40, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 3, name: "shoulder_r_cap_in", from: [-8.40, 24.00, -2.40], to: [-3.60, 24.42, 2.40], faces: makeSolidFaces(leatherUv) });
+      out.push({ region: 2, name: "shoulder_l_cap_in", from: [3.60, 24.00, -2.40], to: [8.40, 24.42, 2.40], faces: makeSolidFaces(leatherUv) });
+      out.push({ region: 3, name: "shoulder_r_in_front", from: [-4.40, 22.30, -2.40], to: [-3.60, 24.38, -2.02], faces: makeSolidFaces(leatherUv) });
+      out.push({ region: 3, name: "shoulder_r_in_back", from: [-4.40, 22.30, 2.02], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(leatherUv) });
+      out.push({ region: 2, name: "shoulder_l_in_front", from: [3.60, 22.30, -2.40], to: [4.40, 24.38, -2.02], faces: makeSolidFaces(leatherUv) });
+      out.push({ region: 2, name: "shoulder_l_in_back", from: [3.60, 22.30, 2.02], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(leatherUv) });
     } else if (cls === "warrior") {
       const plateUv = norm([0.5, 0.5, 7.5, 7.5]);
       const mailUv = norm([16.5, 16.5, 23.5, 23.5]);
-      // Upper steel rib flanks (Y=18..23.5) + lower mail waist flanks (Y=13.6..18)
-      out.push({ region: 1, name: "chest_side_r", from: [-4.40, 18.0, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(plateUv) });
-      out.push({ region: 1, name: "chest_side_l", from: [4.00, 18.0, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(plateUv) });
+      // Upper steel rib flanks + torso top shoulder caps + lower mail waist flanks
+      out.push({ region: 1, name: "chest_side_r", from: [-4.40, 18.0, -2.40], to: [-4.00, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 1, name: "chest_side_l", from: [4.00, 18.0, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 1, name: "torso_top_r", from: [-4.40, 23.45, -2.40], to: [-1.75, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 1, name: "torso_top_l", from: [1.75, 23.45, -2.40], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
       out.push({ region: 1, name: "waist_mail_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 18.0, 2.40], faces: makeSolidFaces(mailUv) });
       out.push({ region: 1, name: "waist_mail_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 18.0, 2.40], faces: makeSolidFaces(mailUv) });
-      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
-      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      // Full-height inner sleeves + inner-shoulder front/back/top caps
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 24.38, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 3, name: "shoulder_r_cap_in", from: [-8.40, 24.00, -2.40], to: [-3.60, 24.42, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 2, name: "shoulder_l_cap_in", from: [3.60, 24.00, -2.40], to: [8.40, 24.42, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 3, name: "shoulder_r_in_front", from: [-4.40, 21.10, -2.40], to: [-3.60, 24.38, -2.02], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 3, name: "shoulder_r_in_back", from: [-4.40, 21.10, 2.02], to: [-3.60, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 2, name: "shoulder_l_in_front", from: [3.60, 21.10, -2.40], to: [4.40, 24.38, -2.02], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 2, name: "shoulder_l_in_back", from: [3.60, 21.10, 2.02], to: [4.40, 24.38, 2.40], faces: makeSolidFaces(plateUv) });
     }
   } else if (slot === "legs") {
     const legUv = norm([16.5, 16.5, 23.5, 23.5]);

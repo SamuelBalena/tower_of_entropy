@@ -408,11 +408,13 @@ function rasterizeCell(rgba, zbuf, tagBuf, W, ox, oy, cellW, cellH, center2d, sc
     const avgX = (r0[0] + r1[0] + r2[0]) / 3;
     const j = v0.domJoint;
     let zTag = 4;
-    if ((j === "2" || j === "102" || j === "3" || j === "103") && avgY >= 15.5 && avgY <= 20.0) zTag = 1;
-    else if ((j === "1" || j === "waist" || j === "pelvis") && avgY >= 13.8 && avgY <= 22.8 && Math.abs(avgX) >= 3.9) zTag = 2;
-    else if ((j === "4" || j === "104" || j === "5" || j === "105") && avgY >= 5.2 && avgY <= 10.0 && Math.abs(avgX) >= 0.35) zTag = 3;
-    // Highlight skin in bright peach/cyan so any leak stands out immediately!
-    const col = zTag === 1 ? [255, 195, 150] : zTag === 2 ? [100, 190, 220] : zTag === 3 ? [120, 155, 200] : [220, 180, 145];
+    if ((j === "2" || j === "3") && avgY >= 20.0 && Math.abs(avgX) <= 4.35) zTag = 6; // armpit / inner shoulder
+    else if ((j === "2" || j === "3") && avgY >= 20.0) zTag = 5; // shoulder outer/front/back/top
+    else if ((j === "2" || j === "102" || j === "3" || j === "103") && avgY >= 15.5 && avgY < 20.0) zTag = 1; // elbow
+    else if ((j === "1" || j === "waist" || j === "pelvis") && avgY >= 13.8 && avgY <= 22.8 && Math.abs(avgX) >= 3.9) zTag = 2; // waist side
+    else if ((j === "4" || j === "104" || j === "5" || j === "105") && avgY >= 5.2 && avgY <= 10.0 && Math.abs(avgX) >= 0.35) zTag = 3; // knee
+    // Highlight skin in bright peach/yellow/cyan so any leak stands out immediately!
+    const col = zTag === 5 ? [255, 170, 120] : zTag === 6 ? [255, 220, 110] : zTag === 1 ? [255, 195, 150] : zTag === 2 ? [100, 190, 220] : zTag === 3 ? [120, 155, 200] : [220, 180, 145];
     drawTri(proj(v0.p), proj(v1.p), proj(v2.p), col, zTag);
   }
   for (const t of armorTris) {
@@ -438,11 +440,12 @@ function buildPoseData(cls, animName, phase) {
   return { globals, skinned, armorTris };
 }
 
-// ---------- 1. Run 5-pose skin exposure coverage check across all 3 classes ----------
+// ---------- 1. Run 6-pose skin exposure coverage check across all 3 classes ----------
 const COVERAGE_POSES = [
   ["idle", "UAL_idle", 0.25],
   ["walk", "UAL_walk", 0.25],
   ["attack_sword", "UAL_sword", 0.40],
+  ["bow_aim", "UAL_bow_hold", 0.25],
   ["crouch_idle", "UAL_crouch_idle", 0.25],
   ["crouch_walk_back", "UAL_crouch_move", 0.25],
 ];
@@ -451,16 +454,16 @@ const COVERAGE_VIEWS = [
   makeProj(90, 0),   // right side
   makeProj(-90, 0),  // left side
   makeProj(0, 0),    // back
-  makeProj(45, 10),  // rear-right 3/4
-  makeProj(-45, 10), // rear-left 3/4
+  makeProj(45, 20),  // rear-right top 3/4
+  makeProj(135, 20), // front-right top 3/4
 ];
 
-console.log("=== 5-POSE x 3-CLASS SKIN-EXPOSURE COVERAGE AUDIT (SMOOTH-SKINNED R3Armor3D) ===");
+console.log("=== 6-POSE x 3-CLASS SKIN-EXPOSURE COVERAGE AUDIT (SMOOTH-SKINNED R3Armor3D) ===");
 let totalFailures = 0;
-for (const cls of ["warrior", "archer", "mage"]) {
+for (const cls of ["archer", "warrior", "mage"]) {
   for (const [pName, anim, phase] of COVERAGE_POSES) {
     const { skinned, armorTris } = buildPoseData(cls, anim, phase);
-    let elbowPx = 0, waistSidePx = 0, kneePx = 0, armorPx = 0;
+    let elbowPx = 0, waistSidePx = 0, kneePx = 0, shoulderPx = 0, armpitPx = 0, armorPx = 0;
     const cw = 160, ch = 180;
     const rgba = Buffer.alloc(cw * ch * 4);
     for (const proj of COVERAGE_VIEWS) {
@@ -471,14 +474,18 @@ for (const cls of ["warrior", "archer", "mage"]) {
         if (tagBuf[i] === 1) elbowPx++;
         else if (tagBuf[i] === 2) waistSidePx++;
         else if (tagBuf[i] === 3) kneePx++;
+        else if (tagBuf[i] === 5) shoulderPx++;
+        else if (tagBuf[i] === 6) armpitPx++;
         else if (tagBuf[i] === 10) armorPx++;
       }
     }
+    const sPct = ((shoulderPx / Math.max(1, armorPx)) * 100).toFixed(2);
+    const aPct = ((armpitPx / Math.max(1, armorPx)) * 100).toFixed(2);
     const ePct = ((elbowPx / Math.max(1, armorPx)) * 100).toFixed(2);
     const wPct = ((waistSidePx / Math.max(1, armorPx)) * 100).toFixed(2);
     const kPct = ((kneePx / Math.max(1, armorPx)) * 100).toFixed(2);
-    console.log(`${cls.padEnd(8)} | ${pName.padEnd(16)} | elbowLeak=${elbowPx}px (${ePct}%) | waistSideLeak=${waistSidePx}px (${wPct}%) | kneeLeak=${kneePx}px (${kPct}%)`);
-    if (parseFloat(ePct) > 0.5 || parseFloat(wPct) > 0.5 || parseFloat(kPct) > 0.5) {
+    console.log(`${cls.padEnd(8)} | ${pName.padEnd(16)} | shoulder=${shoulderPx}px (${sPct}%) | armpit=${armpitPx}px (${aPct}%) | elbow=${elbowPx}px (${ePct}%) | waistSide=${waistSidePx}px (${wPct}%) | knee=${kneePx}px (${kPct}%)`);
+    if (parseFloat(sPct) > 0.25 || parseFloat(aPct) > 0.25 || parseFloat(ePct) > 0.5 || parseFloat(wPct) > 0.5 || parseFloat(kPct) > 0.5) {
       totalFailures++;
     }
   }
@@ -535,6 +542,39 @@ for (const cls of ["warrior", "archer", "mage"]) {
     const outPath = path.join(OUT_DIR, `debug_closeup_${cls}.png`);
     writePng(outPath, W, H, rgba);
     console.log("Wrote closeup:", outPath);
+  }
+
+  // Dedicated 4x2 SHOULDERS close-up preview:
+  // Row 0 (idle - arms down): Front | Side | Back | Top 3/4
+  // Row 1 (bow_aim / attack_sword - arms raised): Front (bow_aim) | Side (bow_aim) | Back (bow_aim) | Top 3/4 (attack_sword)
+  {
+    const cw = 240, ch = 240, W = cw * 4, H = ch * 2;
+    const rgba = Buffer.alloc(W * H * 4);
+    for (let i = 0; i < W * H; i++) { rgba[i*4]=24; rgba[i*4+1]=27; rgba[i*4+2]=34; rgba[i*4+3]=255; }
+    const zbuf = new Float32Array(W * H).fill(-1e9);
+
+    const idle = buildPoseData(cls, "UAL_idle", 0.25);
+    const bow = buildPoseData(cls, "UAL_bow_hold", 0.25);
+    const sword = buildPoseData(cls, "UAL_sword", 0.40);
+
+    const cells = [
+      { r: 0, c: 0, data: idle,  proj: makeProj(180, 5),  center: [0, 21.5], scale: 12.5 },
+      { r: 0, c: 1, data: idle,  proj: makeProj(90, 5),   center: [0, 21.5], scale: 12.5 },
+      { r: 0, c: 2, data: idle,  proj: makeProj(0, 5),    center: [0, 21.5], scale: 12.5 },
+      { r: 0, c: 3, data: idle,  proj: makeProj(140, 28), center: [0, 21.5], scale: 12.5 },
+      { r: 1, c: 0, data: bow,   proj: makeProj(180, 5),  center: [0, 21.5], scale: 12.5 },
+      { r: 1, c: 1, data: bow,   proj: makeProj(90, 5),   center: [0, 21.5], scale: 12.5 },
+      { r: 1, c: 2, data: bow,   proj: makeProj(0, 5),    center: [0, 21.5], scale: 12.5 },
+      { r: 1, c: 3, data: sword, proj: makeProj(45, 25),  center: [0, 21.0], scale: 12.5 },
+    ];
+    for (const cell of cells) {
+      rasterizeCell(rgba, zbuf, null, W, cell.c * cw, cell.r * ch, cw, ch, cell.center, cell.scale, cell.proj, cell.data.skinned, cell.data.armorTris);
+    }
+    for (let i = 1; i < 4; i++) for (let y = 0; y < H; y++) { const k = (y * W + i * cw) * 4; rgba[k]=70; rgba[k+1]=76; rgba[k+2]=90; }
+    for (let x = 0; x < W; x++) { const k = (ch * W + x) * 4; rgba[k]=70; rgba[k+1]=76; rgba[k+2]=90; }
+    const outPath = path.join(OUT_DIR, `debug_shoulders_${cls}.png`);
+    writePng(outPath, W, H, rgba);
+    console.log("Wrote shoulders closeup:", outPath);
   }
 }
 
