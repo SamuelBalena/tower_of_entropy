@@ -390,10 +390,21 @@ public final class PlayerRendererR3 {
         pose.pushPose();
         try{
             boolean grimoire = stack.is(com.towerofentropy.combat.ClassArsenal.GRIMOIRE.get());
-            float clearance = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() ? .18f : .22f;
-            if (!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) clearance += .025f;
-            Matrix4f back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0,.04f,clearance)
-                    .rotateZ((float)Math.toRadians(grimoire ? 25 : 66));
+            boolean hasChest = !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
+            Matrix4f back;
+            if (grimoire) {
+                float clearance = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() ? .18f : .22f;
+                if (hasChest) clearance += .025f;
+                back = new Matrix4f(globals[controller.getNodeIndex("pelvis")]).translate(0, .04f, clearance)
+                        .rotateZ((float) Math.toRadians(25));
+            } else {
+                // Parent stowed weapons to upper torso ("1", +Y down, -Z back) like quiver/mageScroll:
+                // iron_sword_3d_proto display.fixed tilts 45° (mirrored to -45° by scale -X); +15° gives a crisp ~30° diagonal.
+                float backOffset = hasChest ? 5.1f / 16f : 3.7f / 16f;
+                back = new Matrix4f(globals[controller.getNodeIndex("1")])
+                        .translate(0.02f, 0.34f, -backOffset)
+                        .rotateZ((float) Math.toRadians(15));
+            }
             float hand = ClientWeaponState.handProgress(player,event.getPartialTick());
             if (hand>0) {
                 int wrist=controller.getNodeIndex(player.getMainArm()==HumanoidArm.LEFT ? "102" : "103");
@@ -411,7 +422,9 @@ public final class PlayerRendererR3 {
                 Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false,
                         pose, event.getMultiBufferSource(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, closed);
             } else {
-                pose.scale(.83f,.83f,.83f);
+                // Restore positive determinant (+1) under R3 mirrored root so stowed weapon quads never backface-cull.
+                pose.scale(-.83f,.83f,.83f);
+                pose.last().pose().normal(pose.last().normal());
                 Minecraft.getInstance().getItemRenderer().renderStatic(player,stack,ItemDisplayContext.FIXED,false,
                         pose,event.getMultiBufferSource(),player.level(),event.getPackedLight(),OverlayTexture.NO_OVERLAY,player.getId());
             }
@@ -523,8 +536,16 @@ public final class PlayerRendererR3 {
             ps.mulPose(Axis.YP.rotationDegrees(180));
             boolean sword = stack.getItem() instanceof net.minecraft.world.item.SwordItem
                     && com.towerofentropy.combat.ClassArsenal.profile(stack) == null;
-            ps.translate((leftItem&&!dedicatedLeft?-1:1)*(sword ? .043 : .0625),
-                    sword ? .065 : .125, sword ? -.675 : -.625);
+            boolean shield = stack.getItem() instanceof net.minecraft.world.item.ShieldItem;
+            if (shield) {
+                boolean hasChest = !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
+                // Offset outward from the left forearm so the buckler hugs the outside of the vambrace cleanly.
+                double shieldOut = hasChest ? 0.16 : 0.12;
+                ps.translate((leftItem && !dedicatedLeft ? -1 : 1) * shieldOut, 0.08, -0.44);
+            } else {
+                ps.translate((leftItem&&!dedicatedLeft?-1:1)*(sword ? .043 : .0625),
+                        sword ? .065 : .125, sword ? -.675 : -.625);
+            }
             EquippedLightSources.captureHand(player, logicalHand, logicalHand == InteractionHand.MAIN_HAND
                     ? player.getMainArm() : player.getMainArm().getOpposite(), lightRoot, ps.last().pose());
             ps.last().pose().normal(ps.last().normal()); // mulPoseMatrix does not update normals in MC 1.20.1
