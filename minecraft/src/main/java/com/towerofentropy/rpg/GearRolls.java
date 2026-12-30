@@ -295,6 +295,7 @@ public final class GearRolls {
     public static double total(ServerPlayer player, Stat stat) {
         double amount = value(player.getMainHandItem(), stat) + value(player.getOffhandItem(), stat);
         for (var stack : player.getArmorSlots()) amount += value(stack, stat);
+        for (var stack : com.towerofentropy.inventory.AccessoryStorage.load(player)) amount += value(stack, stat);
         return amount;
     }
 

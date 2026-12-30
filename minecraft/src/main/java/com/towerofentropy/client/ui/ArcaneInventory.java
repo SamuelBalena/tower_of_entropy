@@ -62,6 +62,7 @@ public final class ArcaneInventory extends InventoryScreen {
     protected void init() {
         font = ArcaneFont.get();
         super.init();
+        com.towerofentropy.rpg.CharacterUiNetwork.requestStatus();
         if (original == null) {
             original = new int[menu.slots.size()][2];
             for (Slot slot : menu.slots) {
@@ -120,7 +121,22 @@ public final class ArcaneInventory extends InventoryScreen {
 
     @Override
     public boolean mouseClicked(double x,double y,int button) {
+        int tabLeft = Math.round(originX + leftPos * viewScale);
+        int tabTop = Math.round(originY + topPos * viewScale);
+        int tabW = Math.round(WIDTH * viewScale);
+        if (CharacterTabs.handleClick(this, CharacterTabs.Tab.INVENTORY, tabLeft, tabTop, tabW, x, y, button)) return true;
+
         boolean visible = getRecipeBookComponent().isVisible();
+        double panelX = logicalX(x) - leftPos, panelY = logicalY(y) - topPos;
+        if (button == 0 && (!visible || width >= WIDE_RECIPE_LAYOUT)) {
+            for (int i = 0; i < com.towerofentropy.inventory.AccessoryRules.COUNT; i++) {
+                int ax = 114, ay = 18 + i * 20;
+                if (panelX >= ax && panelX < ax + 18 && panelY >= ay && panelY < ay + 18) {
+                    com.towerofentropy.rpg.CharacterUiNetwork.swapAccessory(i);
+                    return true;
+                }
+            }
+        }
         var backpack=menu.getSlot(BackpackSlot.INDEX);
         if(button==1 && (!visible || width>=WIDE_RECIPE_LAYOUT)
                 && isHovering(backpack.x,backpack.y,16,16,logicalX(x),logicalY(y))
@@ -132,15 +148,14 @@ public final class ArcaneInventory extends InventoryScreen {
                 return true;
             }
         }
-        double panelX = logicalX(x) - leftPos, panelY = logicalY(y) - topPos;
         if (button==0 && (!visible || width>=WIDE_RECIPE_LAYOUT)
                 && panelX>=270 && panelX<316 && panelY>=6 && panelY<21) {
-            minecraft.setScreen(new TitlesScreen(this));
+            CharacterTabs.switchTo(CharacterTabs.Tab.TITLES);
             return true;
         }
         if (button == 0 && (!visible || width >= WIDE_RECIPE_LAYOUT) && ClientRpg.role() != null
                 && panelX >= 253 && panelX < 334 && panelY >= 164 && panelY < 179) {
-            minecraft.setScreen(new BuildAttributesScreen(this));
+            CharacterTabs.switchTo(CharacterTabs.Tab.ATTRIBUTES);
             return true;
         }
         boolean result = super.mouseClicked(logicalX(x),logicalY(y),button);
@@ -183,6 +198,10 @@ public final class ArcaneInventory extends InventoryScreen {
         } finally {
             pose.popPose();
         }
+        int tabLeft = Math.round(originX + leftPos * viewScale);
+        int tabTop = Math.round(originY + topPos * viewScale);
+        int tabW = Math.round(WIDTH * viewScale);
+        CharacterTabs.renderBar(gui, this, CharacterTabs.Tab.INVENTORY, tabLeft, tabTop, tabW, x, y);
     }
 
     @Override public void renderBackground(GuiGraphics gui) {}
@@ -251,6 +270,19 @@ public final class ArcaneInventory extends InventoryScreen {
             if (symbol != null && !slot.hasItem()) symbol.draw(gui,x+1,y+1,14,14);
         }
         CRAFT_ARROW.draw(gui,leftPos+184,topPos+45,12,13);
+        // 4 Accessory slots (Amulet, Ring 1, Ring 2, Belt) beside the armor/portrait area
+        String[] accGlyphs = {"◈", "○", "○", "▬"};
+        for (int i = 0; i < com.towerofentropy.inventory.AccessoryRules.COUNT; i++) {
+            int ax = leftPos + 114, ay = topPos + 18 + i * 20;
+            ArcaneSkin.Sprite.SLOT.draw(gui, ax, ay, 18, 18);
+            var acc = CharacterUiClient.accessory(i);
+            if (!acc.isEmpty()) {
+                gui.renderItem(acc, ax + 1, ay + 1);
+                gui.renderItemDecorations(font, acc, ax + 1, ay + 1);
+            } else {
+                ArcaneSkin.centerText(gui, font, Component.literal(accGlyphs[i]), ax + 9, ay + 5, MUTED);
+            }
+        }
         if (player != null) {
             renderEntityInInventoryFollowsMouse(gui,leftPos+76,topPos+104,31,
                     leftPos+76-mouseX,topPos+64-mouseY,player);

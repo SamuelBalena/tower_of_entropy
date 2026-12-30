@@ -19,18 +19,18 @@ final class BuildAttributesScreen extends Screen {
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(480, width - 16);
-        rowHeight = Math.max(13, Math.min(21, (height - 53) / buttons.length));
+        panelWidth = CharacterTabs.panelWidth(width);
+        rowHeight = Math.max(13, Math.min(21, (height - 76) / buttons.length));
         left = (width - panelWidth) / 2;
-        top = Math.max(4, (height - 44 - rowHeight * buttons.length) / 2);
+        top = Math.max(CharacterTabs.BAR_HEIGHT + 8, (height - 44 - rowHeight * buttons.length) / 2 + 8);
         for (var attribute : BuildAttribute.values()) {
             int index = attribute.ordinal();
             var button = new Button(left + panelWidth - 29, top + 29 + index * rowHeight, 18, rowHeight - 2,
                     Component.literal("+"), ignored -> RpgNetwork.allocate(index),
                     ignored -> Component.translatable("toe.rpg.build." + attribute.key())) {
                 @Override protected void renderWidget(GuiGraphics gui, int x, int y, float partial) {
-                    ArcaneGraphics.surface(gui, getX(), getY(), getWidth(), getHeight(), ArcaneTheme.PANEL,
-                            isHoveredOrFocused() && active ? ArcaneTheme.SELECTION : ArcaneTheme.INNER_EDGE, 1);
+                    ArcaneGraphics.button(gui, getX(), getY(), getWidth(), getHeight(),
+                            isHoveredOrFocused() && active, false, 1);
                     ArcaneSkin.centerText(gui, ArcaneFont.get(), getMessage(), getX() + getWidth() / 2,
                             getY() + (getHeight() - 8) / 2, active ? ArcaneTheme.IVORY : ArcaneTheme.MUTED);
                 }
@@ -42,7 +42,8 @@ final class BuildAttributesScreen extends Screen {
 
     @Override public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         renderBackground(gui);
-        gui.fill(left, top, left + panelWidth, top + 37 + rowHeight * buttons.length, ArcaneTheme.BACKGROUND);
+        CharacterTabs.renderBar(gui, this, CharacterTabs.Tab.ATTRIBUTES, left, top, panelWidth, mouseX, mouseY);
+        ArcaneGraphics.panel(gui, left, top, panelWidth, 37 + rowHeight * buttons.length, 1);
         var arcane = ArcaneFont.get();
         ArcaneSkin.centerText(gui, arcane, title, width / 2, top + 7, ArcaneTheme.IVORY);
         int points = ClientRpg.value("points");
@@ -71,6 +72,11 @@ final class BuildAttributesScreen extends Screen {
         double value=ClientRpg.effect(attribute);
         if (attribute!=BuildAttribute.VIGOR && attribute!=BuildAttribute.CAPACITY) value*=100;
         return Component.translatable(key,AttributeDisplay.modifier(value));
+    }
+
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (CharacterTabs.handleClick(this, CharacterTabs.Tab.ATTRIBUTES, left, top, panelWidth, mx, my, button)) return true;
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override public boolean isPauseScreen() { return false; }
