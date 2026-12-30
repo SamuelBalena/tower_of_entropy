@@ -21,7 +21,7 @@ const PIECES = [
   ["mage", "mage_boots", "feet"],
 ];
 
-// Clean old per-bone models before regenerating
+// Clean old armor models before regenerating
 if (fs.existsSync(MODELS_ARMOR)) {
   for (const f of fs.readdirSync(MODELS_ARMOR)) {
     if (f.endsWith(".json")) fs.unlinkSync(path.join(MODELS_ARMOR, f));
@@ -29,199 +29,129 @@ if (fs.existsSync(MODELS_ARMOR)) {
 }
 fs.mkdirSync(MODELS_ARMOR, { recursive: true });
 
-// Exact R3 GLB rest world positions (in 16px = 1 block Steve coordinates, floor Y = 0, center X = 8, center Z = 8):
-// pelvis: (8, 12, 8), R=identity
-// waist:  (8, 18, 8), R=identity
-// 1 (upper torso):     (8, 24, 8),    R=RotX(180)
-// 0 (head):            (8, 24, 8),    R=RotX(180)
-// 2 (left upper arm):  (13, 22, 8),   R=RotX(180) -> 102 (left forearm):  (13, 18, 8)
-// 3 (right upper arm): (3, 22, 8),    R=RotX(180) -> 103 (right forearm): (3, 18, 8)
-// 4 (left upper leg):  (9.9, 12, 8),  R=RotX(180) -> 104 (left shin):     (9.9, 6, 8)
-// 5 (right upper leg): (6.1, 12, 8),  R=RotX(180) -> 105 (right shin):    (6.1, 6, 8)
-//
-// IMPORTANT COORDINATE CONTRACT WITH R3Armor3D.java:
-// PlayerRendererR3 applies root ps.scale(-0.9375, 0.9375, 0.9375) (det < 0).
-// To restore positive determinant (+1) and prevent OpenGL backface culling in ItemRenderer,
-// R3Armor3D applies pose.scale(-1, 1, 1) (plus RotX(180) for flipX180 joints).
-// That scale(-1, 1, 1) negates model-local X: a model vertex at mx lands at -(mx - 8) in glTF bone space.
-// Because Blockbench (+X, +Y, -Z) already matches glTF (+X, +Y, -Z) with ZERO X flip, we MUST pre-mirror X
-// around 8 here:
-//   mx_from = 8 + px - bx_to
-//   mx_to   = 8 + px - bx_from
-// and swap east <-> west faces + flip horizontal UVs (u1 <-> u2) so that after R3Armor3D's scale(-1, 1, 1)
-// every single armor cube lands at its exact glTF position with exact UV orientation and positive winding!
-
-const exportedModels = [];
 const round3 = (v) => Math.round(v * 1000) / 1000;
-const EPS = 1e-4;
 
-function cloneFace(fd) {
-  return { ...fd, uv: [...fd.uv] };
+// Region IDs matching R3Armor3D.java:
+// 0 = head, 1 = body/waist, 2 = left_arm, 3 = right_arm, 4 = left_leg, 5 = right_leg
+function makeSolidFaces(uv) {
+  return {
+    north: [...uv],
+    south: [...uv],
+    east: [...uv],
+    west: [...uv],
+    up: [...uv],
+    down: [...uv],
+  };
 }
 
 /**
- * Geometrically splits cubes crossing the horizontal plane Y = yCut into { upper, lower },
- * proportionally rescaling vertical UVs on side faces (north, south, east, west).
+ * Radial clearance outside the GLB 2nd-layer skin shell (in glTF px, 16px = 1 block):
+ * - head (0):       X/Z in [-4.50..4.50], Y in [23.50..32.50] -> outer wall >= 4.62, crown >= 32.62
+ * - body (1):       X in [-4.25..4.25], Z in [-2.25..2.25]    -> outer X >= 4.40, Z >= 2.40
+ * - arms (2/3):     center X = +/-6.0, half = 2.25            -> outer |x-cx| >= 2.40, |z| >= 2.40
+ * - legs/feet(4/5): center X = +/-1.9, half = 2.25            -> outer |x-cx| >= 2.40, |z| >= 2.40, boot y0 >= 0.0
+ *
+ * Thick relief plates (pauldrons, breastplates, brims, boot toes) that already exceed these shells
+ * are left 100% untouched. Inner faces facing the body are untouched.
  */
-function splitAtY(cubes, yCut) {
-  const upper = [];
-  const lower = [];
-  for (const e of cubes) {
-    const y0 = Math.min(e.from[1], e.to[1]);
-    const y1 = Math.max(e.from[1], e.to[1]);
-    if (y0 >= yCut - EPS) {
-      upper.push(e);
-    } else if (y1 <= yCut + EPS) {
-      lower.push(e);
-    } else {
-      // Cube strictly crosses yCut: geometrically split with proportional UV interpolation.
-      // In Minecraft/Blockbench side faces, v1 is top (y1) and v2 is bottom (y0).
-      const tTop = (y1 - yCut) / (y1 - y0);
-      const hiFaces = {};
-      const loFaces = {};
-      for (const [fname, fd] of Object.entries(e.faces)) {
-        const hiF = cloneFace(fd);
-        const loF = cloneFace(fd);
-        if (fname === "north" || fname === "south" || fname === "east" || fname === "west") {
-          const [u1, v1, u2, v2] = fd.uv;
-          const vMid = v1 + (v2 - v1) * tTop;
-          hiF.uv = [u1, v1, u2, vMid];
-          loF.uv = [u1, vMid, u2, v2];
-        }
-        hiFaces[fname] = hiF;
-        loFaces[fname] = loF;
-      }
-      upper.push({
-        ...e,
-        name: `${e.name}_hi`,
-        from: [e.from[0], yCut, e.from[2]],
-        to: [e.to[0], y1, e.to[2]],
-        faces: hiFaces,
-      });
-      lower.push({
-        ...e,
-        name: `${e.name}_lo`,
-        from: [e.from[0], y0, e.from[2]],
-        to: [e.to[0], yCut, e.to[2]],
-        faces: loFaces,
-      });
-    }
+function applyRadialClearance(region, from, to, isBoot) {
+  let [x0, y0, z0] = from;
+  let [x1, y1, z1] = to;
+
+  if (region === 0) {
+    if (x0 < -3.95 && x0 > -4.62) x0 = -4.62;
+    if (x1 > 3.95 && x1 < 4.62) x1 = 4.62;
+    if (z0 < -3.95 && z0 > -4.62) z0 = -4.62;
+    if (z1 > 3.95 && z1 < 4.62) z1 = 4.62;
+    if (y1 > 31.95 && y1 < 32.62) y1 = 32.62;
+  } else if (region === 1) {
+    if (x0 < -3.95 && x0 > -4.40) x0 = -4.40;
+    if (x1 > 3.95 && x1 < 4.40) x1 = 4.40;
+    if (z0 < -1.95 && z0 > -2.40) z0 = -2.40;
+    if (z1 > 1.95 && z1 < 2.40) z1 = 2.40;
+  } else if (region === 2 || region === 3) {
+    const cx = region === 2 ? 6.0 : -6.0;
+    if (x0 < cx - 1.95 && x0 > cx - 2.40) x0 = cx - 2.40;
+    if (x1 > cx + 1.95 && x1 < cx + 2.40) x1 = cx + 2.40;
+    if (z0 < -1.95 && z0 > -2.40) z0 = -2.40;
+    if (z1 > 1.95 && z1 < 2.40) z1 = 2.40;
+  } else if (region === 4 || region === 5) {
+    const cx = region === 4 ? 1.9 : -1.9;
+    if (x0 < cx - 1.95 && x0 > cx - 2.40) x0 = cx - 2.40;
+    if (x1 > cx + 1.95 && x1 < cx + 2.40) x1 = cx + 2.40;
+    if (z0 < -1.95 && z0 > -2.40) z0 = -2.40;
+    if (z1 > 1.95 && z1 < 2.40) z1 = 2.40;
+    if (isBoot && y0 < 0.0) y0 = 0.0;
+    if (isBoot && y1 > 4.90 && y1 < 5.08) y1 = 5.08; // Seamless overlap with leggings at Y=5.0
+    if (!isBoot && y1 > 10.50 && y1 < 12.05) y1 = 12.05; // Cover upper hip crease under coat/tassets
   }
-  return { upper, lower };
+
+  return {
+    from: [round3(x0), round3(y0), round3(z0)],
+    to: [round3(x1), round3(y1), round3(z1)],
+  };
 }
 
-function snapAngle(deg) {
-  const allowed = [-45, -22.5, 0, 22.5, 45];
-  let best = 0;
-  let bestDist = Infinity;
-  for (const a of allowed) {
-    const d = Math.abs(deg - a);
-    if (d < bestDist) {
-      bestDist = d;
-      best = a;
+/**
+ * Synthesizes missing flank panels that were absent from the static .bbmodel files:
+ * 1. Chestplate torso sides (X = +/-4.0..4.40, Y = 13.6..23.5, Z = -2.40..+2.40)
+ * 2. Chestplate inner arm sleeves (covering inner elbow/armpit X = +/-3.62..4.02, Z = -2.40..+2.40)
+ * 3. Leggings inner leg panels (covering inner thigh/knee around X = +/-0.02..0.38, Y = 5.0..10.6)
+ */
+function syntheticFlankCubes(cls, slot, texW, texH) {
+  const norm = (uv) => [
+    round3(uv[0] / texW),
+    round3(uv[1] / texH),
+    round3(uv[2] / texW),
+    round3(uv[3] / texH),
+  ];
+  const out = [];
+
+  if (slot === "chest") {
+    const sleeveUv = norm([16.5, 16.5, 23.5, 23.5]);
+    if (cls === "mage") {
+      const tunicUv = norm([0.5, 0.5, 7.5, 7.5]);
+      // Left & right torso flanks (BB Y=3.6..13.5 -> glTF Y=13.6..23.5)
+      out.push({ region: 1, name: "tunic_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(tunicUv) });
+      out.push({ region: 1, name: "tunic_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(tunicUv) });
+      // Full-height inner sleeves (glTF Y=14.4..23.8) covering inner elbow and armpit
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+    } else if (cls === "archer") {
+      const vestUv = norm([0.5, 16.5, 7.5, 23.5]);
+      out.push({ region: 1, name: "vest_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(vestUv) });
+      out.push({ region: 1, name: "vest_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(vestUv) });
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+    } else if (cls === "warrior") {
+      const plateUv = norm([0.5, 0.5, 7.5, 7.5]);
+      const mailUv = norm([16.5, 16.5, 23.5, 23.5]);
+      // Upper steel rib flanks (Y=18..23.5) + lower mail waist flanks (Y=13.6..18)
+      out.push({ region: 1, name: "chest_side_r", from: [-4.40, 18.0, -2.40], to: [-4.00, 23.5, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 1, name: "chest_side_l", from: [4.00, 18.0, -2.40], to: [4.40, 23.5, 2.40], faces: makeSolidFaces(plateUv) });
+      out.push({ region: 1, name: "waist_mail_side_r", from: [-4.40, 13.6, -2.40], to: [-4.00, 18.0, 2.40], faces: makeSolidFaces(mailUv) });
+      out.push({ region: 1, name: "waist_mail_side_l", from: [4.00, 13.6, -2.40], to: [4.40, 18.0, 2.40], faces: makeSolidFaces(mailUv) });
+      out.push({ region: 3, name: "sleeve_r_in", from: [-4.02, 14.4, -2.40], to: [-3.60, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
+      out.push({ region: 2, name: "sleeve_l_in", from: [3.60, 14.4, -2.40], to: [4.02, 23.8, 2.40], faces: makeSolidFaces(sleeveUv) });
     }
+  } else if (slot === "legs") {
+    const legUv = norm([16.5, 16.5, 23.5, 23.5]);
+    // Full inner-leg cover matching GLB 2nd-layer leg inner bound (+/-2.25 around +/-1.9 -> +/-0.35)
+    out.push({ region: 5, name: "leg_r_in", from: [0.00, 5.0, -2.40], to: [0.40, 12.05, 2.40], faces: makeSolidFaces(legUv) });
+    out.push({ region: 4, name: "leg_l_in", from: [-0.40, 5.0, -2.40], to: [0.00, 12.05, 2.40], faces: makeSolidFaces(legUv) });
+  } else if (slot === "feet") {
+    const bootUv = norm([16.5, 16.5, 23.5, 23.5]);
+    out.push({ region: 5, name: "boot_r_in", from: [0.00, 0.0, -2.40], to: [0.40, 5.08, 2.40], faces: makeSolidFaces(bootUv) });
+    out.push({ region: 4, name: "boot_l_in", from: [-0.40, 0.0, -2.40], to: [0.00, 5.08, 2.40], faces: makeSolidFaces(bootUv) });
   }
-  return best;
+
+  return out;
 }
 
-function writePartModel(id, suffix, pivot, elements, texW, texH) {
-  if (elements.length === 0) return;
-  const [px, py, pz] = pivot;
-  const dy = 8 - py;
-  const dz = 8 - pz;
-
-  const mcElements = elements.map((e) => {
-    const bx0 = Math.min(e.from[0], e.to[0]);
-    const bx1 = Math.max(e.from[0], e.to[0]);
-    const by0 = Math.min(e.from[1], e.to[1]);
-    const by1 = Math.max(e.from[1], e.to[1]);
-    const bz0 = Math.min(e.from[2], e.to[2]);
-    const bz1 = Math.max(e.from[2], e.to[2]);
-
-    // Pre-mirror X around 8 to cancel R3Armor3D's pose.scale(-1, 1, 1)
-    const from = [
-      round3(8 + px - bx1),
-      round3(by0 + dy),
-      round3(bz0 + dz),
-    ];
-    const to = [
-      round3(8 + px - bx0),
-      round3(by1 + dy),
-      round3(bz1 + dz),
-    ];
-
-    for (let axis = 0; axis < 3; axis++) {
-      if (from[axis] < -16 || to[axis] > 32) {
-        throw new Error(
-          `Out-of-bounds element in ${id}_${suffix} (${e.name}): axis ${axis} [${from[axis]}..${to[axis]}] outside [-16, 32]`
-        );
-      }
-      if (from[axis] > to[axis] + EPS) {
-        throw new Error(`Inverted bounds in ${id}_${suffix} (${e.name}): axis ${axis} ${from[axis]} > ${to[axis]}`);
-      }
-    }
-
-    // Mirror faces: swap east <-> west and flip u1 <-> u2 on every face
-    const faces = {};
-    for (const [f, fd] of Object.entries(e.faces)) {
-      const targetFace = f === "east" ? "west" : f === "west" ? "east" : f;
-      const u1 = round3((fd.uv[0] * 16) / texW);
-      const v1 = round3((fd.uv[1] * 16) / texH);
-      const u2 = round3((fd.uv[2] * 16) / texW);
-      const v2 = round3((fd.uv[3] * 16) / texH);
-      faces[targetFace] = { uv: [u2, v1, u1, v2], texture: "#0" };
-    }
-
-    const out = { name: e.name, from, to, faces };
-
-    // Preserve single-axis cube rotation if present, mirroring origin X and Y/Z angles
-    if (e.rotation && e.rotation.some((v) => Math.abs(v) > 1e-4)) {
-      const axes = ["x", "y", "z"];
-      let bestAxis = 0;
-      for (let i = 1; i < 3; i++) {
-        if (Math.abs(e.rotation[i]) > Math.abs(e.rotation[bestAxis])) bestAxis = i;
-      }
-      const rawAngle = e.rotation[bestAxis];
-      const mirroredAngle = bestAxis === 0 ? rawAngle : -rawAngle;
-      const orig = e.origin || [px, py, pz];
-      out.rotation = {
-        origin: [
-          round3(8 + px - orig[0]),
-          round3(orig[1] + dy),
-          round3(orig[2] + dz),
-        ],
-        axis: axes[bestAxis],
-        angle: snapAngle(mirroredAngle),
-      };
-    }
-
-    return out;
-  });
-
-  const partModelName = `${id}_${suffix}`;
-  fs.writeFileSync(
-    path.join(MODELS_ARMOR, `${partModelName}.json`),
-    JSON.stringify(
-      {
-        credit: `Tower of Entropy - ${partModelName} (auto-split & X-mirrored for R3Armor3D from ${id}.bbmodel)`,
-        texture_size: [texW, texH],
-        textures: {
-          "0": `towerofentropy:item/${id}_3d`,
-          particle: `towerofentropy:item/${id}_3d`,
-        },
-        elements: mcElements,
-        display: {
-          fixed: { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1] },
-        },
-      },
-      null,
-      2
-    )
-  );
-  exportedModels.push(partModelName);
-}
+const exported = [];
 
 for (const [cls, id, slot] of PIECES) {
+  // Keep inventory item parent pointing to the untouched *_3d_proto.json
   fs.writeFileSync(
     path.join(MODELS_ITEM, `${id}.json`),
     JSON.stringify({ parent: `towerofentropy:item/${id}_3d_proto` }, null, 2)
@@ -233,50 +163,71 @@ for (const [cls, id, slot] of PIECES) {
   const texW = bb.resolution.width;
   const texH = bb.resolution.height;
 
+  // Offset from Blockbench coordinates to glTF rest pixel space (16px = 1 block, floor Y=0, center X=0, Z=0)
+  const yOff = slot === "head" ? 20.0 : slot === "chest" ? 10.0 : 0.0;
+  const cubes = [];
+
   for (const group of bb.outliner) {
     if (typeof group === "string") continue;
     if (group.name === "reference" || group.export === false) continue;
 
-    const cubes = group.children
-      .map((uid) => elemByUuid.get(uid))
-      .filter((e) => e && e.export !== false);
+    let region = -1;
+    if (slot === "head" && group.name === "head") region = 0;
+    else if (slot === "chest" && group.name === "body") region = 1;
+    else if (slot === "chest" && group.name === "left_arm") region = 2;
+    else if (slot === "chest" && group.name === "right_arm") region = 3;
+    else if (slot === "legs" && group.name === "waist") region = 1;
+    else if ((slot === "legs" || slot === "feet") && group.name === "left_leg") region = 4;
+    else if ((slot === "legs" || slot === "feet") && group.name === "right_leg") region = 5;
+    if (region < 0) continue;
 
-    if (slot === "head" && group.name === "head") {
-      writePartModel(id, "head", [8, 4, 8], cubes, texW, texH);
-    } else if (slot === "chest" && group.name === "body") {
-      // Geometrically split torso at Y = 6.0 (upper cuirass -> joint "1", lower belt/skirt -> "pelvis")
-      const { upper, lower } = splitAtY(cubes, 6.0);
-      writePartModel(id, "body_upper", [8, 14, 8], upper, texW, texH);
-      writePartModel(id, "body_lower", [8, 2, 8], lower, texW, texH);
-    } else if (slot === "chest" && group.name === "right_arm") {
-      // Geometrically split right arm at elbow Y = 8.0 (shoulder -> "3", forearm -> "103")
-      const { upper, lower } = splitAtY(cubes, 8.0);
-      writePartModel(id, "right_arm_upper", [3, 12, 8], upper, texW, texH);
-      writePartModel(id, "right_arm_lower", [3, 8, 8], lower, texW, texH);
-    } else if (slot === "chest" && group.name === "left_arm") {
-      // Geometrically split left arm at elbow Y = 8.0 (shoulder -> "2", forearm -> "102")
-      const { upper, lower } = splitAtY(cubes, 8.0);
-      writePartModel(id, "left_arm_upper", [13, 12, 8], upper, texW, texH);
-      writePartModel(id, "left_arm_lower", [13, 8, 8], lower, texW, texH);
-    } else if (slot === "legs" && group.name === "waist") {
-      writePartModel(id, "waist", [8, 12, 8], cubes, texW, texH);
-    } else if (slot === "legs" && group.name === "right_leg") {
-      // Geometrically split right leg at knee Y = 6.0 (thigh -> "5", below-knee guard -> "105")
-      const { upper, lower } = splitAtY(cubes, 6.0);
-      writePartModel(id, "right_leg_upper", [6.1, 12, 8], upper, texW, texH);
-      writePartModel(id, "right_leg_lower", [6.1, 6, 8], lower, texW, texH);
-    } else if (slot === "legs" && group.name === "left_leg") {
-      // Geometrically split left leg at knee Y = 6.0 (thigh -> "4", below-knee guard -> "104")
-      const { upper, lower } = splitAtY(cubes, 6.0);
-      writePartModel(id, "left_leg_upper", [9.9, 12, 8], upper, texW, texH);
-      writePartModel(id, "left_leg_lower", [9.9, 6, 8], lower, texW, texH);
-    } else if (slot === "feet" && group.name === "right_leg") {
-      writePartModel(id, "right_leg_lower", [6.1, 6, 8], cubes, texW, texH);
-    } else if (slot === "feet" && group.name === "left_leg") {
-      writePartModel(id, "left_leg_lower", [9.9, 6, 8], cubes, texW, texH);
+    for (const uid of group.children) {
+      const e = elemByUuid.get(uid);
+      if (!e || e.export === false) continue;
+
+      const rawFrom = [
+        Math.min(e.from[0], e.to[0]) - 8.0,
+        Math.min(e.from[1], e.to[1]) + yOff,
+        Math.min(e.from[2], e.to[2]) - 8.0,
+      ];
+      const rawTo = [
+        Math.max(e.from[0], e.to[0]) - 8.0,
+        Math.max(e.from[1], e.to[1]) + yOff,
+        Math.max(e.from[2], e.to[2]) - 8.0,
+      ];
+
+      const { from, to } = applyRadialClearance(region, rawFrom, rawTo, slot === "feet");
+      const faces = {};
+      for (const [fn, fd] of Object.entries(e.faces)) {
+        faces[fn] = [
+          round3(fd.uv[0] / texW),
+          round3(fd.uv[1] / texH),
+          round3(fd.uv[2] / texW),
+          round3(fd.uv[3] / texH),
+        ];
+      }
+      cubes.push({ region, name: e.name, from, to, faces });
     }
   }
+
+  // Append synthetic torso flanks, inner sleeves, and inner leg panels
+  cubes.push(...syntheticFlankCubes(cls, slot, texW, texH));
+
+  const outPath = path.join(MODELS_ARMOR, `${id}.json`);
+  fs.writeFileSync(
+    outPath,
+    JSON.stringify(
+      {
+        credit: `Tower of Entropy - ${id} skinned 3D armor mesh (auto-generated from ${id}.bbmodel)`,
+        texture: `towerofentropy:textures/item/${id}_3d.png`,
+        cubes,
+      },
+      null,
+      2
+    )
+  );
+  exported.push(`${id}.json (${cubes.length} cubes)`);
 }
 
-console.log(`Exported ${exportedModels.length} sub-bone 3D armor models:`);
-console.log(exportedModels.join("\n"));
+console.log(`Exported ${exported.length} skinned 3D armor meshes:`);
+console.log(exported.join("\n"));

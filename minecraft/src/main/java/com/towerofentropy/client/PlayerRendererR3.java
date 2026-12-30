@@ -71,6 +71,7 @@ public final class PlayerRendererR3 {
     public static Matrix4f[] displayed(){return displayed;}
     private static final class SkinRenderer extends GltfModelRenderer {
         private R3Armor armor;
+        private R3Armor3D armor3d;
         private PlayerRenderer armorParent;
         private net.minecraft.client.renderer.entity.layers.ElytraLayer<AbstractClientPlayer,
                 net.minecraft.client.model.PlayerModel<AbstractClientPlayer>> wings;
@@ -262,10 +263,11 @@ public final class PlayerRendererR3 {
                     long armorStarted = System.nanoTime();
                     if (renderer.armorParent != event.getRenderer()) {
                         renderer.armor = new R3Armor(model, event.getRenderer(), slim);
+                        renderer.armor3d = new R3Armor3D(model);
                         renderer.armorParent = event.getRenderer();
                     }
                     renderer.armor.render(player, globals, ps, event.getMultiBufferSource(), event.getPackedLight());
-                    R3Armor3D.render(player, globals, c, ps, event.getMultiBufferSource(), event.getPackedLight());
+                    renderer.armor3d.render(player, globals, ps, event.getMultiBufferSource(), event.getPackedLight(), hitOverlay);
                     armorNanos += System.nanoTime() - armorStarted;
                     armorDraws++;
                 }

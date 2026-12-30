@@ -18,10 +18,7 @@ const GLB_PATH = path.join(
 const MODELS_ARMOR = path.join(ROOT, "src", "main", "resources", "assets", "towerofentropy", "models", "item", "armor");
 const OUT_DIR = path.join(ROOT, "blockbench", "armor");
 
-// ---------- Minimal 4x4 column-major matrix & quaternion math ----------
-function mat4Identity() {
-  return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
-}
+// ---------- 4x4 column-major matrix & quaternion math ----------
 function mat4Mul(a, b) {
   const o = new Array(16).fill(0);
   for (let c = 0; c < 4; c++) {
@@ -48,12 +45,6 @@ function mat4FromTRS(t, q, s) {
     (xz + wy) * sz,       (yz - wx) * sz,       (1 - (xx + yy)) * sz, 0,
     t[0],                 t[1],                 t[2],                 1,
   ];
-}
-function mat4Scale(sx, sy, sz) {
-  return [sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1];
-}
-function mat4RotX180() {
-  return [1,0,0,0, 0,-1,0,0, 0,0,-1,0, 0,0,0,1];
 }
 function mat4TransformPoint(m, p) {
   return [
@@ -110,14 +101,20 @@ function readAcc(idx) {
 }
 
 const nodeParent = new Array(gltf.nodes.length).fill(-1);
-const nodeByName = new Map();
 gltf.nodes.forEach((n, idx) => {
-  if (n.name) nodeByName.set(n.name, idx);
   if (n.children) for (const c of n.children) nodeParent[c] = idx;
 });
 
 const skin = gltf.skins[0];
 const ibms = readAcc(skin.inverseBindMatrices);
+const JOINTS = ["0", "1", "waist", "pelvis", "2", "102", "3", "103", "4", "104", "5", "105"];
+const jointInfo = JOINTS.map((name) => {
+  const si = skin.joints.findIndex((ni) => gltf.nodes[ni].name === name);
+  if (si < 0) throw new Error("Missing joint: " + name);
+  return { name, nodeIdx: skin.joints[si], ibm: ibms[si] };
+});
+
+// Load GLB skin mesh triangles with rest Y and dominant joint for coverage testing
 const skinMeshVerts = [];
 const skinMeshTris = [];
 for (const m of gltf.meshes) {
@@ -130,12 +127,18 @@ for (const m of gltf.meshes) {
     for (let i = 0; i < pos.length; i++) {
       let bj = jts[i][0], bw = wts[i][0];
       for (let k = 1; k < 4; k++) if (wts[i][k] > bw) { bw = wts[i][k]; bj = jts[i][k]; }
-      skinMeshVerts.push({
-        pos: pos[i],
-        jts: jts[i],
-        wts: wts[i],
-        domJoint: gltf.nodes[skin.joints[bj]].name,
-      });
+      const restPx = pos[i].map((v) => v * 16);
+      const jName = gltf.nodes[skin.joints[bj]].name;
+      // Classify covered zones for exposure testing
+      let zone = "other";
+      if ((jName === "2" || jName === "102" || jName === "3" || jName === "103") && restPx[1] >= 15.2 && restPx[1] <= 20.0) {
+        zone = "elbow";
+      } else if ((jName === "1" || jName === "waist" || jName === "pelvis") && restPx[1] >= 13.8 && restPx[1] <= 22.8 && Math.abs(restPx[0]) >= 3.9) {
+        zone = "waist_side";
+      } else if ((jName === "4" || jName === "104" || jName === "5" || jName === "105") && restPx[1] >= 5.2 && restPx[1] <= 10.0) {
+        zone = "knee";
+      }
+      skinMeshVerts.push({ pos: pos[i], restPx, jts: jts[i], wts: wts[i], domJoint: jName, zone });
     }
     for (let i = 0; i < idx.length; i += 3) {
       skinMeshTris.push([baseV + idx[i], baseV + idx[i + 1], baseV + idx[i + 2]]);
@@ -155,7 +158,7 @@ function evalPose(animName, phaseFrac) {
     const times = readAcc(s.input);
     const vals = readAcc(s.output);
     if (times.length) maxTime = Math.max(maxTime, times[times.length - 1]);
-    return { times, vals, interp: s.interpolation || "LINEAR" };
+    return { times, vals };
   });
   const tEval = maxTime * phaseFrac;
 
@@ -189,7 +192,7 @@ function evalPose(animName, phaseFrac) {
   return globals;
 }
 
-function skinVertices(globals) {
+function skinGlbVertices(globals) {
   const jointMats = skin.joints.map((nodeIdx, ji) => mat4Mul(globals[nodeIdx], ibms[ji]));
   return skinMeshVerts.map((v) => {
     const out = [0, 0, 0];
@@ -201,182 +204,89 @@ function skinVertices(globals) {
       out[1] += p[1] * w;
       out[2] += p[2] * w;
     }
-    return { p: out.map((x) => x * 16), domJoint: v.domJoint };
+    return { p: out.map((x) => x * 16), domJoint: v.domJoint, zone: v.zone };
   });
 }
 
-// Exact R3Armor3D.java bindings
-const ARMOR_BINDINGS = [
-  { slot: "head", suffix: "head", joint: "0", flipX180: true, scale: 1.06 },
-  { slot: "chest", suffix: "body_upper", joint: "1", flipX180: true, scale: 1.05 },
-  { slot: "chest", suffix: "body_lower", joint: "pelvis", flipX180: false, scale: 1.05 },
-  { slot: "chest", suffix: "right_arm_upper", joint: "3", flipX180: true, scale: 1.05 },
-  { slot: "chest", suffix: "right_arm_lower", joint: "103", flipX180: true, scale: 1.05 },
-  { slot: "chest", suffix: "left_arm_upper", joint: "2", flipX180: true, scale: 1.05 },
-  { slot: "chest", suffix: "left_arm_lower", joint: "102", flipX180: true, scale: 1.05 },
-  { slot: "legs", suffix: "waist", joint: "pelvis", flipX180: false, scale: 1.05 },
-  { slot: "legs", suffix: "right_leg_upper", joint: "5", flipX180: true, scale: 1.05 },
-  { slot: "legs", suffix: "right_leg_lower", joint: "105", flipX180: true, scale: 1.05 },
-  { slot: "legs", suffix: "left_leg_upper", joint: "4", flipX180: true, scale: 1.05 },
-  { slot: "legs", suffix: "left_leg_lower", joint: "104", flipX180: true, scale: 1.05 },
-  { slot: "feet", suffix: "right_leg_lower", joint: "105", flipX180: true, scale: 1.05 },
-  { slot: "feet", suffix: "left_leg_lower", joint: "104", flipX180: true, scale: 1.05 },
-];
+// ---------- Exact R3Armor3D.java smooth skinning implementation ----------
+const TORSO_CUTS = [12, 14, 16, 18, 20, 22, 24];
+const ARM_CUTS = [12, 16, 17, 18, 19, 20, 24];
+const LEG_CUTS = [0, 4, 5, 6, 7, 8, 10, 12];
 
-const CLASS_ITEMS = {
-  warrior: { head: "warrior_helmet", chest: "warrior_chestplate", legs: "warrior_leggings", feet: "warrior_boots" },
-  archer:  { head: "archer_hood",    chest: "archer_chestplate",  legs: "archer_leggings",  feet: "archer_boots" },
-  mage:    { head: "mage_hat",       chest: "mage_chestplate",    legs: "mage_leggings",    feet: "mage_boots" },
-};
-
-const POSES = [
-  { name: "idle",             anim: "UAL_idle",        phase: 0.25 },
-  { name: "walk",             anim: "UAL_walk",        phase: 0.25 },
-  { name: "attack_sword",     anim: "UAL_sword",       phase: 0.40 },
-  { name: "crouch_idle",      anim: "UAL_crouch_idle", phase: 0.25 },
-  { name: "crouch_walk_back", anim: "UAL_crouch_move", phase: 0.25 },
-];
-
-const S_NEG_X = mat4Scale(-1, 1, 1);
-const R_X_180 = mat4RotX180();
-
-function loadArmorModel(modelName) {
-  const p = path.join(MODELS_ARMOR, `${modelName}.json`);
-  const json = JSON.parse(fs.readFileSync(p, "utf8"));
-  // Validate bounds & UVs
-  for (const el of json.elements) {
-    for (let a = 0; a < 3; a++) {
-      if (el.from[a] < -16 || el.to[a] > 32 || el.from[a] > el.to[a] + 1e-4) {
-        throw new Error(`Invalid cube bounds in ${modelName} (${el.name})`);
-      }
-    }
-    for (const [fn, fd] of Object.entries(el.faces)) {
-      for (const u of fd.uv) {
-        if (u < -0.01 || u > 16.01) throw new Error(`Invalid UV in ${modelName} (${el.name}.${fn}): ${fd.uv}`);
-      }
-    }
+function bindVertex(p, region) {
+  const yPx = p[1] * 16;
+  if (region === 0) return { p, prox: 0, dist: 0, w: 0 };
+  if (region === 1) {
+    if (yPx >= 24) return { p, prox: 1, dist: 1, w: 0 };
+    if (yPx >= 18) return { p, prox: 1, dist: 2, w: Math.max(0, Math.min(1, (24 - yPx) / 6)) };
+    if (yPx >= 12) return { p, prox: 2, dist: 3, w: Math.max(0, Math.min(1, (18 - yPx) / 6)) };
+    return { p, prox: 3, dist: 3, w: 0 };
   }
-  return json;
+  const upper = region * 2;
+  if (region <= 3) return { p, prox: upper, dist: upper + 1, w: Math.max(0, Math.min(1, (19 - yPx) / 2)) };
+  if (yPx > 10) return { p, prox: 3, dist: upper, w: Math.max(0, Math.min(1, (12 - yPx) / 2)) };
+  return { p, prox: upper, dist: upper + 1, w: Math.max(0, Math.min(1, (7 - yPx) / 2)) };
 }
 
-function transformArmorCubeCorners(el, boneMat) {
-  const [x0, y0, z0] = el.from.map((v) => (v - 8) / 16);
-  const [x1, y1, z1] = el.to.map((v) => (v - 8) / 16);
-  const corners = [
-    [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
-    [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],
+function lerp3(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+function loadSkinnedArmorTris(modelId, col) {
+  const json = JSON.parse(fs.readFileSync(path.join(MODELS_ARMOR, `${modelId}.json`), "utf8"));
+  const tris = [];
+  function emitFace(region, faces, name, a, b, c, d, side) {
+    if (!faces[name]) return;
+    if (!side || region === 0) {
+      const ba = bindVertex(a, region), bb = bindVertex(b, region), bc = bindVertex(c, region), bd = bindVertex(d, region);
+      tris.push({ a: ba, b: bb, c: bc, col }, { a: ba, b: bc, c: bd, col });
+      return;
+    }
+    const cuts = region === 1 ? TORSO_CUTS : region <= 3 ? ARM_CUTS : LEG_CUTS;
+    const topPx = a[1] * 16, botPx = d[1] * 16;
+    let curL = a, curR = b;
+    for (let i = cuts.length - 1; i >= 0; i--) {
+      const yCut = cuts[i];
+      if (yCut >= topPx - 1e-3 || yCut <= botPx + 1e-3) continue;
+      const t = (topPx - yCut) / (topPx - botPx);
+      const nextL = lerp3(a, d, t), nextR = lerp3(b, c, t);
+      const ba = bindVertex(curL, region), bb = bindVertex(curR, region), bc = bindVertex(nextR, region), bd = bindVertex(nextL, region);
+      tris.push({ a: ba, b: bb, c: bc, col }, { a: ba, b: bc, c: bd, col });
+      curL = nextL; curR = nextR;
+    }
+    const ba = bindVertex(curL, region), bb = bindVertex(curR, region), bc = bindVertex(c, region), bd = bindVertex(d, region);
+    tris.push({ a: ba, b: bb, c: bc, col }, { a: ba, b: bc, c: bd, col });
+  }
+
+  for (const cube of json.cubes) {
+    const [x0, y0, z0] = cube.from.map((v) => v / 16);
+    const [x1, y1, z1] = cube.to.map((v) => v / 16);
+    // Validate UVs in [0, 1]
+    for (const [fn, uv] of Object.entries(cube.faces)) {
+      for (const u of uv) if (u < -0.01 || u > 1.01) throw new Error(`Invalid UV in ${modelId}.${cube.name}.${fn}`);
+    }
+    emitFace(cube.region, cube.faces, "north", [x1,y1,z0],[x0,y1,z0],[x0,y0,z0],[x1,y0,z0], true);
+    emitFace(cube.region, cube.faces, "south", [x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[x0,y0,z1], true);
+    emitFace(cube.region, cube.faces, "west",  [x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[x0,y0,z0], true);
+    emitFace(cube.region, cube.faces, "east",  [x1,y1,z1],[x1,y1,z0],[x1,y0,z0],[x1,y0,z1], true);
+    emitFace(cube.region, cube.faces, "up",    [x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1], false);
+    emitFace(cube.region, cube.faces, "down",  [x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[x0,y0,z0], false);
+  }
+  return tris;
+}
+
+function deformVertex(bv, palette) {
+  const p1 = mat4TransformPoint(palette[bv.prox], bv.p);
+  if (bv.w <= 0) return p1.map((v) => v * 16);
+  const p2 = mat4TransformPoint(palette[bv.dist], bv.p);
+  return [
+    (p1[0] + (p2[0] - p1[0]) * bv.w) * 16,
+    (p1[1] + (p2[1] - p1[1]) * bv.w) * 16,
+    (p1[2] + (p2[2] - p1[2]) * bv.w) * 16,
   ];
-  return corners.map((c) => mat4TransformPoint(boneMat, c).map((v) => v * 16));
 }
 
-function centroid(pts) {
-  const s = [0, 0, 0];
-  for (const p of pts) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; }
-  return s.map((v) => v / Math.max(1, pts.length));
-}
-function dist3(a, b) {
-  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-}
-
-// ---------- Run mathematical verification across all 3 classes x 5 poses ----------
-let totalChecks = 0;
-let failures = [];
-const reportRows = [];
-
-for (const cls of ["warrior", "archer", "mage"]) {
-  for (const pose of POSES) {
-    const globals = evalPose(pose.anim, pose.phase);
-    const skinned = skinVertices(globals);
-
-    // Compute GLB skin centroid per joint
-    const skinByJoint = {};
-    for (const v of skinned) {
-      if (!skinByJoint[v.domJoint]) skinByJoint[v.domJoint] = [];
-      skinByJoint[v.domJoint].push(v.p);
-    }
-    const skinCenter = {};
-    for (const [j, pts] of Object.entries(skinByJoint)) skinCenter[j] = centroid(pts);
-
-    let maxLimbErr = 0;
-    const armRightErrs = [];
-    const armLeftErrs = [];
-
-    for (const b of ARMOR_BINDINGS) {
-      const itemId = CLASS_ITEMS[cls][b.slot];
-      const modelName = `${itemId}_${b.suffix}`;
-      const json = loadArmorModel(modelName);
-      const nodeIdx = nodeByName.get(b.joint);
-      let m = mat4Mul(globals[nodeIdx], mat4Scale(-b.scale, b.scale, b.scale));
-      if (b.flipX180) m = mat4Mul(m, R_X_180);
-
-      const pts = [];
-      for (const el of json.elements) {
-        pts.push(...transformArmorCubeCorners(el, m));
-      }
-      const cArmor = centroid(pts);
-      const cSkin = skinCenter[b.joint];
-      const dOwn = dist3(cArmor, cSkin);
-      totalChecks++;
-
-      // For limbs, verify armor is strictly closer to its own limb than opposite limb or torso!
-      if (b.joint === "3" || b.joint === "103") {
-        armRightErrs.push(dOwn);
-        const opp = b.joint === "3" ? "2" : "102";
-        const dOpp = dist3(cArmor, skinCenter[opp]);
-        const dTorso = dist3(cArmor, skinCenter["1"]);
-        if (dOwn >= dOpp || dOwn >= dTorso || dOwn > 3.5) {
-          failures.push(`${cls}/${pose.name}/${modelName}: dOwn=${dOwn.toFixed(2)} dOpp=${dOpp.toFixed(2)} dTorso=${dTorso.toFixed(2)}`);
-        }
-        maxLimbErr = Math.max(maxLimbErr, dOwn);
-      } else if (b.joint === "2" || b.joint === "102") {
-        armLeftErrs.push(dOwn);
-        const opp = b.joint === "2" ? "3" : "103";
-        const dOpp = dist3(cArmor, skinCenter[opp]);
-        const dTorso = dist3(cArmor, skinCenter["1"]);
-        if (dOwn >= dOpp || dOwn >= dTorso || dOwn > 3.5) {
-          failures.push(`${cls}/${pose.name}/${modelName}: dOwn=${dOwn.toFixed(2)} dOpp=${dOpp.toFixed(2)} dTorso=${dTorso.toFixed(2)}`);
-        }
-        maxLimbErr = Math.max(maxLimbErr, dOwn);
-      } else if (b.joint === "5" || b.joint === "105") {
-        const opp = b.joint === "5" ? "4" : "104";
-        const dOpp = dist3(cArmor, skinCenter[opp]);
-        const limit = b.slot === "legs" && b.suffix.endsWith("_lower") ? 4.2 : 3.5; // knee pad sits at top of shin (Y=5..6 vs shin center Y=2.5)
-        if (dOwn >= dOpp || dOwn > limit) {
-          failures.push(`${cls}/${pose.name}/${modelName}: dOwn=${dOwn.toFixed(2)} dOpp=${dOpp.toFixed(2)}`);
-        }
-        maxLimbErr = Math.max(maxLimbErr, dOwn);
-      } else if (b.joint === "4" || b.joint === "104") {
-        const opp = b.joint === "4" ? "5" : "105";
-        const dOpp = dist3(cArmor, skinCenter[opp]);
-        const limit = b.slot === "legs" && b.suffix.endsWith("_lower") ? 4.2 : 3.5;
-        if (dOwn >= dOpp || dOwn > limit) {
-          failures.push(`${cls}/${pose.name}/${modelName}: dOwn=${dOwn.toFixed(2)} dOpp=${dOpp.toFixed(2)}`);
-        }
-        maxLimbErr = Math.max(maxLimbErr, dOwn);
-      }
-    }
-
-    reportRows.push({
-      cls,
-      pose: pose.name,
-      rArmMax: Math.max(...armRightErrs).toFixed(2),
-      lArmMax: Math.max(...armLeftErrs).toFixed(2),
-      maxLimb: maxLimbErr.toFixed(2),
-    });
-  }
-}
-
-console.log("=== 5-POSE x 3-CLASS MATHEMATICAL RIGGING AUDIT ===");
-for (const r of reportRows) {
-  console.log(`${r.cls.padEnd(8)} | ${r.pose.padEnd(16)} | R-Arm err=${r.rArmMax}px | L-Arm err=${r.lArmMax}px | Max limb err=${r.maxLimb}px`);
-}
-console.log(`Total bone checks: ${totalChecks}, Failures: ${failures.length}`);
-if (failures.length) {
-  console.error("FAILURES:\n" + failures.join("\n"));
-  process.exit(1);
-}
-
-// ---------- Software Z-buffered Orthographic Debug Preview Renderer ----------
+// ---------- PNG writer ----------
 function crc32(b) {
   let c = 0xffffffff;
   for (let i = 0; i < b.length; i++) {
@@ -400,51 +310,51 @@ function writePng(filePath, w, h, rgba) {
     raw[y * (1 + w * 4)] = 0;
     rgba.copy(raw, y * (1 + w * 4) + 1, y * w * 4, (y + 1) * w * 4);
   }
-  const png = Buffer.concat([
+  fs.writeFileSync(filePath, Buffer.concat([
     Buffer.from([137,80,78,71,13,10,26,10]),
     pngChunk("IHDR", ihdr),
     pngChunk("IDAT", zlib.deflateSync(raw)),
     pngChunk("IEND", Buffer.alloc(0)),
-  ]);
-  fs.writeFileSync(filePath, png);
+  ]));
 }
 
-const CUBE_FACES = [
-  [0,1,2,3], // -Z north
-  [5,4,7,6], // +Z south
-  [4,0,3,7], // -X west
-  [1,5,6,2], // +X east
-  [3,2,6,7], // +Y up
-  [4,5,1,0], // -Y down
-];
-
-const CLASS_COLORS = {
-  warrior: { head: [170,180,195], chest: [140,152,168], legs: [110,120,136], feet: [90,96,108] },
-  archer:  { head: [62,115,72],   chest: [120,86,54],   legs: [78,84,90],    feet: [92,62,38] },
-  mage:    { head: [84,48,128],   chest: [108,58,158],  legs: [72,42,108],   feet: [60,36,88] },
+const CLASS_ITEMS = {
+  warrior: [
+    ["warrior_helmet",     [170,180,195]],
+    ["warrior_chestplate", [140,152,168]],
+    ["warrior_leggings",   [110,120,136]],
+    ["warrior_boots",      [90,96,108]],
+  ],
+  archer: [
+    ["archer_hood",        [62,115,72]],
+    ["archer_chestplate",  [120,86,54]],
+    ["archer_leggings",    [78,84,90]],
+    ["archer_boots",       [92,62,38]],
+  ],
+  mage: [
+    ["mage_hat",           [84,48,128]],
+    ["mage_chestplate",    [108,58,158]],
+    ["mage_leggings",      [72,42,108]],
+    ["mage_boots",         [60,36,88]],
+  ],
 };
 
-function renderPreviewForClass(cls) {
-  const cellW = 220, cellH = 260;
-  const previewPoses = [
-    { name: "idle", anim: "UAL_idle", phase: 0.25 },
-    { name: "walk", anim: "UAL_walk", phase: 0.25 },
-    { name: "crouch_walk_back", anim: "UAL_crouch_move", phase: 0.25 },
-  ];
-  const views = [
-    { name: "front", proj: (p) => [-p[0], p[1], -p[2]] }, // looking at -Z (front)
-    { name: "side",  proj: (p) => [-p[2], p[1], -p[0]] }, // looking from -X (right side)
-    { name: "back",  proj: (p) => [p[0],  p[1],  p[2]] }, // looking at +Z (back)
-  ];
+function makeProj(yawDeg, pitchDeg) {
+  const yr = (yawDeg * Math.PI) / 180;
+  const pr = (pitchDeg * Math.PI) / 180;
+  const cy = Math.cos(yr), sy = Math.sin(yr);
+  const cp = Math.cos(pr), sp = Math.sin(pr);
+  return (p) => {
+    const x1 = p[0] * cy - p[2] * sy;
+    const z1 = p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1, y2, z2];
+  };
+}
 
-  const W = cellW * 3, H = cellH * 3;
-  const rgba = Buffer.alloc(W * H * 4);
-  for (let i = 0; i < W * H; i++) {
-    rgba[i*4] = 28; rgba[i*4+1] = 31; rgba[i*4+2] = 38; rgba[i*4+3] = 255;
-  }
-
-  function drawTri(zbuf, x0, y0, ox, oy, a, b, c, rgb) {
-    // Compute face normal for simple directional lighting
+function rasterizeCell(rgba, zbuf, tagBuf, W, ox, oy, cellW, cellH, center2d, scale, proj, skinned, armorTris) {
+  function drawTri(a, b, c, rgb, tag) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -455,12 +365,12 @@ function renderPreviewForClass(cls) {
     const cg = Math.min(255, Math.round(rgb[1] * shade));
     const cb = Math.min(255, Math.round(rgb[2] * shade));
 
-    const scale = 5.4;
-    const sx = (p) => ox + cellW * 0.5 + p[0] * scale;
-    const sy = (p) => oy + cellH * 0.88 - p[1] * scale;
-    const ax = sx(a), ay = sy(a), az = a[2];
-    const bx = sx(b), by = sy(b), bz = b[2];
-    const cx = sx(c), cy = sy(c), cz = c[2];
+    const ax = ox + cellW * 0.5 + (a[0] - center2d[0]) * scale;
+    const ay = oy + cellH * 0.5 - (a[1] - center2d[1]) * scale;
+    const bx = ox + cellW * 0.5 + (b[0] - center2d[0]) * scale;
+    const by = oy + cellH * 0.5 - (b[1] - center2d[1]) * scale;
+    const cx = ox + cellW * 0.5 + (c[0] - center2d[0]) * scale;
+    const cy = oy + cellH * 0.5 - (c[1] - center2d[1]) * scale;
 
     const minX = Math.max(ox, Math.floor(Math.min(ax, bx, cx)));
     const maxX = Math.min(ox + cellW - 1, Math.ceil(Math.max(ax, bx, cx)));
@@ -476,10 +386,11 @@ function renderPreviewForClass(cls) {
         const w1 = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) * invA;
         const w2 = 1 - w0 - w1;
         if (w0 >= -1e-4 && w1 >= -1e-4 && w2 >= -1e-4) {
-          const z = w0 * az + w1 * bz + w2 * cz;
+          const z = w0 * a[2] + w1 * b[2] + w2 * c[2];
           const idx = py * W + px;
           if (z > zbuf[idx]) {
             zbuf[idx] = z;
+            if (tagBuf) tagBuf[idx] = tag;
             rgba[idx * 4] = cr;
             rgba[idx * 4 + 1] = cg;
             rgba[idx * 4 + 2] = cb;
@@ -490,60 +401,145 @@ function renderPreviewForClass(cls) {
     }
   }
 
-  const zbuf = new Float32Array(W * H).fill(-1e9);
+  for (const [i0, i1, i2] of skinMeshTris) {
+    const v0 = skinned[i0], v1 = skinned[i1], v2 = skinned[i2];
+    const r0 = skinMeshVerts[i0].restPx, r1 = skinMeshVerts[i1].restPx, r2 = skinMeshVerts[i2].restPx;
+    const avgY = (r0[1] + r1[1] + r2[1]) / 3;
+    const avgX = (r0[0] + r1[0] + r2[0]) / 3;
+    const j = v0.domJoint;
+    let zTag = 4;
+    if ((j === "2" || j === "102" || j === "3" || j === "103") && avgY >= 15.5 && avgY <= 20.0) zTag = 1;
+    else if ((j === "1" || j === "waist" || j === "pelvis") && avgY >= 13.8 && avgY <= 22.8 && Math.abs(avgX) >= 3.9) zTag = 2;
+    else if ((j === "4" || j === "104" || j === "5" || j === "105") && avgY >= 5.2 && avgY <= 10.0 && Math.abs(avgX) >= 0.35) zTag = 3;
+    // Highlight skin in bright peach/cyan so any leak stands out immediately!
+    const col = zTag === 1 ? [255, 195, 150] : zTag === 2 ? [100, 190, 220] : zTag === 3 ? [120, 155, 200] : [220, 180, 145];
+    drawTri(proj(v0.p), proj(v1.p), proj(v2.p), col, zTag);
+  }
+  for (const t of armorTris) {
+    drawTri(proj(t.a), proj(t.b), proj(t.c), t.col, 10);
+  }
+}
 
-  previewPoses.forEach((pose, row) => {
-    const globals = evalPose(pose.anim, pose.phase);
-    const skinned = skinVertices(globals);
+function buildPoseData(cls, animName, phase) {
+  const globals = evalPose(animName, phase);
+  const palette = jointInfo.map((ji) => mat4Mul(globals[ji.nodeIdx], ji.ibm));
+  const skinned = skinGlbVertices(globals);
+  const armorTris = [];
+  for (const [id, col] of CLASS_ITEMS[cls]) {
+    for (const t of loadSkinnedArmorTris(id, col)) {
+      armorTris.push({
+        a: deformVertex(t.a, palette),
+        b: deformVertex(t.b, palette),
+        c: deformVertex(t.c, palette),
+        col: t.col,
+      });
+    }
+  }
+  return { globals, skinned, armorTris };
+}
 
-    // Precompute armor triangles in glTF px space
-    const armorTris = [];
-    for (const b of ARMOR_BINDINGS) {
-      const itemId = CLASS_ITEMS[cls][b.slot];
-      const json = loadArmorModel(`${itemId}_${b.suffix}`);
-      const nodeIdx = nodeByName.get(b.joint);
-      let m = mat4Mul(globals[nodeIdx], mat4Scale(-b.scale, b.scale, b.scale));
-      if (b.flipX180) m = mat4Mul(m, R_X_180);
-      const col = CLASS_COLORS[cls][b.slot];
-      for (const el of json.elements) {
-        const c = transformArmorCubeCorners(el, m);
-        for (const [i0, i1, i2, i3] of CUBE_FACES) {
-          armorTris.push({ a: c[i0], b: c[i1], c: c[i2], col });
-          armorTris.push({ a: c[i0], b: c[i2], c: c[i3], col });
-        }
+// ---------- 1. Run 5-pose skin exposure coverage check across all 3 classes ----------
+const COVERAGE_POSES = [
+  ["idle", "UAL_idle", 0.25],
+  ["walk", "UAL_walk", 0.25],
+  ["attack_sword", "UAL_sword", 0.40],
+  ["crouch_idle", "UAL_crouch_idle", 0.25],
+  ["crouch_walk_back", "UAL_crouch_move", 0.25],
+];
+const COVERAGE_VIEWS = [
+  makeProj(180, 0),  // front
+  makeProj(90, 0),   // right side
+  makeProj(-90, 0),  // left side
+  makeProj(0, 0),    // back
+  makeProj(45, 10),  // rear-right 3/4
+  makeProj(-45, 10), // rear-left 3/4
+];
+
+console.log("=== 5-POSE x 3-CLASS SKIN-EXPOSURE COVERAGE AUDIT (SMOOTH-SKINNED R3Armor3D) ===");
+let totalFailures = 0;
+for (const cls of ["warrior", "archer", "mage"]) {
+  for (const [pName, anim, phase] of COVERAGE_POSES) {
+    const { skinned, armorTris } = buildPoseData(cls, anim, phase);
+    let elbowPx = 0, waistSidePx = 0, kneePx = 0, armorPx = 0;
+    const cw = 160, ch = 180;
+    const rgba = Buffer.alloc(cw * ch * 4);
+    for (const proj of COVERAGE_VIEWS) {
+      const zbuf = new Float32Array(cw * ch).fill(-1e9);
+      const tagBuf = new Uint8Array(cw * ch);
+      rasterizeCell(rgba, zbuf, tagBuf, cw, 0, 0, cw, ch, [0, 15], 4.2, proj, skinned, armorTris);
+      for (let i = 0; i < tagBuf.length; i++) {
+        if (tagBuf[i] === 1) elbowPx++;
+        else if (tagBuf[i] === 2) waistSidePx++;
+        else if (tagBuf[i] === 3) kneePx++;
+        else if (tagBuf[i] === 10) armorPx++;
       }
     }
+    const ePct = ((elbowPx / Math.max(1, armorPx)) * 100).toFixed(2);
+    const wPct = ((waistSidePx / Math.max(1, armorPx)) * 100).toFixed(2);
+    const kPct = ((kneePx / Math.max(1, armorPx)) * 100).toFixed(2);
+    console.log(`${cls.padEnd(8)} | ${pName.padEnd(16)} | elbowLeak=${elbowPx}px (${ePct}%) | waistSideLeak=${waistSidePx}px (${wPct}%) | kneeLeak=${kneePx}px (${kPct}%)`);
+    if (parseFloat(ePct) > 0.5 || parseFloat(wPct) > 0.5 || parseFloat(kPct) > 0.5) {
+      totalFailures++;
+    }
+  }
+}
 
-    views.forEach((view, colIdx) => {
-      const ox = colIdx * cellW, oy = row * cellH;
-      // Draw GLB Steve skin first
-      for (const [i0, i1, i2] of skinMeshTris) {
-        const a = view.proj(skinned[i0].p);
-        const b = view.proj(skinned[i1].p);
-        const c = view.proj(skinned[i2].p);
-        const j = skinned[i0].domJoint;
-        const skinCol = j === "0" || j === "2" || j === "3" || j === "102" || j === "103"
-          ? [222, 180, 146] : [130, 145, 165];
-        drawTri(zbuf, 0, 0, ox, oy, a, b, c, skinCol);
-      }
-      // Draw 3D armor
-      for (const t of armorTris) {
-        drawTri(zbuf, 0, 0, ox, oy, view.proj(t.a), view.proj(t.b), view.proj(t.c), t.col);
-      }
+// ---------- 2. Render full-body previews + zoomed bend close-up previews ----------
+for (const cls of ["warrior", "archer", "mage"]) {
+  // Full-body 3x3 preview (idle, walk, crouch_walk_back x front, side, back)
+  {
+    const cw = 220, ch = 260, W = cw * 3, H = ch * 3;
+    const rgba = Buffer.alloc(W * H * 4);
+    for (let i = 0; i < W * H; i++) { rgba[i*4]=28; rgba[i*4+1]=31; rgba[i*4+2]=38; rgba[i*4+3]=255; }
+    const zbuf = new Float32Array(W * H).fill(-1e9);
+    const rows = [["UAL_idle", 0.25], ["UAL_walk", 0.25], ["UAL_crouch_move", 0.25]];
+    const views = [makeProj(180, 0), makeProj(90, 0), makeProj(0, 0)];
+    rows.forEach(([anim, phase], r) => {
+      const { skinned, armorTris } = buildPoseData(cls, anim, phase);
+      views.forEach((proj, c) => {
+        rasterizeCell(rgba, zbuf, null, W, c * cw, r * ch, cw, ch, [0, 15], 5.4, proj, skinned, armorTris);
+      });
     });
-  });
-
-  // Subtle grid dividers
-  for (let i = 1; i < 3; i++) {
-    for (let y = 0; y < H; y++) { const k = (y * W + i * cellW) * 4; rgba[k]=65; rgba[k+1]=70; rgba[k+2]=82; }
-    for (let x = 0; x < W; x++) { const k = (i * cellH * W + x) * 4; rgba[k]=65; rgba[k+1]=70; rgba[k+2]=82; }
+    for (let i = 1; i < 3; i++) {
+      for (let y = 0; y < H; y++) { const k = (y * W + i * cw) * 4; rgba[k]=65; rgba[k+1]=70; rgba[k+2]=82; }
+      for (let x = 0; x < W; x++) { const k = (i * ch * W + x) * 4; rgba[k]=65; rgba[k+1]=70; rgba[k+2]=82; }
+    }
+    writePng(path.join(OUT_DIR, `debug_preview_${cls}.png`), W, H, rgba);
   }
 
-  const outPath = path.join(OUT_DIR, `debug_preview_${cls}.png`);
-  writePng(outPath, W, H, rgba);
-  console.log("Wrote preview:", outPath);
+  // Zoomed 3x2 close-up preview (Row 1: attack_sword elbow/side/waist-3/4; Row 2: crouch_walk_back elbow/waist-side/knee)
+  {
+    const cw = 260, ch = 260, W = cw * 3, H = ch * 2;
+    const rgba = Buffer.alloc(W * H * 4);
+    for (let i = 0; i < W * H; i++) { rgba[i*4]=24; rgba[i*4+1]=27; rgba[i*4+2]=34; rgba[i*4+3]=255; }
+    const zbuf = new Float32Array(W * H).fill(-1e9);
+
+    const sword = buildPoseData(cls, "UAL_sword", 0.40);
+    const crouch = buildPoseData(cls, "UAL_crouch_move", 0.25);
+
+    const cells = [
+      // Row 0 (attack_sword): elbow side, elbow rear-3/4, waist side rear-3/4
+      { r: 0, c: 0, data: sword,  proj: makeProj(90, 5),   center: [0, 18.5], scale: 13.5 },
+      { r: 0, c: 1, data: sword,  proj: makeProj(40, 8),   center: [0, 18.5], scale: 13.5 },
+      { r: 0, c: 2, data: sword,  proj: makeProj(-45, 5),  center: [0, 16.5], scale: 13.5 },
+      // Row 1 (crouch_walk_back): elbow front-3/4, waist side, knee side-3/4
+      { r: 1, c: 0, data: crouch, proj: makeProj(140, 10), center: [0, 14.0], scale: 13.5 },
+      { r: 1, c: 1, data: crouch, proj: makeProj(85, 5),   center: [0, 13.0], scale: 13.5 },
+      { r: 1, c: 2, data: crouch, proj: makeProj(120, 5),  center: [0, 6.5],  scale: 15.0 },
+    ];
+    for (const cell of cells) {
+      rasterizeCell(rgba, zbuf, null, W, cell.c * cw, cell.r * ch, cw, ch, cell.center, cell.scale, cell.proj, cell.data.skinned, cell.data.armorTris);
+    }
+    for (let i = 1; i < 3; i++) for (let y = 0; y < H; y++) { const k = (y * W + i * cw) * 4; rgba[k]=70; rgba[k+1]=76; rgba[k+2]=90; }
+    for (let x = 0; x < W; x++) { const k = (ch * W + x) * 4; rgba[k]=70; rgba[k+1]=76; rgba[k+2]=90; }
+    const outPath = path.join(OUT_DIR, `debug_closeup_${cls}.png`);
+    writePng(outPath, W, H, rgba);
+    console.log("Wrote closeup:", outPath);
+  }
 }
 
-for (const cls of ["warrior", "archer", "mage"]) {
-  renderPreviewForClass(cls);
+if (totalFailures > 0) {
+  console.error(`FAILED: ${totalFailures} pose/class combinations exceeded skin exposure threshold!`);
+  process.exit(1);
 }
+console.log("ALL COVERAGE ASSERTIONS PASSED!");
