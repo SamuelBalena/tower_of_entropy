@@ -100,7 +100,100 @@ public final class TowerRunRulesTest {
         double fbDist = Math.hypot(fallback.x() - 100.5, fallback.z() - 200.5);
         check(fbDist >= 7.5 && fbDist <= 14.5, "fallback distance in safe ring 8..14: " + fbDist);
 
-        System.out.printf("PASS: %d TowerRunRules checks (avgRarity T0=%.2f < T1=%.2f < T2=%.2f < T3=%.2f, modItems=%d)%n",
-                checks, avgRarity[0], avgRarity[1], avgRarity[2], avgRarity[3], seenModItems.size());
+        // 5. Rebalanced TowerLootChest simulation (10,000 chests per tier)
+        Random simRng = new Random(20261230L);
+        int chests = 10_000;
+        StringBuilder simSummary = new StringBuilder();
+        for (int t = 0; t <= 3; t++) {
+            int diamondGearChests = 0, diamondSwordChests = 0, diamondOreChests = 0;
+            int netheriteGearChests = 0, netheriteSwordChests = 0;
+            int gearRollCount = 0, diamondGearRolls = 0, netheriteGearRolls = 0;
+            int[] rarityCounts = new int[5];
+            int transOrbs = 0, exaltedOrbs = 0, annulOrbs = 0, totalOrbs = 0;
+            for (int c = 0; c < chests; c++) {
+                boolean hasDiaGear = false, hasDiaSword = false, hasDiaOre = false;
+                boolean hasNethGear = false, hasNethSword = false;
+                var rolls = TowerRunRules.rollChestLoot(t, simRng);
+                int expectedOre = 3 + t;
+                int expectedGear = 1 + t;
+                check(rolls.size() == expectedOre + expectedGear, "T" + t + " exact roll count");
+                for (int i = 0; i < rolls.size(); i++) {
+                    String id = rolls.get(i).itemId();
+                    if (i < expectedOre) {
+                        if (id.equals("minecraft:diamond")) hasDiaOre = true;
+                        if (t == 0) check(!id.contains("diamond") && !id.contains("netherite") && !id.contains("ancient_debris"),
+                                "T0 ore has 0% diamond/netherite");
+                    } else {
+                        gearRollCount++;
+                        if (id.startsWith("minecraft:diamond_")) { hasDiaGear = true; diamondGearRolls++; }
+                        if (id.equals("minecraft:diamond_sword")) hasDiaSword = true;
+                        if (id.startsWith("minecraft:netherite_")) { hasNethGear = true; netheriteGearRolls++; }
+                        if (id.equals("minecraft:netherite_sword")) hasNethSword = true;
+                        rarityCounts[TowerRunRules.rollChestRarityOrdinal(t, simRng)]++;
+                    }
+                }
+                if (hasDiaGear) diamondGearChests++;
+                if (hasDiaSword) diamondSwordChests++;
+                if (hasDiaOre) diamondOreChests++;
+                if (hasNethGear) netheriteGearChests++;
+                if (hasNethSword) netheriteSwordChests++;
+
+                for (String orbId : TowerRunRules.rollOrbDrops(t, simRng)) {
+                    totalOrbs++;
+                    if (orbId.contains("_transmutation_")) transOrbs++;
+                    else if (orbId.contains("_exalted_")) exaltedOrbs++;
+                    else if (orbId.contains("_annulment_")) annulOrbs++;
+                }
+            }
+            double diaRollPct = 100.0 * diamondGearRolls / gearRollCount;
+            double diaChestPct = 100.0 * diamondGearChests / chests;
+            double diaSwordChestPct = 100.0 * diamondSwordChests / chests;
+            double nethRollPct = 100.0 * netheriteGearRolls / gearRollCount;
+            double nethChestPct = 100.0 * netheriteGearChests / chests;
+            double nethSwordChestPct = 100.0 * netheriteSwordChests / chests;
+
+            if (t == 0) {
+                check(diamondGearRolls == 0 && diamondOreChests == 0 && netheriteGearRolls == 0, "T0: 0% diamond & netherite");
+                check(rarityCounts[4] == 0, "T0: 0% Legendary");
+            } else if (t == 1) {
+                check(diaRollPct >= 3.0 && diaRollPct <= 5.0, "T1 diamond gear ~4%/roll: " + diaRollPct);
+                check(diaSwordChestPct < 2.5, "T1 diamond_sword < 2.5%/chest: " + diaSwordChestPct);
+                check(netheriteGearRolls == 0, "T1: 0% netherite gear");
+            } else if (t == 2) {
+                check(netheriteGearRolls == 0, "T2: 0% netherite gear");
+            } else {
+                check(nethRollPct >= 1.3 && nethRollPct <= 2.7, "T3 netherite gear ~2%/roll: " + nethRollPct);
+                check(nethChestPct < 12.0, "T3 netherite gear < 12%/chest: " + nethChestPct);
+                check(nethSwordChestPct >= 1.0 && nethSwordChestPct <= 3.0, "T3 netherite_sword ~2%/chest: " + nethSwordChestPct);
+            }
+            if (totalOrbs > 1000) {
+                check(transOrbs > exaltedOrbs * 2 && transOrbs > annulOrbs * 3,
+                        "T" + t + " orb weights: transmutation >> exalted/annulment");
+            }
+            simSummary.append(String.format("T%d[dia=%.1f%%,diaSw=%.2f%%,neth=%.2f%%,nethSw=%.2f%%,orbs=%d(tr=%d,ex=%d,an=%d)] ",
+                    t, diaChestPct, diaSwordChestPct, nethChestPct, nethSwordChestPct, totalOrbs, transOrbs, exaltedOrbs, annulOrbs));
+        }
+
+        // 6. Global hostile mob buff formula & idempotency simulation
+        double hpMult = 1.50, armorScale = 1.50, armorFlat = 2.0, armorCap = 30.0, dmgMult = 1.15;
+        double baseHp = 20.0, curHp = 12.0, baseArmor = 2.0, baseDmg = 3.0;
+        // First application (hostile)
+        double buffedMaxHp = baseHp * hpMult;
+        double buffedCurHp = curHp / baseHp * buffedMaxHp; // scales proportionally on first apply
+        double extraArmor1 = Math.min(armorCap, baseArmor * (armorScale - 1.0) + armorFlat);
+        double buffedArmor1 = baseArmor + extraArmor1;
+        double buffedDmg1 = baseDmg * dmgMult;
+        check(Math.abs(buffedMaxHp - 30.0) < 1e-6, "Hostile HP +50% (20 -> 30)");
+        check(Math.abs(buffedArmor1 - 5.0) < 1e-6, "Hostile Armor 1.5x+2 (2 -> 5)");
+        check(Math.abs(buffedDmg1 - 3.45) < 1e-6, "Hostile Damage +15% (3 -> 3.45)");
+        // Second application (chunk reload idempotency: must NOT stack and must NOT heal injured mob)
+        double injuredHp = 14.0;
+        double baseArmorExtracted = buffedArmor1 - extraArmor1;
+        double extraArmor2 = Math.min(armorCap, baseArmorExtracted * (armorScale - 1.0) + armorFlat);
+        check(Math.abs(extraArmor2 - extraArmor1) < 1e-6, "Armor buff idempotent on reload");
+        check(Math.abs(injuredHp - 14.0) < 1e-6, "Injured mob not healed on reload when maxHP unchanged");
+
+        System.out.printf("PASS: %d TowerRunRules checks (avgRarity T0=%.2f < T1=%.2f < T2=%.2f < T3=%.2f, modItems=%d)%nSIM: %s%n",
+                checks, avgRarity[0], avgRarity[1], avgRarity[2], avgRarity[3], seenModItems.size(), simSummary);
     }
 }

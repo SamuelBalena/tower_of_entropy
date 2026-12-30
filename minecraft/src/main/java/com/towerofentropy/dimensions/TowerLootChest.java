@@ -25,10 +25,10 @@ final class TowerLootChest {
 
     static GearRolls.Source sourceForTier(int tier) {
         return switch (Math.max(0, Math.min(3, tier))) {
-            case 0 -> GearRolls.Source.EASY;     // 52/26/15/6/1
-            case 1 -> GearRolls.Source.MEDIUM;   // 42/27/19/9/3
-            case 2 -> GearRolls.Source.HARD;     // 30/27/24/14/5
-            default -> GearRolls.Source.GUARDIAN; // 19/27/26/19/9
+            case 0 -> GearRolls.Source.CHEST_T0; // 65/25/8/2/0
+            case 1 -> GearRolls.Source.CHEST_T1; // 55/28/13/3/1
+            case 2 -> GearRolls.Source.CHEST_T2; // 42/30/19/7/2
+            default -> GearRolls.Source.CHEST_T3; // 28/30/24/13/5
         };
     }
 

@@ -221,69 +221,96 @@ public final class TowerRunRules {
 
     /**
      * Centralized reward table using ONLY verified vanilla + towerofentropy item IDs.
-     * tierWeights = { weightT0, weightT1, weightT2, weightT3 }.
+     * ORE_POOL uses exact integer total 200 per tier.
      */
     public static final List<LootEntry> ORE_POOL = List.of(
-            new LootEntry("minecraft:coal",             6, 14, 1, new int[]{36, 18,  8,  2}),
-            new LootEntry("minecraft:iron_ingot",       4, 10, 2, new int[]{34, 28, 16,  8}),
-            new LootEntry("minecraft:redstone",         6, 14, 2, new int[]{24, 20, 12,  6}),
-            new LootEntry("minecraft:lapis_lazuli",     5, 12, 2, new int[]{22, 20, 14,  8}),
-            new LootEntry("minecraft:gold_ingot",       3,  8, 3, new int[]{16, 24, 22, 16}),
-            new LootEntry("minecraft:emerald",          2,  5, 4, new int[]{ 4, 14, 20, 22}),
-            new LootEntry("minecraft:diamond",          1,  4, 5, new int[]{ 2, 14, 26, 36}),
-            new LootEntry("minecraft:ancient_debris",   1,  2, 6, new int[]{ 0,  3, 10, 22}),
-            new LootEntry("minecraft:netherite_scrap",  1,  2, 6, new int[]{ 0,  2,  8, 18}),
-            new LootEntry("minecraft:netherite_ingot",  1,  1, 7, new int[]{ 0,  0,  3, 12})
+            new LootEntry("minecraft:coal",             4, 10, 1, new int[]{68, 50, 36, 20}),
+            new LootEntry("minecraft:iron_ingot",       3,  8, 2, new int[]{64, 60, 48, 36}),
+            new LootEntry("minecraft:redstone",         4, 10, 2, new int[]{32, 32, 30, 24}),
+            new LootEntry("minecraft:lapis_lazuli",     4,  9, 2, new int[]{24, 28, 28, 24}),
+            new LootEntry("minecraft:gold_ingot",       2,  6, 3, new int[]{12, 22, 30, 36}),
+            new LootEntry("minecraft:emerald",          1,  3, 4, new int[]{ 0,  6, 14, 22}),
+            new LootEntry("minecraft:diamond",          1,  2, 5, new int[]{ 0,  2, 12, 28}),
+            new LootEntry("minecraft:ancient_debris",   1,  1, 6, new int[]{ 0,  0,  2,  6}),
+            new LootEntry("minecraft:netherite_scrap",  1,  1, 6, new int[]{ 0,  0,  0,  3}),
+            new LootEntry("minecraft:netherite_ingot",  1,  1, 7, new int[]{ 0,  0,  0,  1})
     );
 
+    /**
+     * GEAR_POOL uses exact integer total 1200 per tier so category percentages are exact:
+     * Iron: 72%/58%/40%/26% | Mod items: 26%/26%/24%/20% | 3D Armor: 2%/12%/24%/30% |
+     * Diamond: 0%/4%/12%/22% | Netherite: 0%/0%/0%/2%.
+     */
     public static final List<LootEntry> GEAR_POOL = List.of(
-            // Iron tier (common, dominant at Tier 0)
-            new LootEntry("minecraft:iron_sword",               1, 1, 2, new int[]{28, 16,  6,  2}),
-            new LootEntry("minecraft:iron_axe",                 1, 1, 2, new int[]{22, 12,  5,  2}),
-            new LootEntry("minecraft:iron_pickaxe",             1, 1, 2, new int[]{18, 10,  4,  1}),
-            new LootEntry("minecraft:iron_chestplate",          1, 1, 2, new int[]{18, 10,  4,  1}),
-            new LootEntry("minecraft:iron_leggings",            1, 1, 2, new int[]{16,  8,  4,  1}),
-            new LootEntry("minecraft:shield",                   1, 1, 2, new int[]{12,  8,  4,  2}),
+            // Iron tier (6 items -> 864 / 696 / 480 / 312)
+            new LootEntry("minecraft:iron_sword",               1, 1, 2, new int[]{144, 116, 80, 52}),
+            new LootEntry("minecraft:iron_axe",                 1, 1, 2, new int[]{144, 116, 80, 52}),
+            new LootEntry("minecraft:iron_pickaxe",             1, 1, 2, new int[]{144, 116, 80, 52}),
+            new LootEntry("minecraft:iron_chestplate",          1, 1, 2, new int[]{144, 116, 80, 52}),
+            new LootEntry("minecraft:iron_leggings",            1, 1, 2, new int[]{144, 116, 80, 52}),
+            new LootEntry("minecraft:shield",                   1, 1, 2, new int[]{144, 116, 80, 52}),
             // Verified Tower of Entropy custom weapons & offhand gear (quiver/mage_scroll removed from T2/T3)
-            new LootEntry("towerofentropy:greataxe",            1, 1, 4, new int[]{ 4, 12, 16, 16}),
-            new LootEntry("towerofentropy:ranger_dagger",       1, 1, 4, new int[]{ 4, 12, 16, 16}),
-            new LootEntry("towerofentropy:arcane_dagger",       1, 1, 4, new int[]{ 4, 12, 16, 16}),
-            new LootEntry("towerofentropy:fire_grimoire",       1, 1, 5, new int[]{ 2,  8, 14, 16}),
-            new LootEntry("towerofentropy:quiver",              1, 1, 3, new int[]{ 4,  2,  0,  0}),
-            new LootEntry("towerofentropy:mage_scroll",         1, 1, 3, new int[]{ 4,  2,  0,  0}),
-            // Verified Tower of Entropy 3D class armor sets (all 12 pieces: helmet/hood/hat, chestplate, leggings, boots)
-            new LootEntry("towerofentropy:warrior_helmet",      1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:warrior_chestplate",  1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:warrior_leggings",    1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:warrior_boots",       1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:archer_hood",         1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:archer_chestplate",   1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:archer_leggings",     1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:archer_boots",        1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:mage_hat",            1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:mage_chestplate",     1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:mage_leggings",       1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            new LootEntry("towerofentropy:mage_boots",          1, 1, 5, new int[]{ 0,  4,  8, 10}),
-            // Diamond tier (moderate at Tier 1, strong at Tier 2/3)
-            new LootEntry("minecraft:diamond_sword",            1, 1, 5, new int[]{ 1, 12, 20, 22}),
-            new LootEntry("minecraft:diamond_axe",              1, 1, 5, new int[]{ 1, 10, 16, 18}),
-            new LootEntry("minecraft:diamond_pickaxe",          1, 1, 5, new int[]{ 1,  8, 14, 16}),
-            new LootEntry("minecraft:diamond_chestplate",       1, 1, 5, new int[]{ 0,  8, 16, 18}),
-            new LootEntry("minecraft:diamond_leggings",         1, 1, 5, new int[]{ 0,  8, 14, 16}),
-            // Netherite tier (rare at Tier 2, high chance at Tier 3)
-            new LootEntry("minecraft:netherite_sword",          1, 1, 7, new int[]{ 0,  0,  4, 16}),
-            new LootEntry("minecraft:netherite_axe",            1, 1, 7, new int[]{ 0,  0,  3, 12}),
-            new LootEntry("minecraft:netherite_chestplate",     1, 1, 7, new int[]{ 0,  0,  3, 14}),
-            new LootEntry("minecraft:netherite_leggings",       1, 1, 7, new int[]{ 0,  0,  2, 12})
+            // T0/T1: 6 items x 52 = 312 (26%) | T2: 4 items x 72 = 288 (24%) | T3: 4 items x 60 = 240 (20%)
+            new LootEntry("towerofentropy:greataxe",            1, 1, 4, new int[]{ 52,  52, 72, 60}),
+            new LootEntry("towerofentropy:ranger_dagger",       1, 1, 4, new int[]{ 52,  52, 72, 60}),
+            new LootEntry("towerofentropy:arcane_dagger",       1, 1, 4, new int[]{ 52,  52, 72, 60}),
+            new LootEntry("towerofentropy:fire_grimoire",       1, 1, 5, new int[]{ 52,  52, 72, 60}),
+            new LootEntry("towerofentropy:quiver",              1, 1, 3, new int[]{ 52,  52,  0,  0}),
+            new LootEntry("towerofentropy:mage_scroll",         1, 1, 3, new int[]{ 52,  52,  0,  0}),
+            // Verified Tower of Entropy 3D class armor sets (12 pieces -> 24 / 144 / 288 / 360)
+            new LootEntry("towerofentropy:warrior_helmet",      1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:warrior_chestplate",  1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:warrior_leggings",    1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:warrior_boots",       1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:archer_hood",         1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:archer_chestplate",   1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:archer_leggings",     1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:archer_boots",        1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:mage_hat",            1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:mage_chestplate",     1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:mage_leggings",       1, 1, 5, new int[]{  2,  12, 24, 30}),
+            new LootEntry("towerofentropy:mage_boots",          1, 1, 5, new int[]{  2,  12, 24, 30}),
+            // Diamond tier (5 items -> 0 / 48 / 144 / 264)
+            new LootEntry("minecraft:diamond_sword",            1, 1, 5, new int[]{  0,  10, 29, 53}),
+            new LootEntry("minecraft:diamond_axe",              1, 1, 5, new int[]{  0,  10, 29, 53}),
+            new LootEntry("minecraft:diamond_pickaxe",          1, 1, 5, new int[]{  0,  10, 29, 53}),
+            new LootEntry("minecraft:diamond_chestplate",       1, 1, 5, new int[]{  0,   9, 29, 53}),
+            new LootEntry("minecraft:diamond_leggings",         1, 1, 5, new int[]{  0,   9, 28, 52}),
+            // Netherite tier (4 items -> 0 / 0 / 0 / 24)
+            new LootEntry("minecraft:netherite_sword",          1, 1, 7, new int[]{  0,   0,  0,  6}),
+            new LootEntry("minecraft:netherite_axe",            1, 1, 7, new int[]{  0,   0,  0,  6}),
+            new LootEntry("minecraft:netherite_chestplate",     1, 1, 7, new int[]{  0,   0,  0,  6}),
+            new LootEntry("minecraft:netherite_leggings",       1, 1, 7, new int[]{  0,   0,  0,  6})
     );
+
+    /** Dedicated TowerLootChest rarity weights {COMMON, UNCOMMON, RARE, EPIC, LEGENDARY} per tier T0..T3. */
+    public static final int[][] CHEST_RARITY_WEIGHTS = {
+            {65, 25,  8,  2, 0}, // T0
+            {55, 28, 13,  3, 1}, // T1
+            {42, 30, 19,  7, 2}, // T2
+            {28, 30, 24, 13, 5}  // T3
+    };
+
+    public static int rollChestRarityOrdinal(int tier, Random random) {
+        int[] w = CHEST_RARITY_WEIGHTS[Math.max(0, Math.min(3, tier))];
+        int total = 0;
+        for (int v : w) total += v;
+        int roll = random.nextInt(total);
+        int acc = 0;
+        for (int i = 0; i < w.length; i++) {
+            acc += w[i];
+            if (roll < acc) return i;
+        }
+        return 0;
+    }
 
     public static List<LootRoll> rollChestLoot(int tier, Random random) {
         int t = Math.max(0, Math.min(3, tier));
         int oreRolls = switch (t) {
-            case 0 -> 4;
-            case 1 -> 5;
-            case 2 -> 6;
-            default -> 7;
+            case 0 -> 3;
+            case 1 -> 4;
+            case 2 -> 5;
+            default -> 6;
         };
         int gearRolls = switch (t) {
             case 0 -> 1;
@@ -301,27 +328,42 @@ public final class TowerRunRules {
         return out;
     }
 
-    /** Bonus orb drops per boss chest tier (separate from ore/gear rolls, easy to tune). */
+    /** Bonus orb drops per boss chest tier (weighted by type and level, easy to tune). */
     public static final String[] ORB_TYPES = {
-            "transmutation", "augmentation", "regal", "alchemy", "exalted", "chaos", "annulment"
+            "transmutation", "augmentation", "alchemy", "regal", "chaos", "exalted", "annulment"
     };
+    /** Type weights summing to 100: transmutation=28, augmentation=22, alchemy=8, regal=18, chaos=10, exalted=8, annulment=6. */
+    public static final int[] ORB_TYPE_WEIGHTS = {28, 22, 8, 18, 10, 8, 6};
+
+    private static String pickOrbType(Random random) {
+        int total = 0;
+        for (int w : ORB_TYPE_WEIGHTS) total += w;
+        int roll = random.nextInt(total);
+        int acc = 0;
+        for (int i = 0; i < ORB_TYPES.length; i++) {
+            acc += ORB_TYPE_WEIGHTS[i];
+            if (roll < acc) return ORB_TYPES[i];
+        }
+        return ORB_TYPES[0];
+    }
 
     public static List<String> rollOrbDrops(int tier, Random random) {
         int t = Math.max(0, Math.min(3, tier));
         int count = switch (t) {
-            case 0 -> random.nextInt(2);     // 0..1 orb (Level I)
-            case 1 -> 1 + random.nextInt(2); // 1..2 orbs (80% I, 20% II)
-            case 2 -> 2;                     // 2 orbs (70% II, 30% III)
-            default -> 2 + random.nextInt(2);// 2..3 orbs (55% II, 45% III)
+            case 0 -> random.nextInt(2);     // 0..1 orb (100% I)
+            case 1 -> 1;                     // 1 orb (90% I / 10% II)
+            case 2 -> 1 + random.nextInt(2); // 1..2 orbs (35% I / 55% II / 10% III)
+            default -> 2;                    // 2 orbs (65% II / 35% III)
         };
         List<String> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            String type = ORB_TYPES[random.nextInt(ORB_TYPES.length)];
+            String type = pickOrbType(random);
+            int p = random.nextInt(100);
             String lvl = switch (t) {
                 case 0 -> "i";
-                case 1 -> random.nextDouble() < 0.80 ? "i" : "ii";
-                case 2 -> random.nextDouble() < 0.70 ? "ii" : "iii";
-                default -> random.nextDouble() < 0.55 ? "ii" : "iii";
+                case 1 -> p < 90 ? "i" : "ii";
+                case 2 -> p < 35 ? "i" : (p < 90 ? "ii" : "iii");
+                default -> p < 65 ? "ii" : "iii";
             };
             out.add("towerofentropy:orb_" + type + "_" + lvl);
         }

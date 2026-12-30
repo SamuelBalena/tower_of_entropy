@@ -26,6 +26,15 @@ public final class RpgMobs {
     private static final String DISPLAY_KEY = "TowerMobDisplayLevel";
     private static final UUID MODIFIER = UUID.fromString("9dc3db43-ffe3-49f3-92e4-48b87d561a9d");
     private static final UUID EQUIPMENT_BALANCE = UUID.fromString("8fc2878a-9557-43dc-9c7f-b9cb0d5dd476");
+    private static final UUID GLOBAL_HOSTILE_BUFF = UUID.fromString("4e8a9c12-6b3f-4d21-9a74-5c1f8e2b3d09");
+
+    // Centralized global hostile mob balance constants (Overworld + Dungeons; does NOT affect passive fauna or bosses)
+    public static final double HOSTILE_HP_MULTIPLIER = 1.50;
+    public static final double HOSTILE_ARMOR_SCALE = 1.50;
+    public static final double HOSTILE_ARMOR_FLAT_BONUS = 2.0;
+    public static final double HOSTILE_ARMOR_EXTRA_CAP = 30.0;
+    public static final double HOSTILE_ARMOR_TOUGHNESS_RATIO = 0.25;
+    public static final double HOSTILE_DAMAGE_MULTIPLIER = 1.15; // Tune easily between 1.10 (+10%) and 1.20 (+20%)
 
     static int level(Entity entity) { return entity.getPersistentData().getInt(KEY); }
     private static int displayLevel(Entity entity) {
@@ -55,7 +64,7 @@ public final class RpgMobs {
         var anchor = anchor(world);
         int band = (int)(Math.hypot(x - anchor.x, z - anchor.z) / RpgConfig.BAND.get());
         int base = 1 + RpgConfig.LEVELS_PER_BAND.get() * band;
-        if (!world.canSeeSky(pos) && world.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ())
+        if (!world.canSeeSky(pos) && world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
                 - pos.getY() >= RpgConfig.CAVE_DEPTH.get()) base += RpgConfig.CAVE_BONUS.get();
         return base;
     }
@@ -149,13 +158,37 @@ public final class RpgMobs {
 
     private static void refreshEquipmentBalance(Mob mob) {
         if (!standardHostile(mob)) return;
-        float oldMax=mob.getMaxHealth(), oldHealth=mob.getHealth();
-        double health=RpgConfig.HOSTILE_HEALTH_BONUS.get();
-        updateBalance(mob,Attributes.MAX_HEALTH,health*(1+gearProgress(mob)*.5),AttributeModifier.Operation.MULTIPLY_TOTAL);
-        updateBalance(mob,Attributes.ATTACK_DAMAGE,equipmentDamage(mob),AttributeModifier.Operation.MULTIPLY_TOTAL);
-        if (oldHealth>0 && oldMax>0 && oldMax!=mob.getMaxHealth()) {
-            mob.setHealth(oldHealth/oldMax*mob.getMaxHealth());
+        float oldMax = mob.getMaxHealth(), oldHealth = mob.getHealth();
+        double health = RpgConfig.HOSTILE_HEALTH_BONUS.get();
+        updateBalance(mob, Attributes.MAX_HEALTH, health * (1 + gearProgress(mob) * .5), AttributeModifier.Operation.MULTIPLY_TOTAL);
+        updateBalance(mob, Attributes.ATTACK_DAMAGE, equipmentDamage(mob), AttributeModifier.Operation.MULTIPLY_TOTAL);
+
+        // Global hostile buff (+50% HP, 1.5x+2 armor + light toughness, +15% damage) via fixed UUID (100% idempotent)
+        updateGlobalBuff(mob, Attributes.MAX_HEALTH, HOSTILE_HP_MULTIPLIER - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        updateGlobalBuff(mob, Attributes.ATTACK_DAMAGE, HOSTILE_DAMAGE_MULTIPLIER - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        var armorAttr = mob.getAttribute(Attributes.ARMOR);
+        if (armorAttr != null) {
+            var prevArmor = armorAttr.getModifier(GLOBAL_HOSTILE_BUFF);
+            double baseArmor = armorAttr.getValue() - (prevArmor != null ? prevArmor.getAmount() : 0.0);
+            double extraArmor = Math.min(HOSTILE_ARMOR_EXTRA_CAP,
+                    Math.max(0.0, baseArmor) * (HOSTILE_ARMOR_SCALE - 1.0) + HOSTILE_ARMOR_FLAT_BONUS);
+            updateGlobalBuff(mob, Attributes.ARMOR, extraArmor, AttributeModifier.Operation.ADDITION);
+            double extraToughness = Math.min(8.0, extraArmor * HOSTILE_ARMOR_TOUGHNESS_RATIO);
+            updateGlobalBuff(mob, Attributes.ARMOR_TOUGHNESS, extraToughness, AttributeModifier.Operation.ADDITION);
         }
+
+        if (oldHealth > 0 && oldMax > 0 && Math.abs(oldMax - mob.getMaxHealth()) > 1e-4f) {
+            mob.setHealth(Math.min(mob.getMaxHealth(), oldHealth / oldMax * mob.getMaxHealth()));
+        }
+    }
+
+    private static void updateGlobalBuff(Mob mob, Attribute attribute, double amount, AttributeModifier.Operation operation) {
+        var value = mob.getAttribute(attribute);
+        if (value == null) return;
+        var previous = value.getModifier(GLOBAL_HOSTILE_BUFF);
+        if (previous != null && Math.abs(previous.getAmount() - amount) < 1e-6 && previous.getOperation() == operation) return;
+        value.removeModifier(GLOBAL_HOSTILE_BUFF);
+        if (amount > 0) value.addPermanentModifier(new AttributeModifier(GLOBAL_HOSTILE_BUFF, "Tower global hostile buff", amount, operation));
     }
 
     private static void updateBalance(Mob mob, Attribute attribute, double amount, AttributeModifier.Operation operation) {

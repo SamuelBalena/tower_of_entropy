@@ -58,7 +58,11 @@ public final class GearRolls {
         GUARDIAN(19, 27, 26, 19, 9),
         EASY(52, 26, 15, 6, 1),
         MEDIUM(42, 27, 19, 9, 3),
-        HARD(30, 27, 24, 14, 5);
+        HARD(30, 27, 24, 14, 5),
+        CHEST_T0(65, 25, 8, 2, 0),
+        CHEST_T1(55, 28, 13, 3, 1),
+        CHEST_T2(42, 30, 19, 7, 2),
+        CHEST_T3(28, 30, 24, 13, 5);
 
         final int[] weights;
 
