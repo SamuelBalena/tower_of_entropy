@@ -29,13 +29,14 @@ public final class CharacterUiRulesTest {
         check(!CharacterStatusCalculator.fmt(snap.necroticDamage()).contains("<"), "No +<1 formatting on necrotic");
         check("1".equals(CharacterStatusCalculator.fmt(snap.necroticDamage())), "0.26 formatted as integer '1'");
 
-        // 4. Projectile 2.0x speed & damage compensation math
+        // 4. Projectile 1.3x speed & damage compensation math
+        double mult = 1.3;
         double arrowSpeed1x = 4.2, arrowBase1x = 1.45;
-        double arrowSpeed2x = arrowSpeed1x * 2.0, arrowBase2x = arrowBase1x / 2.0;
-        check(Math.abs(arrowSpeed1x * arrowBase1x - arrowSpeed2x * arrowBase2x) < 1e-9, "Arrow 2.0x speed keeps identical base*speed damage");
-        check(Math.abs((30.0 / arrowSpeed2x) - (30.0 / arrowSpeed1x) * 0.5) < 1e-9, "Arrow 30m travel time cut in half");
-        double fireSpeed1x = 2.9, fireSpeed2x = fireSpeed1x * 2.0;
-        check(Math.abs((30.0 / fireSpeed2x) - (30.0 / fireSpeed1x) * 0.5) < 1e-9, "Fireball 30m travel time cut in half");
+        double arrowSpeedNew = arrowSpeed1x * mult, arrowBaseNew = arrowBase1x / mult;
+        check(Math.abs(arrowSpeed1x * arrowBase1x - arrowSpeedNew * arrowBaseNew) < 1e-9, "Arrow 1.3x speed keeps identical base*speed damage");
+        check(Math.abs((30.0 / arrowSpeedNew) - (30.0 / arrowSpeed1x) / mult) < 1e-9, "Arrow 30m travel time reduced by 1/1.3");
+        double fireSpeed1x = 2.9, fireSpeedNew = fireSpeed1x * mult;
+        check(Math.abs((30.0 / fireSpeedNew) - (30.0 / fireSpeed1x) / mult) < 1e-9, "Fireball 30m travel time reduced by 1/1.3");
 
         // 2. AccessoryRules: 4 slots, strict tag matching
         check(AccessoryRules.COUNT == 4, "Exactly 4 accessory slots");

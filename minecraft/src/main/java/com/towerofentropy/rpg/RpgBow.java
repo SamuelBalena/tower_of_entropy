@@ -32,8 +32,8 @@ import net.minecraft.world.phys.EntityHitResult;
 @Mod.EventBusSubscriber(modid="towerofentropy")
 public final class RpgBow {
     // Centralized player-only projectile speed multipliers (does NOT affect mobs; arrow baseDamage is compensated 1/mult)
-    public static final double PLAYER_ARROW_SPEED_MULTIPLIER = 2.0;
-    public static final double PLAYER_FIREBALL_SPEED_MULTIPLIER = 2.0;
+    public static final double PLAYER_ARROW_SPEED_MULTIPLIER = 1.3;
+    public static final double PLAYER_FIREBALL_SPEED_MULTIPLIER = 1.3;
 
     private record Shot(ItemStack weapon, net.minecraft.server.level.ServerLevel level, long start, boolean fire,
                         int windup,int duration) {}
