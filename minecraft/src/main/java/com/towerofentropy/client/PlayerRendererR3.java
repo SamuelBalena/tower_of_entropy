@@ -229,7 +229,7 @@ public final class PlayerRendererR3 {
             }
             profiler.pop();profilingPose=false;
             displayed=globals;poseNanos+=System.nanoTime()-pipelineStart;
-            skin=SoftSkinCache.resolve(player.getSkinTextureLocation());lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
+            skin=player.getSkinTextureLocation();lastYaw=ClientRollMotion.visual()||(!R3VisualPose.LEGACY&&ClientRollMotion.pending())?ClientRollMotion.yaw():wanted.startsWith("bow_")?player.getYRot()-UpperBodyPose.facing(model,c,globals):Mth.rotLerp(event.getPartialTick(),player.yBodyRotO,player.yBodyRot);lastLight=event.getPackedLight();
             if(forcedClip==null&&ClientWallVisual.owns(wanted))lastYaw=ClientWallVisual.yaw();
             if(!VisualContext.PREVIOUS&&(wanted.equals("backward")||wanted.startsWith("strafe_")))lastYaw=player.getYRot();
             if(!PREVIOUS&&!VisualContext.PREVIOUS&&forcedClip==null&&(airSword||wanted.equals("idle")||wanted.equals("walk")||wanted.equals("jog")||wanted.equals("sprint")||wanted.startsWith("jump_")||wanted.startsWith("swim")))

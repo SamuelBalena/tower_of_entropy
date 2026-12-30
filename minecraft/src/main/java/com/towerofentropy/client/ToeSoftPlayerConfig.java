@@ -6,8 +6,8 @@ package com.towerofentropy.client;
  * and smooth client-side idle/turn/crouch animation transitions).
  */
 public final class ToeSoftPlayerConfig {
-    public static boolean ENABLE_SOFT_SKIN = true;
-    public static boolean ENABLE_SKIN_LINEAR_FILTER = true;
+    public static boolean ENABLE_SOFT_SKIN = false;
+    public static boolean ENABLE_SKIN_LINEAR_FILTER = false;
     public static boolean ENABLE_BEVELED_BODY = true;
     public static float BEVEL_SIZE = 0.24f;
     public static boolean ENABLE_SMOOTH_ANIM = true;
