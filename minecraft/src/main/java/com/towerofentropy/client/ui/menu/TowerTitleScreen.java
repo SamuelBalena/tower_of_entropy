@@ -19,14 +19,20 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.client.gui.ModListScreen;
 
 /**
- * Borderless dark-fantasy Title Screen for Tower of Entropy:
+ * Borderless Dark Fantasy Title Screen for Tower of Entropy:
  * - Native 1280x720 @ 24 FPS real video background (trimmed 2s -> 8s loop) + looped WAV ambience audio
- * - Unified centered transparent logo at top + balanced central gap + 5 floating text options
+ * - Unified {@link ArcaneFont} typography matching the inventory and entire game
+ * - Restrained darker-white / mist-gray suspense palette (#989086 normal -> #D6CEBF hover)
  * - ZERO buttons/boxes/frames on main options or corner icons.
  */
 public final class TowerTitleScreen extends Screen {
     private static final ResourceLocation ICONS =
             new ResourceLocation("towerofentropy", "textures/gui/menu/menu_icons.png");
+
+    private static final int OPTION_NORMAL = 0xFF989086;
+    private static final int OPTION_HOVER = 0xFFD6CEBF;
+    private static final int OPTION_HALO = 0xA8080606;
+    private static final int FLOURISH_COLOR = 0x99B8AEA0;
 
     private MenuLayoutRules.TitleLayout layout;
     private Button lastHovered;
@@ -76,12 +82,25 @@ public final class TowerTitleScreen extends Screen {
                 } else if (!hovered && lastHovered == this) {
                     lastHovered = null;
                 }
-                var sprite = MenuTextCache.getOrCreate(getMessage().getString(), hovered, Math.max(14, getHeight()));
-                int dx = getX() + (getWidth() - sprite.drawW()) / 2;
-                int dy = getY() + (getHeight() - sprite.drawH()) / 2;
-                RenderSystem.enableBlend();
-                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-                gui.blit(sprite.id(), dx, dy, sprite.drawW(), sprite.drawH(), 0, 0, sprite.texW(), sprite.texH(), sprite.texW(), sprite.texH());
+                var f = ArcaneFont.get();
+                String text = getMessage().getString();
+                int tw = f.width(text);
+                int tx = getX() + (getWidth() - tw) / 2;
+                int ty = getY() + (getHeight() - 8) / 2;
+
+                // Soft 4-direction dark outline (dropShadow = false) for crisp reading over lightning/campfire
+                gui.drawString(f, text, tx - 1, ty, OPTION_HALO, false);
+                gui.drawString(f, text, tx + 1, ty, OPTION_HALO, false);
+                gui.drawString(f, text, tx, ty - 1, OPTION_HALO, false);
+                gui.drawString(f, text, tx, ty + 1, OPTION_HALO, false);
+                gui.drawString(f, text, tx, ty, hovered ? OPTION_HOVER : OPTION_NORMAL, false);
+
+                // Subtle thin horizontal hover ticks (zero box/border)
+                if (hovered) {
+                    int cy = ty + 4;
+                    gui.fill(tx - 12, cy, tx - 5, cy + 1, FLOURISH_COLOR);
+                    gui.fill(tx + tw + 5, cy, tx + tw + 12, cy + 1, FLOURISH_COLOR);
+                }
             }
         };
         if (tooltip != null) btn.setTooltip(Tooltip.create(tooltip));
@@ -92,7 +111,7 @@ public final class TowerTitleScreen extends Screen {
         var btn = new Button(x, y, 16, 16, Component.empty(), b -> action.run(), s -> tip.copy()) {
             @Override
             protected void renderWidget(GuiGraphics gui, int mx, int my, float partial) {
-                float alpha = isHoveredOrFocused() ? 0.95f : 0.55f;
+                float alpha = isHoveredOrFocused() ? 0.90f : 0.50f;
                 RenderSystem.enableBlend();
                 RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
                 gui.blit(ICONS, getX(), getY(), 16, 16, iconIdx * 16, 0, 16, 16, 64, 16);
@@ -107,28 +126,22 @@ public final class TowerTitleScreen extends Screen {
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         MenuBackgroundRenderer.renderAnimated(gui, width, height);
 
-        // Render unified Dark Fantasy logo with smooth GL_LINEAR filtering
+        // Unified ArcaneFont title in muted darker-white suspense tone
         TowerTitleLogo.render(gui, layout.logoX(), layout.logoY(), layout.logoW(), layout.logoH());
 
         super.render(gui, mouseX, mouseY, partialTick);
 
-        // Subtle, low-opacity minimalist footer (never competes with the menu)
+        // Subtle, low-opacity minimalist footer in ArcaneFont
         Component brand = Component.translatable("toe.menu.footer_brand");
         Component credits = Component.translatable("toe.menu.footer_credits");
         gui.pose().pushPose();
         float fScale = 0.78f;
         gui.pose().scale(fScale, fScale, 1.0f);
         int fy = Math.round(layout.footerY() / fScale);
-        gui.drawString(font, brand, Math.round(52 / fScale), fy, 0x6EACA296, false);
+        gui.drawString(font, brand, Math.round(52 / fScale), fy, 0x6E9E968C, false);
         int cw = font.width(credits);
-        gui.drawString(font, credits, Math.round((width - 8) / fScale) - cw, fy, 0x5E9E958A, false);
+        gui.drawString(font, credits, Math.round((width - 8) / fScale) - cw, fy, 0x5E90887E, false);
         gui.pose().popPose();
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        MenuTextCache.releaseAll();
     }
 
     @Override public boolean shouldCloseOnEsc() { return false; }

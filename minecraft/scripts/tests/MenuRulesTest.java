@@ -62,19 +62,24 @@ public final class MenuRulesTest {
 
         String titleSrc = Files.readString(menuPkg.resolve("TowerTitleScreen.java"));
         check(!titleSrc.contains("menu_button.png"), "ZERO menu_button.png boxes in TowerTitleScreen");
-        check(titleSrc.contains("TowerTitleLogo.render("), "TowerTitleScreen uses unified TowerTitleLogo");
+        check(titleSrc.contains("TowerTitleLogo.render(") && titleSrc.contains("ArcaneFont.get()")
+                && !titleSrc.contains("MenuTextCache") && !titleSrc.contains("Palatino"),
+                "TowerTitleScreen uses unified ArcaneFont & TowerTitleLogo (zero external serif font)");
 
         String loadingSrc = Files.readString(menuPkg.resolve("TowerLoadingRenderer.java"));
-        check(loadingSrc.contains("TowerTitleLogo.render("), "TowerLoadingRenderer uses unified TowerTitleLogo");
+        check(loadingSrc.contains("TowerTitleLogo.render(") && loadingSrc.contains("ArcaneFont.get()"),
+                "TowerLoadingRenderer uses unified ArcaneFont & TowerTitleLogo");
         check(loadingSrc.contains("stageLabel") && loadingSrc.contains("TowerLoadingRules.percent(") && loadingSrc.contains("TowerLoadingRules.tipKey("),
                 "TowerLoadingRenderer keeps custom stage label, percentage, and rotating tips");
 
         String pauseSrc = Files.readString(menuPkg.resolve("TowerPauseScreen.java"));
-        check(pauseSrc.contains("TowerTitleLogo.render("), "TowerPauseScreen uses unified TowerTitleLogo");
+        check(pauseSrc.contains("TowerTitleLogo.render(") && pauseSrc.contains("ArcaneFont.get()"),
+                "TowerPauseScreen uses unified ArcaneFont & TowerTitleLogo");
 
         String logoHelperSrc = Files.readString(menuPkg.resolve("TowerTitleLogo.java"));
-        check(logoHelperSrc.contains("tower_of_entropy_logo.png") && logoHelperSrc.contains("GL_LINEAR"),
-                "TowerTitleLogo uses tower_of_entropy_logo.png with GL_LINEAR");
+        check(logoHelperSrc.contains("ArcaneFont.get()") && logoHelperSrc.contains("TOWER OF ENTROPY")
+                && !logoHelperSrc.contains("Palatino"),
+                "TowerTitleLogo renders TOWER OF ENTROPY using ArcaneFont");
 
         String hooksSrc = Files.readString(menuPkg.resolve("DarkFantasyMenuHooks.java"));
         check(hooksSrc.contains("DarkFantasyWorldScreens.renderSelectWorld")
@@ -91,8 +96,11 @@ public final class MenuRulesTest {
 
         String worldScreensSrc = Files.readString(menuPkg.resolve("DarkFantasyWorldScreens.java"));
         check(worldScreensSrc.contains("MenuBackgroundRenderer.renderStatic")
-                && worldScreensSrc.contains("MenuTextCache.getOrCreateStyled"),
-                "DarkFantasyWorldScreens uses cover backdrop and unified MenuTextCache typography");
+                && worldScreensSrc.contains("ArcaneFont.get()")
+                && !worldScreensSrc.contains("MenuTextCache"),
+                "DarkFantasyWorldScreens uses cover backdrop and unified ArcaneFont typography");
+        check(!Files.exists(menuPkg.resolve("MenuTextCache.java")),
+                "Legacy external serif MenuTextCache.java removed");
 
         // 6. Real audio WAV verification (exists, valid PCM 48kHz stereo, ~8s trimmed, RMS > 0.01)
         Path res = root.resolve("src/main/resources");

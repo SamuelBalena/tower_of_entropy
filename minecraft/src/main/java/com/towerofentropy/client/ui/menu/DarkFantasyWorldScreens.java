@@ -1,6 +1,6 @@
 package com.towerofentropy.client.ui.menu;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.towerofentropy.client.ui.ArcaneFont;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  * {@link CreateWorldScreen} without touching any vanilla interaction, click, keyboard, scroll,
  * tab, datapack, or gamerule callback:
  * - Atmospheric {@code menu_bg_static.png} in aspect-ratio cover (ZERO brown dirt / solid black)
- * - Unified {@code Palatino Linotype} GL_LINEAR typography via {@link MenuTextCache}
+ * - Unified {@link ArcaneFont} typography matching the inventory and title screen
  * - Translucent obsidian inputs with thin aged-bronze borders (ZERO thick white vanilla boxes)
  * - Refined translucent obsidian world list with amber-bronze selected row & thin golden edge
  * - Sleek obsidian/bronze buttons & tabs with native tooltip support.
@@ -67,8 +67,8 @@ public final class DarkFantasyWorldScreens {
         gui.fillGradient(0, 0, w, 54, 0x99070504, 0x00070504);
         gui.fillGradient(0, h - 68, w, h, 0x00070504, 0xB8070504);
 
-        // 2. Unified Dark Fantasy header ("Select World" / "Selecionar Mundo")
-        renderUnifiedCenteredText(gui, screen.getTitle().getString(), w / 2, 3, 16, 0xFFEFE6D5, 2.0f, w - 32);
+        // 2. Unified ArcaneFont header ("Select World" / "Selecionar Mundo")
+        renderUnifiedCenteredText(gui, screen.getTitle().getString(), w / 2, 6, 1.15f, 0xFFC4BCB0, w - 32, true);
 
         // 3. Locate vanilla searchBox & WorldSelectionList from screen.children() (zero reflection!)
         EditBox searchBox = null;
@@ -204,8 +204,8 @@ public final class DarkFantasyWorldScreens {
                 gui.fill(x + 6, y + th - 1, x + tw - 6, y + th, 0x88C2A578);
             }
 
-            int textColor = selected ? 0xFFF5EBDC : ((hovered || tab.isFocused()) ? 0xFFE6D5B8 : 0xFFA4998A);
-            renderUnifiedCenteredText(gui, tab.getMessage().getString(), x + tw / 2, y + (th - 13) / 2, 13, textColor, 1.4f, tw - 10);
+            int textColor = selected ? 0xFFD6CEBF : ((hovered || tab.isFocused()) ? 0xFFB8B0A4 : 0xFF8C847A);
+            renderUnifiedCenteredText(gui, tab.getMessage().getString(), x + tw / 2, y + (th - 8) / 2, 1.0f, textColor, tw - 10, false);
 
             if ((hovered || tab.isFocused()) && tab.getTooltip() != null) {
                 screen.setTooltipForNextRenderPass(tab.getTooltip(), new BelowOrAboveWidgetTooltipPositioner(tab), tab.isFocused());
@@ -255,30 +255,40 @@ public final class DarkFantasyWorldScreens {
             gui.fill(x + 2, y + 1, x + bw - 2, y + 2, 0x44F0C882);
         }
 
-        int textColor = !active ? 0xFF706558 : (highlight ? 0xFFF5EBDC : 0xFFE2D4BC);
-        int textH = Math.min(13, Math.max(10, bh - 6));
-        renderUnifiedCenteredText(gui, btn.getMessage().getString(), x + bw / 2, y + (bh - textH) / 2, textH, textColor, 1.1f, bw - 10);
+        int textColor = !active ? 0xFF6A6258 : (highlight ? 0xFFD6CEBF : 0xFFB8B0A4);
+        renderUnifiedCenteredText(gui, btn.getMessage().getString(), x + bw / 2, y + (bh - 8) / 2, 1.0f, textColor, bw - 10, false);
 
         if ((hovered || btn.isFocused()) && btn.getTooltip() != null) {
             screen.setTooltipForNextRenderPass(btn.getTooltip(), new BelowOrAboveWidgetTooltipPositioner(btn), btn.isFocused());
         }
     }
 
-    private static void renderUnifiedCenteredText(GuiGraphics gui, String text, int centerX, int y, int targetH,
-                                                  int colorArgb, float tracking, int maxWidth) {
+    private static void renderUnifiedCenteredText(GuiGraphics gui, String text, int centerX, int y, float baseScale,
+                                                  int colorArgb, int maxWidth, boolean outline) {
         if (text == null || text.isEmpty()) return;
-        var sp = MenuTextCache.getOrCreateStyled(text, colorArgb, targetH, tracking, false);
-        int drawW = sp.drawW();
-        int drawH = sp.drawH();
-        if (maxWidth > 12 && drawW > maxWidth) {
-            float scale = (float) maxWidth / drawW;
-            drawW = maxWidth;
-            drawH = Math.max(8, Math.round(drawH * scale));
-            y += (sp.drawH() - drawH) / 2;
+        var font = ArcaneFont.get();
+        int rawW = Math.max(1, font.width(text));
+        float scale = baseScale;
+        if (maxWidth > 12 && rawW * scale > maxWidth) {
+            scale = Math.max(0.65f, (float) maxWidth / rawW);
         }
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        gui.blit(sp.id(), centerX - drawW / 2, y, drawW, drawH, 0, 0, sp.texW(), sp.texH(), sp.texW(), sp.texH());
+        int drawW = Math.round(rawW * scale);
+        int drawH = Math.round(font.lineHeight * scale);
+        float drawX = centerX - drawW / 2.0f;
+        float drawY = y + (Math.round(font.lineHeight * baseScale) - drawH) / 2.0f;
+
+        gui.pose().pushPose();
+        gui.pose().translate(drawX, drawY, 0.0f);
+        gui.pose().scale(scale, scale, 1.0f);
+        if (outline) {
+            int halo = 0xA8080606;
+            gui.drawString(font, text, -1, 0, halo, false);
+            gui.drawString(font, text, 1, 0, halo, false);
+            gui.drawString(font, text, 0, -1, halo, false);
+            gui.drawString(font, text, 0, 1, halo, false);
+        }
+        gui.drawString(font, text, 0, 0, colorArgb, false);
+        gui.pose().popPose();
     }
 
     private static void drawHairlineRect(GuiGraphics gui, int x, int y, int w, int h, int color) {
