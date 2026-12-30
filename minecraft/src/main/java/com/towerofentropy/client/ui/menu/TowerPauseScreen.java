@@ -11,10 +11,8 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** Compact Dark Fantasy Pause Menu preserving all vanilla pause actions. */
+/** Compact Dark Fantasy Pause Menu preserving all vanilla pause actions and unified title logo. */
 public final class TowerPauseScreen extends PauseScreen {
-    private static final ResourceLocation LOGO =
-            new ResourceLocation("towerofentropy", "textures/gui/menu/tower_of_entropy_logo.png");
     private static final ResourceLocation BUTTON_TEX =
             new ResourceLocation("towerofentropy", "textures/gui/menu/menu_button.png");
 
@@ -84,7 +82,7 @@ public final class TowerPauseScreen extends PauseScreen {
         gui.fill(left, top + panelH - 1, left + panelW, top + panelH, 0xFF857052);
         gui.fill(left, top, left + 1, top + panelH, 0xFF857052);
         gui.fill(left + panelW - 1, top, left + panelW, top + panelH, 0xFF857052);
-        gui.blit(LOGO, left + (panelW - 192) / 2, top + 6, 192, 34, 0, 0, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H);
+        TowerTitleLogo.render(gui, left + (panelW - 192) / 2, top + 6, 192, 34);
         for (var r : renderables) r.render(gui, mouseX, mouseY, partialTick);
     }
 }

@@ -48,19 +48,47 @@ public final class MenuRulesTest {
                     "in bounds above footer at " + gs[0] + "x" + gs[1]);
         }
 
-        // 4. TowerLoadingRules
-        check(TowerLoadingRules.percent(-0.5f) == 0 && TowerLoadingRules.percent(1.5f) == 100, "progress clamped 0..100%");
-        check(TowerLoadingRules.percent(0.42f) == 42, "0.42 -> 42%");
-        check("toe.loading.tip.1".equals(TowerLoadingRules.tipKey(6000)), "tip rotates");
+        // 4. TowerLoadingRules: clean loading screen (NO %, NO stage text, NO tips)
+        check(!TowerLoadingRules.SHOW_PERCENTAGE, "loading screen hides percentage");
+        check(!TowerLoadingRules.SHOW_STAGE_TEXT, "loading screen hides stage text");
+        check(!TowerLoadingRules.SHOW_TIPS, "loading screen hides tips");
+        check(TowerLoadingRules.clampProgress(-0.5f) == 0.0f && TowerLoadingRules.clampProgress(1.5f) == 1.0f, "progress clamped 0..1");
+        check(TowerLoadingRules.barFillWidth(200, 0.5f) == 100 && TowerLoadingRules.barFillWidth(200, Float.NaN) == 0, "barFillWidth safe");
 
-        // 5. Source invariants: zero procedural fallback & zero menu_button.png in TowerTitleScreen
+        // 5. Source invariants: clean loading, unified title logo, redesigned SelectWorld/CreateWorld, zero procedural fallback
         Path root = Path.of(args.length > 0 ? args[0] : ".");
-        String rendererSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/client/ui/menu/MenuBackgroundRenderer.java"));
+        Path menuPkg = root.resolve("src/main/java/com/towerofentropy/client/ui/menu");
+        String rendererSrc = Files.readString(menuPkg.resolve("MenuBackgroundRenderer.java"));
         check(!rendererSrc.contains("renderProceduralAtmosphere"), "ZERO procedural fallback in MenuBackgroundRenderer");
-        String titleSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/client/ui/menu/TowerTitleScreen.java"));
-        check(!titleSrc.contains("menu_button.png"), "ZERO menu_button.png boxes in TowerTitleScreen");
 
-        // 6. Real audio WAV verification (exists, valid PCM 48kHz stereo, ~10s, RMS > 0.01)
+        String titleSrc = Files.readString(menuPkg.resolve("TowerTitleScreen.java"));
+        check(!titleSrc.contains("menu_button.png"), "ZERO menu_button.png boxes in TowerTitleScreen");
+        check(titleSrc.contains("TowerTitleLogo.render("), "TowerTitleScreen uses unified TowerTitleLogo");
+
+        String loadingSrc = Files.readString(menuPkg.resolve("TowerLoadingRenderer.java"));
+        check(loadingSrc.contains("TowerTitleLogo.renderCentered("), "TowerLoadingRenderer uses unified TowerTitleLogo");
+        check(!loadingSrc.contains("drawString"), "TowerLoadingRenderer renders ZERO text");
+        check(!loadingSrc.contains("\"%\"") && !loadingSrc.contains("tipKey") && !loadingSrc.contains("stageLabel"),
+                "TowerLoadingRenderer has NO %, NO stage text, NO tips");
+
+        String pauseSrc = Files.readString(menuPkg.resolve("TowerPauseScreen.java"));
+        check(pauseSrc.contains("TowerTitleLogo.render("), "TowerPauseScreen uses unified TowerTitleLogo");
+
+        String logoHelperSrc = Files.readString(menuPkg.resolve("TowerTitleLogo.java"));
+        check(logoHelperSrc.contains("tower_of_entropy_logo.png") && logoHelperSrc.contains("GL_LINEAR"),
+                "TowerTitleLogo uses tower_of_entropy_logo.png with GL_LINEAR");
+
+        String hooksSrc = Files.readString(menuPkg.resolve("DarkFantasyMenuHooks.java"));
+        check(hooksSrc.contains("DarkFantasyWorldScreens.renderSelectWorld")
+                && hooksSrc.contains("DarkFantasyWorldScreens.renderCreateWorld"),
+                "DarkFantasyMenuHooks intercepts SelectWorldScreen and CreateWorldScreen");
+
+        String worldScreensSrc = Files.readString(menuPkg.resolve("DarkFantasyWorldScreens.java"));
+        check(worldScreensSrc.contains("MenuBackgroundRenderer.renderStatic")
+                && worldScreensSrc.contains("MenuTextCache.getOrCreateStyled"),
+                "DarkFantasyWorldScreens uses cover backdrop and unified MenuTextCache typography");
+
+        // 6. Real audio WAV verification (exists, valid PCM 48kHz stereo, ~8s trimmed, RMS > 0.01)
         Path res = root.resolve("src/main/resources");
         Path wavPath = res.resolve("assets/towerofentropy/sounds/menu/menu_ambience.wav");
         check(Files.exists(wavPath), "menu_ambience.wav exists");
@@ -84,14 +112,40 @@ public final class MenuRulesTest {
         double rms = Math.sqrt(sumSq / Math.max(1, samples));
         check(rms > 0.01, "WAV is not silent (RMS=" + rms + ")");
 
-        // 7. Video frames, transparent 760x136 horror logo, widgets.png, PT/EN parity
+        // 7. Video frames, transparent 760x136 logo, non-dirt backgrounds, GUI textures, PT/EN parity
         Path logo = res.resolve("assets/towerofentropy/textures/gui/menu/tower_of_entropy_logo.png");
         Path bg = res.resolve("assets/towerofentropy/textures/gui/menu/menu_bg_static.png");
         Path manifest = res.resolve("assets/towerofentropy/textures/gui/menu/frames/manifest.json");
         Path frame0 = res.resolve("assets/towerofentropy/textures/gui/menu/frames/frame_000.jpg");
-        Path widgets = res.resolve("assets/minecraft/textures/gui/widgets.png");
-        check(Files.exists(logo) && Files.exists(bg) && Files.exists(manifest) && Files.exists(frame0) && Files.exists(widgets),
-                "All menu visual assets exist");
+        Path mcGui = res.resolve("assets/minecraft/textures/gui");
+        Path widgets = mcGui.resolve("widgets.png");
+        Path optionsBg = mcGui.resolve("options_background.png");
+        Path lightDirt = mcGui.resolve("light_dirt_background.png");
+        Path headerSep = mcGui.resolve("header_separator.png");
+        Path footerSep = mcGui.resolve("footer_separator.png");
+        Path tabBtn = mcGui.resolve("tab_button.png");
+        check(Files.exists(logo) && Files.exists(bg) && Files.exists(manifest) && Files.exists(frame0)
+                && Files.exists(widgets) && Files.exists(optionsBg) && Files.exists(lightDirt)
+                && Files.exists(headerSep) && Files.exists(footerSep) && Files.exists(tabBtn),
+                "All menu & dark-obsidian vanilla override textures exist");
+
+        // Verify neither options_background.png nor light_dirt_background.png is brown dirt
+        for (Path bgPath : new Path[]{optionsBg, lightDirt}) {
+            BufferedImage img = ImageIO.read(bgPath.toFile());
+            long sumR = 0, sumG = 0, sumB = 0;
+            int count = img.getWidth() * img.getHeight();
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int rgb = img.getRGB(x, y);
+                    sumR += (rgb >> 16) & 0xFF;
+                    sumG += (rgb >> 8) & 0xFF;
+                    sumB += rgb & 0xFF;
+                }
+            }
+            double avgR = (double) sumR / count, avgG = (double) sumG / count, avgB = (double) sumB / count;
+            check(avgR < 45.0 && avgG < 45.0 && avgB < 45.0 && Math.abs(avgR - avgB) < 8.0,
+                    bgPath.getFileName() + " is dark neutral obsidian (not brown dirt): RGB=(" + avgR + "," + avgG + "," + avgB + ")");
+        }
 
         String manifestTxt = Files.readString(manifest).replaceAll("\\s+", "");
         check(manifestTxt.contains("\"frameCount\":192") && manifestTxt.contains("\"width\":1280") && manifestTxt.contains("\"height\":720"),
@@ -114,6 +168,6 @@ public final class MenuRulesTest {
             check(en.contains("\"" + key + "\""), "en_us.json has " + key);
         }
 
-        System.out.println("PASS: " + checks + " MenuRules checks (native 1280x720x240 video, 48kHz looped WAV, borderless horror UI, centered split, PT/EN)");
+        System.out.println("PASS: " + checks + " MenuRules checks (192-frame 8s video/WAV, clean loading, unified logo, obsidian world screens, PT/EN)");
     }
 }

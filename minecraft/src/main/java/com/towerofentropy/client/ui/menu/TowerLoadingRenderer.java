@@ -1,73 +1,59 @@
 package com.towerofentropy.client.ui.menu;
 
-import com.towerofentropy.client.ui.ArcaneFont;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-/** Shared Dark Fantasy loading screen renderer (real high-res backdrop, transparent logo, forged bronze bar, tips). */
+/**
+ * Clean, atmospheric Dark Fantasy loading screen renderer:
+ * - Real high-res tower backdrop ({@code menu_bg_static.png}) in aspect-ratio cover
+ * - Unified {@link TowerTitleLogo} centered with smooth GL_LINEAR filtering
+ * - Minimalist dark-iron/bronze progress bar with warm amber-gold fill near the bottom
+ * - ZERO percentage text, ZERO "Forging the world..." / "Entrando no mundo" messages, ZERO tips.
+ */
 public final class TowerLoadingRenderer {
-    public static final ResourceLocation LOGO =
-            new ResourceLocation("towerofentropy", "textures/gui/menu/tower_of_entropy_logo.png");
-    private static final long START_MS = Util.getMillis();
-
     private TowerLoadingRenderer() {}
 
     /**
-     * Renders the unified Dark Fantasy loading overlay.
-     * @param progress 0..1 progress value, or negative for indeterminate pulsing bar
+     * Renders the clean Dark Fantasy loading screen.
+     * @param progress 0..1 progress value, or negative for smooth indeterminate pulse
      */
-    public static void render(GuiGraphics gui, int width, int height, Component stageLabel, float progress, boolean showLogo) {
-        MenuBackgroundRenderer.renderStatic(gui, width, height, 0x7A0B0806);
+    public static void render(GuiGraphics gui, int width, int height, float progress) {
+        // Atmospheric cover backdrop with gentle vignette
+        MenuBackgroundRenderer.renderStatic(gui, width, height, 0x6E0B0806);
+        gui.fillGradient(0, 0, width, Math.max(40, height / 4), 0x80070504, 0x00070504);
+        gui.fillGradient(0, height - Math.max(56, height / 3), width, height, 0x00070504, 0xB8070504);
 
-        var font = ArcaneFont.get();
         int cx = width / 2;
 
-        if (showLogo) {
-            int logoW = Math.min(310, Math.max(170, (int) (width * 0.48f)));
-            int logoH = Math.max(32, Math.round(logoW * ((float) MenuLayoutRules.LOGO_TEX_H / MenuLayoutRules.LOGO_TEX_W)));
-            int logoY = Math.max(16, (int) (height * 0.14f));
-            gui.blit(LOGO, cx - logoW / 2, logoY, logoW, logoH, 0, 0, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H);
-        }
+        // Unified "TOWER OF ENTROPY" logo (exact same font/texture & GL_LINEAR as TitleScreen)
+        int maxLogoH = Math.max(26, (int) (height * 0.16f));
+        int logoW = Math.min(340, Math.min((int) (width * 0.54f),
+                Math.round(maxLogoH * ((float) MenuLayoutRules.LOGO_TEX_W / MenuLayoutRules.LOGO_TEX_H))));
+        int logoY = Math.max(18, (int) (height * 0.22f));
+        TowerTitleLogo.renderCentered(gui, cx, logoY, logoW);
 
-        // Forged iron & aged-bronze progress bar
-        int barW = Math.min(260, Math.max(140, (int) (width * 0.42f)));
-        int barH = 10;
+        // Minimalist forged-iron & aged-bronze progress bar (zero text above or below)
+        int barW = Math.min(250, Math.max(130, (int) (width * 0.38f)));
+        int barH = 6;
         int barX = cx - barW / 2;
-        int barY = height - 66;
+        int barY = Math.max(logoY + maxLogoH + 36, height - Math.max(38, (int) (height * 0.14f)));
 
-        // Stage text above bar
-        if (stageLabel != null && !stageLabel.getString().isEmpty()) {
-            gui.drawString(font, stageLabel, cx - font.width(stageLabel) / 2, barY - 15, 0xFFE6D5B8, false);
-        }
-
-        // Bar frame
-        gui.fill(barX - 2, barY - 2, barX + barW + 2, barY + barH + 2, 0xFF0C0907);
-        gui.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xFF857052);
-        gui.fill(barX, barY, barX + barW, barY + barH, 0xFF171310);
+        gui.fill(barX - 2, barY - 2, barX + barW + 2, barY + barH + 2, 0xD0090706);
+        gui.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xB8857052);
+        gui.fill(barX, barY, barX + barW, barY + barH, 0xE614100D);
 
         if (progress >= 0.0f) {
-            float p = TowerLoadingRules.clampProgress(progress);
-            int fillW = Math.round(barW * p);
+            int fillW = TowerLoadingRules.barFillWidth(barW, progress);
             if (fillW > 0) {
-                gui.fillGradient(barX, barY, barX + fillW, barY + barH, 0xFFE6B566, 0xFFA46A24);
-                gui.fill(barX + fillW - 2, barY, barX + fillW, barY + barH, 0xFFFFF0C8);
+                gui.fillGradient(barX, barY, barX + fillW, barY + barH, 0xFFE2AE5C, 0xFF9C6624);
+                gui.fill(barX + Math.max(0, fillW - 2), barY, barX + fillW, barY + barH, 0xFFFFEBC0);
             }
-            String pct = TowerLoadingRules.percent(p) + "%";
-            gui.drawString(font, pct, cx - font.width(pct) / 2, barY + barH + 5, 0xFFC2A578, false);
         } else {
-            // Smooth indeterminate bronze pulse
-            float phase = (float) ((Util.getMillis() % 1600L) / 1600.0);
-            int segW = Math.max(28, barW / 4);
+            // Smooth indeterminate bronze-amber pulse
+            float phase = (float) ((Util.getMillis() % 1800L) / 1800.0);
+            int segW = Math.max(26, barW / 4);
             int sx = barX + Math.round((barW - segW) * phase);
-            gui.fillGradient(sx, barY, sx + segW, barY + barH, 0xFFE6B566, 0xFFA46A24);
+            gui.fillGradient(sx, barY, sx + segW, barY + barH, 0xFFE2AE5C, 0xFF9C6624);
         }
-
-        // Rotating Dark Fantasy gameplay tip at bottom
-        Component tip = Component.translatable(TowerLoadingRules.tipKey(Util.getMillis() - START_MS));
-        int maxTipW = width - 24;
-        String shown = font.plainSubstrByWidth(tip.getString(), maxTipW);
-        gui.drawString(font, shown, cx - font.width(shown) / 2, height - 22, 0xFFB8A990, false);
     }
 }

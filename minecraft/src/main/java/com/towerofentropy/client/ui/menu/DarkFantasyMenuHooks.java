@@ -12,8 +12,8 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -23,9 +23,10 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 /**
- * Intercepts TitleScreen, PauseScreen, secondary menus, and ALL Minecraft loading screens
- * (LoadingOverlay, LevelLoadingScreen, ReceivingLevelScreen, GenericDirtMessageScreen, ProgressScreen, ConnectScreen)
- * to apply the cohesive Dark Fantasy theme without breaking any vanilla callback or progress listener.
+ * Intercepts TitleScreen, PauseScreen, SelectWorldScreen, CreateWorldScreen, secondary menus,
+ * and ALL Minecraft loading screens (LoadingOverlay, LevelLoadingScreen, ReceivingLevelScreen,
+ * GenericDirtMessageScreen, ProgressScreen, ConnectScreen) to apply the unified minimalist
+ * Dark Fantasy aesthetic without breaking any vanilla callback, tab, or progress listener.
  */
 @Mod.EventBusSubscriber(modid = TowerOfEntropy.MOD_ID, value = Dist.CLIENT)
 public final class DarkFantasyMenuHooks {
@@ -39,6 +40,9 @@ public final class DarkFantasyMenuHooks {
         if (event.phase != TickEvent.Phase.START) return;
         var mc = Minecraft.getInstance();
         MenuAudioPlayer.tick(mc);
+        if (mc.level != null && mc.screen == null) {
+            MenuTextCache.releaseAll();
+        }
         var overlay = mc.getOverlay();
         if (overlay != null && overlay.getClass() == LoadingOverlay.class) {
             var wrapped = TowerLoadingOverlay.wrapIfPossible(mc, (LoadingOverlay) overlay);
@@ -61,6 +65,11 @@ public final class DarkFantasyMenuHooks {
     }
 
     @SubscribeEvent
+    public static void onScreenInitPost(ScreenEvent.Init.Post event) {
+        DarkFantasyWorldScreens.onInitPost(event.getScreen());
+    }
+
+    @SubscribeEvent
     public static void onScreenClosing(ScreenEvent.Closing event) {
         if (event.getScreen() instanceof TowerTitleScreen) {
             MenuBackgroundRenderer.release();
@@ -70,8 +79,22 @@ public final class DarkFantasyMenuHooks {
     @SubscribeEvent
     public static void onBackgroundRendered(ScreenEvent.BackgroundRendered event) {
         var screen = event.getScreen();
-        if (screen instanceof SelectWorldScreen || screen instanceof JoinMultiplayerScreen) {
-            MenuBackgroundRenderer.renderStatic(event.getGuiGraphics(), screen.width, screen.height, 0x990D0A08);
+        if (screen instanceof JoinMultiplayerScreen) {
+            MenuBackgroundRenderer.renderStatic(event.getGuiGraphics(), screen.width, screen.height, 0x900B0806);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        var screen = event.getScreen();
+        if (screen instanceof SelectWorldScreen selectScreen) {
+            event.setCanceled(true);
+            DarkFantasyWorldScreens.renderSelectWorld(selectScreen, event.getGuiGraphics(),
+                    event.getMouseX(), event.getMouseY(), event.getPartialTick());
+        } else if (screen instanceof CreateWorldScreen createScreen) {
+            event.setCanceled(true);
+            DarkFantasyWorldScreens.renderCreateWorld(createScreen, event.getGuiGraphics(),
+                    event.getMouseX(), event.getMouseY(), event.getPartialTick());
         }
     }
 
@@ -82,19 +105,12 @@ public final class DarkFantasyMenuHooks {
 
         if (screen instanceof LevelLoadingScreen levelScreen) {
             float progress = extractLevelProgress(levelScreen);
-            TowerLoadingRenderer.render(gui, screen.width, screen.height,
-                    Component.translatable("toe.loading.world"), progress, true);
-        } else if (screen instanceof ReceivingLevelScreen) {
-            TowerLoadingRenderer.render(gui, screen.width, screen.height,
-                    Component.translatable("toe.loading.entering"), -1.0f, true);
-        } else if (screen instanceof GenericDirtMessageScreen || screen instanceof ProgressScreen) {
-            Component label = screen.getTitle().getString().isEmpty()
-                    ? Component.translatable("toe.loading.saving")
-                    : screen.getTitle();
-            TowerLoadingRenderer.render(gui, screen.width, screen.height, label, -1.0f, true);
-        } else if (screen instanceof ConnectScreen) {
-            TowerLoadingRenderer.render(gui, screen.width, screen.height,
-                    Component.translatable("toe.loading.connecting"), -1.0f, true);
+            TowerLoadingRenderer.render(gui, screen.width, screen.height, progress);
+        } else if (screen instanceof ReceivingLevelScreen
+                || screen instanceof GenericDirtMessageScreen
+                || screen instanceof ProgressScreen
+                || screen instanceof ConnectScreen) {
+            TowerLoadingRenderer.render(gui, screen.width, screen.height, -1.0f);
         }
     }
 

@@ -17,17 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.client.gui.ModListScreen;
-import org.lwjgl.opengl.GL11;
 
 /**
- * Borderless horror/dark-fantasy Title Screen for Tower of Entropy:
- * - Native 1280x720 @ 24 FPS real video background + looped WAV ambience audio
- * - Centered eroded transparent title at top + huge open sky center + 5 floating text options at bottom
+ * Borderless dark-fantasy Title Screen for Tower of Entropy:
+ * - Native 1280x720 @ 24 FPS real video background (trimmed 2s -> 8s loop) + looped WAV ambience audio
+ * - Unified centered transparent logo at top + balanced central gap + 5 floating text options
  * - ZERO buttons/boxes/frames on main options or corner icons.
  */
 public final class TowerTitleScreen extends Screen {
-    private static final ResourceLocation LOGO =
-            new ResourceLocation("towerofentropy", "textures/gui/menu/tower_of_entropy_logo.png");
     private static final ResourceLocation ICONS =
             new ResourceLocation("towerofentropy", "textures/gui/menu/menu_icons.png");
 
@@ -110,16 +107,8 @@ public final class TowerTitleScreen extends Screen {
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         MenuBackgroundRenderer.renderAnimated(gui, width, height);
 
-        // Render sculpted eroded logo with smooth GL_LINEAR filtering (zero jagged spikes)
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        var tex = Minecraft.getInstance().getTextureManager().getTexture(LOGO);
-        tex.bind();
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        gui.blit(LOGO, layout.logoX(), layout.logoY(), layout.logoW(), layout.logoH(),
-                0, 0, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H,
-                MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H);
+        // Render unified Dark Fantasy logo with smooth GL_LINEAR filtering
+        TowerTitleLogo.render(gui, layout.logoX(), layout.logoY(), layout.logoW(), layout.logoH());
 
         super.render(gui, mouseX, mouseY, partialTick);
 

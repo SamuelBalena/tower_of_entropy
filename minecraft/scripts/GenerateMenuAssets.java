@@ -37,8 +37,12 @@ public final class GenerateMenuAssets {
         generateDivider(menuDir.resolve("menu_divider.png"));
         generateIcons(menuDir.resolve("menu_icons.png"));
         generateWidgets(mcGuiDir.resolve("widgets.png"));
-        generateOptionsBg(mcGuiDir.resolve("options_background.png"));
-        System.out.println("Generated transparent Dark Fantasy logo, ornate buttons, and GUI textures.");
+        generateOptionsBg(mcGuiDir.resolve("options_background.png"), 21);
+        generateOptionsBg(mcGuiDir.resolve("light_dirt_background.png"), 26);
+        generateSeparator(mcGuiDir.resolve("header_separator.png"), true);
+        generateSeparator(mcGuiDir.resolve("footer_separator.png"), false);
+        generateTabButton(mcGuiDir.resolve("tab_button.png"));
+        System.out.println("Generated unified Dark Fantasy logo, refined buttons, obsidian backgrounds, and GUI textures.");
     }
 
     /**
@@ -177,36 +181,21 @@ public final class GenerateMenuAssets {
     private static void drawOrnateButtonSlice(BufferedImage img, int ox, int oy, int w, int h,
                                               int bgTop, int bgBot, int outerBorder, int accent, boolean hover) {
         Graphics2D g = img.createGraphics();
-        // Semi-translucent dark obsidian vertical gradient
+        // Sleek semi-translucent dark obsidian gradient
         g.setPaint(new GradientPaint(ox, oy, new Color(bgTop, true), ox, oy + h, new Color(bgBot, true)));
         g.fillRect(ox + 1, oy + 1, w - 2, h - 2);
 
-        // Outer beveled bronze/gold border
+        // Clean thin 1px aged-bronze/gold border (refined, zero chunky pixelated corners)
         g.setColor(new Color(outerBorder, true));
         g.drawRect(ox, oy, w - 1, h - 1);
-        // Inner dark recess hairline
-        g.setColor(new Color(OBSIDIAN_DARK, true));
-        g.drawRect(ox + 1, oy + 1, w - 3, h - 3);
-        // Subtle top metallic sheen inside
-        g.setColor(new Color(hover ? 0x55F0C070 : 0x28C2A578, true));
-        g.fillRect(ox + 3, oy + 2, w - 6, 1);
 
-        // 4 gothic corner rivets / brackets
-        g.setColor(new Color(hover ? IVORY : GOLD, true));
-        g.fillRect(ox + 1, oy + 1, 3, 1); g.fillRect(ox + 1, oy + 1, 1, 3);
-        g.fillRect(ox + w - 4, oy + 1, 3, 1); g.fillRect(ox + w - 2, oy + 1, 1, 3);
-        g.fillRect(ox + 1, oy + h - 2, 3, 1); g.fillRect(ox + 1, oy + h - 4, 1, 3);
-        g.fillRect(ox + w - 4, oy + h - 2, 3, 1); g.fillRect(ox + w - 2, oy + h - 4, 1, 3);
+        // Subtle inner top metallic highlight on hover
+        g.setColor(new Color(hover ? 0x48F0C882 : 0x1CC2A578, true));
+        g.fillRect(ox + 2, oy + 1, w - 4, 1);
 
-        // Hover amber glow + diamond side markers
-        if (hover) {
-            g.setColor(new Color(0x40E8A446, true));
-            g.drawRect(ox + 2, oy + 2, w - 5, h - 5);
-            g.setColor(new Color(accent, true));
-            int my = oy + h / 2;
-            g.fillPolygon(new int[]{ox + 7, ox + 10, ox + 7, ox + 4}, new int[]{my - 3, my, my + 3, my}, 4);
-            g.fillPolygon(new int[]{ox + w - 8, ox + w - 5, ox + w - 8, ox + w - 11}, new int[]{my - 3, my, my + 3, my}, 4);
-        }
+        // Subtle bottom inner shadow
+        g.setColor(new Color(0x40060504, true));
+        g.fillRect(ox + 1, oy + h - 2, w - 2, 1);
         g.dispose();
     }
 
@@ -246,16 +235,60 @@ public final class GenerateMenuAssets {
         ImageIO.write(img, "png", out.toFile());
     }
 
-    private static void generateOptionsBg(Path out) throws Exception {
+    private static void generateOptionsBg(Path out, int baseTone) throws Exception {
+        // Dark neutral obsidian-slate stone texture (zero vanilla brown dirt!)
         BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
-        Random rng = new Random(42L);
+        Random rng = new Random(42L + baseTone);
         for (int y = 0; y < 32; y++) {
             for (int x = 0; x < 32; x++) {
-                int v = 22 + rng.nextInt(7);
-                if (y % 16 == 0 || (x + (y / 16) * 8) % 16 == 0) v -= 5;
-                img.setRGB(x, y, (255 << 24) | (v << 16) | ((v - 2) << 8) | (v - 3));
+                int v = baseTone + rng.nextInt(5);
+                if (y % 16 == 0 || (x + (y / 16) * 8) % 16 == 0) v -= 3;
+                int r = Math.max(8, v);
+                int g = Math.max(8, v - 1);
+                int b = Math.max(9, v);
+                img.setRGB(x, y, (255 << 24) | (r << 16) | (g << 8) | b);
             }
         }
         ImageIO.write(img, "png", out.toFile());
+    }
+
+    private static void generateSeparator(Path out, boolean header) throws Exception {
+        BufferedImage img = new BufferedImage(32, 2, BufferedImage.TYPE_INT_ARGB);
+        int top = header ? 0xCC857052 : 0xD0090706;
+        int bot = header ? 0xD0090706 : 0xCC857052;
+        for (int x = 0; x < 32; x++) {
+            img.setRGB(x, 0, top);
+            img.setRGB(x, 1, bot);
+        }
+        ImageIO.write(img, "png", out.toFile());
+    }
+
+    private static void generateTabButton(Path out) throws Exception {
+        // 256x256 with 4 TabButton slices (130x24): v=0 selected, v=24 sel+hover, v=48 unsel, v=72 unsel+hover
+        BufferedImage img = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
+        drawTabSlice(img, 0, 0xCC241C14, 0xD817120D, GOLD, true);
+        drawTabSlice(img, 24, 0xDC2C2218, 0xE21D1610, IVORY, true);
+        drawTabSlice(img, 48, 0x99120E0B, 0xAA0C0907, BRONZE_DARK, false);
+        drawTabSlice(img, 72, 0xB81C1611, 0xC4140F0B, BRONZE, false);
+        ImageIO.write(img, "png", out.toFile());
+    }
+
+    private static void drawTabSlice(BufferedImage img, int oy, int bgTop, int bgBot, int border, boolean selected) {
+        Graphics2D g = img.createGraphics();
+        int w = 130, h = 24;
+        g.setPaint(new GradientPaint(0, oy, new Color(bgTop, true), 0, oy + h, new Color(bgBot, true)));
+        g.fillRect(1, oy + 1, w - 2, h - 1);
+        g.setColor(new Color(border, true));
+        g.fillRect(0, oy, w, 1);
+        g.fillRect(0, oy, 1, h);
+        g.fillRect(w - 1, oy, 1, h);
+        if (selected) {
+            g.setColor(new Color(0xFFD4B684, true));
+            g.fillRect(2, oy + h - 2, w - 4, 2);
+        } else {
+            g.setColor(new Color(0x88857052, true));
+            g.fillRect(0, oy + h - 1, w, 1);
+        }
+        g.dispose();
     }
 }
