@@ -1,6 +1,6 @@
 package com.towerofentropy.client.ui;
 
-import com.towerofentropy.combat.ClassArsenal;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.towerofentropy.rpg.RpgData.Role;
 import com.towerofentropy.rpg.RpgNetwork;
 import java.util.List;
@@ -11,31 +11,33 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
 
 final class ClassSelectionScreen extends Screen {
-    private static final int GAP=7, INSET=7, LINE=9, HEADER=18, WEAPONS=33;
-    private static final int INK=0xff201713, IVORY=0xfff5e7cc, MUTED=0xffccb99c;
-    private static final int METAL=0xff725644, LIGHT_METAL=0xffae8662, DARK_METAL=0xff37271f;
+    private static final int GAP = 8, INSET = 7, LINE = 9, HEADER = 17;
 
-    private record Weapon(ItemStack icon, String key) {}
-    private record ClassCard(Role role, String key, int color, int header, List<Weapon> weapons) {
-        Component text(String part) { return Component.translatable("toe.rpg.selection."+key+"."+part); }
-        ResourceLocation texture() { return new ResourceLocation("towerofentropy","textures/gui/classes/"+key+".png"); }
+    // Compact Dark Fantasy obsidian & aged-bronze palette
+    private static final int PANEL_BG = 0xEB0E0C0B;
+    private static final int CARD_BG = 0xFF151210;
+    private static final int BORDER_DIM = 0xFF5C4D3A;
+    private static final int BORDER_HOVER = 0xFF857052;
+    private static final int BORDER_SELECTED = 0xFFD8C39E;
+    private static final int TITLE_BONE = 0xFFC4BCB0;
+    private static final int TEXT_LIGHT = 0xFFD6CEBF;
+    private static final int TEXT_BODY = 0xFFB8AEA0;
+    private static final int TEXT_MUTED = 0xFF6A6258;
+
+    private record ClassCard(Role role, String key, int accent, int header) {
+        Component description() { return Component.translatable("toe.rpg.selection." + key + ".lore"); }
+        ResourceLocation texture() { return new ResourceLocation("towerofentropy", "textures/gui/classes/" + key + ".png"); }
     }
 
-    private final List<ClassCard> cards=List.of(
-            new ClassCard(Role.WARRIOR,"warrior",0xffdb8c73,0xff542922,List.of(
-                    new Weapon(new ItemStack(Items.IRON_SWORD),"sword_shield"),new Weapon(new ItemStack(Items.IRON_AXE),"axe"))),
-            new ClassCard(Role.ARCHER,"archer",0xffa5c486,0xff34472b,List.of(
-                    new Weapon(new ItemStack(Items.BOW),"bow"),new Weapon(item("ranger_dagger"),"daggers"))),
-            new ClassCard(Role.MAGE,"mage",0xffcbb1ee,0xff49325f,List.of(
-                    new Weapon(new ItemStack(ClassArsenal.GRIMOIRE.get()),"grimoire"),new Weapon(item("arcane_dagger"),"dagger"))));
-    private final CardButton[] buttons=new CardButton[3];
-    private int left, panelWidth, top, viewTop, viewBottom, cardWidth, cardHeight, artHeight, loreHeight, scroll;
-    private int bodyLine;
+    private final List<ClassCard> cards = List.of(
+            new ClassCard(Role.WARRIOR, "warrior", 0xFF8E4A42, 0xFF4A1F1D),
+            new ClassCard(Role.ARCHER, "archer", 0xFF4E7A5E, 0xFF1E3327),
+            new ClassCard(Role.MAGE, "mage", 0xFF6B5694, 0xFF2A1F3D));
+
+    private final CardButton[] buttons = new CardButton[3];
+    private int left, panelWidth, top, panelHeight, viewTop, viewBottom, cardWidth, cardHeight, artHeight, scroll;
     private float bodyScale;
     private Role selection;
     private boolean pending;
@@ -43,186 +45,208 @@ final class ClassSelectionScreen extends Screen {
 
     ClassSelectionScreen() { super(Component.translatable("toe.rpg.choose")); }
 
-    private static ItemStack item(String path) {
-        return new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("towerofentropy",path)));
-    }
+    @Override
+    protected void init() {
+        font = ArcaneFont.get();
 
-    @Override protected void init() {
-        font=ArcaneFont.get();
-        cardWidth=Math.min(170,(width-36-2*GAP)/3);
-        panelWidth=3*cardWidth+2*GAP+14;
-        left=(width-panelWidth)/2;
-        bodyScale=height<280?.84f:1f;
-        bodyLine=Math.round(LINE*bodyScale);
-        int textWidth=(int)((cardWidth-2*INSET)/bodyScale);
-        var lore=cards.stream().map(card->font.split(card.text("lore"),textWidth)).toList();
-        var play=cards.stream().map(card->font.split(card.text("playstyle"),textWidth)).toList();
-        loreHeight=13+bodyLine*lore.stream().mapToInt(List::size).max().orElseThrow();
-        int playHeight=13+bodyLine*play.stream().mapToInt(List::size).max().orElseThrow();
-        int cardTextHeight=HEADER+loreHeight+WEAPONS+playHeight+9;
-        artHeight=Mth.clamp(height-68-cardTextHeight,38,Math.min(102,Math.max(38,height/3)));
-        cardHeight=cardTextHeight+artHeight;
-        int panelHeight=Math.min(height-12,cardHeight+56);
-        top=(height-panelHeight)/2;
-        viewTop=top+23;
-        viewBottom=top+panelHeight-31;
-        scroll=Mth.clamp(scroll,0,maxScroll());
-        for (int i=0;i<cards.size();i++) {
-            var card=cards.get(i);
-            buttons[i]=addRenderableWidget(new CardButton(left+7+i*(cardWidth+GAP),card,lore.get(i),play.get(i)));
+        // Compact modal (~65%-72% width, ~60%-72% height at 1280x720) leaving breathing room around it
+        int targetPanelW = Mth.clamp((int) (width * 0.70f), 320, 468);
+        cardWidth = Math.max(96, (targetPanelW - 20 - 2 * GAP) / 3);
+        panelWidth = 3 * cardWidth + 2 * GAP + 20;
+        left = (width - panelWidth) / 2;
+
+        bodyScale = height < 280 ? 0.82f : 0.90f;
+        int bodyLine = Math.max(8, Math.round(LINE * bodyScale));
+        int textWidth = Math.max(60, (int) ((cardWidth - 2 * INSET) / bodyScale));
+        var descriptions = cards.stream().map(c -> font.split(c.description(), textWidth)).toList();
+        int maxLines = descriptions.stream().mapToInt(List::size).max().orElse(3);
+        int textBlockH = 8 + bodyLine * maxLines + 6;
+
+        artHeight = Mth.clamp((int) (height * 0.23f), 46, 84);
+        cardHeight = HEADER + artHeight + textBlockH;
+
+        int maxPanelH = Math.min(height - 24, Math.max(180, (int) (height * 0.74f)));
+        panelHeight = Math.min(maxPanelH, cardHeight + 58);
+        top = (height - panelHeight) / 2;
+        viewTop = top + 24;
+        viewBottom = top + panelHeight - 32;
+        scroll = Mth.clamp(scroll, 0, maxScroll());
+
+        for (int i = 0; i < cards.size(); i++) {
+            var card = cards.get(i);
+            buttons[i] = addRenderableWidget(new CardButton(left + 10 + i * (cardWidth + GAP), card, descriptions.get(i)));
         }
-        confirm=addRenderableWidget(new Button(width/2-60,viewBottom+6,120,19,
-                Component.translatable("toe.rpg.confirm"),ignored->submit(),label->label.get()) {
-            @Override protected void renderWidget(GuiGraphics gui,int x,int y,float partial) {
-                ArcaneGraphics.button(gui,getX(),getY(),getWidth(),getHeight(),active&&isHoveredOrFocused(),false,1);
-                center(gui,getMessage(),getX()+getWidth()/2,getY()+5,active?IVORY:MUTED);
+
+        int btnW = 124, btnH = 19;
+        confirm = addRenderableWidget(new Button(width / 2 - btnW / 2, viewBottom + 7, btnW, btnH,
+                Component.translatable("toe.rpg.confirm"), ignored -> submit(), label -> label.get()) {
+            @Override
+            protected void renderWidget(GuiGraphics gui, int mx, int my, float partial) {
+                int bx = getX(), by = getY(), bw = getWidth(), bh = getHeight();
+                boolean hl = active && isHoveredOrFocused();
+                int bgTop = !active ? 0xAA0C0A09 : (hl ? 0xE6261D15 : 0xD8171310);
+                int bgBot = !active ? 0xAA090807 : (hl ? 0xEE18120D : 0xE00E0B09);
+                int border = !active ? 0xFF44392D : (hl ? BORDER_SELECTED : BORDER_HOVER);
+
+                gui.fillGradient(bx, by, bx + bw, by + bh, bgTop, bgBot);
+                drawHairlineRect(gui, bx, by, bw, bh, border);
+                if (hl) {
+                    gui.fill(bx + 2, by + 1, bx + bw - 2, by + 2, 0x40E0C290);
+                }
+                center(gui, getMessage(), bx + bw / 2, by + (bh - 8) / 2, !active ? TEXT_MUTED : (hl ? TEXT_LIGHT : TITLE_BONE));
             }
         });
         updateButtons();
     }
 
     private void submit() {
-        if (selection==null || pending) return;
-        pending=true;
+        if (selection == null || pending) return;
+        pending = true;
         updateButtons();
         RpgNetwork.choose(selection.ordinal());
     }
 
     private void updateButtons() {
-        confirm.active=selection!=null&&!pending;
-        for (var button:buttons) button.active=!pending;
+        confirm.active = selection != null && !pending;
+        for (var button : buttons) button.active = !pending;
     }
 
-    private int maxScroll() { return Math.max(0,cardHeight-(viewBottom-viewTop)); }
+    private int maxScroll() { return Math.max(0, cardHeight - (viewBottom - viewTop)); }
 
-    @Override public boolean mouseScrolled(double x,double y,double delta) {
-        if (x<left || x>=left+panelWidth || y<viewTop || y>=viewBottom || maxScroll()==0) return false;
-        scrollBy(-(int)Math.signum(delta)*LINE*2);
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        if (x < left || x >= left + panelWidth || y < viewTop || y >= viewBottom || maxScroll() == 0) return false;
+        scrollBy(-(int) Math.signum(delta) * LINE * 2);
         return true;
     }
 
     private void scrollBy(int delta) {
-        scroll=Mth.clamp(scroll+delta,0,maxScroll());
-        for (var button:buttons) button.setY(viewTop-scroll);
+        scroll = Mth.clamp(scroll + delta, 0, maxScroll());
+        for (var button : buttons) button.setY(viewTop - scroll);
     }
 
-    @Override public boolean keyPressed(int key,int scan,int modifiers) {
-        if (maxScroll()>0 && (key==org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN || key==org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP)) {
-            scrollBy(key==org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN?LINE*3:-LINE*3);
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (maxScroll() > 0 && (key == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN || key == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP)) {
+            scrollBy(key == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN ? LINE * 3 : -LINE * 3);
             return true;
         }
-        return super.keyPressed(key,scan,modifiers);
+        return super.keyPressed(key, scan, modifiers);
     }
 
     @Override public boolean shouldCloseOnEsc() { return false; }
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void render(GuiGraphics gui,int x,int y,float partial) {
-        gui.fill(0,0,width,height,0xc014100e);
-        ArcaneGraphics.panel(gui,left,top,panelWidth,viewBottom+31-top,1);
-        center(gui,title,width/2,top+8,IVORY);
-        gui.enableScissor(left+6,viewTop,left+panelWidth-6,viewBottom);
-        for (var button:buttons) button.render(gui,x,y,partial);
+    @Override
+    public void render(GuiGraphics gui, int x, int y, float partial) {
+        // Subtle dark atmospheric scrim + vignette around the compact modal
+        gui.fill(0, 0, width, height, 0x9E080605);
+        gui.fillGradient(0, 0, width, Math.max(36, height / 4), 0x80050404, 0x00050404);
+        gui.fillGradient(0, height - Math.max(36, height / 4), width, height, 0x00050404, 0x99050404);
+
+        // Compact obsidian modal with thin aged-bronze border
+        gui.fill(left, top, left + panelWidth, top + panelHeight, PANEL_BG);
+        drawHairlineRect(gui, left, top, panelWidth, panelHeight, BORDER_DIM);
+        gui.fill(left + 1, top + 1, left + panelWidth - 1, top + 2, 0x33857052);
+
+        // Modal title in unified ArcaneFont
+        center(gui, title, width / 2, top + 8, TITLE_BONE);
+
+        // Cards viewport
+        gui.enableScissor(left + 8, viewTop, left + panelWidth - 8, viewBottom);
+        for (var button : buttons) button.render(gui, x, y, partial);
         gui.disableScissor();
-        if (maxScroll()>0) {
-            int thumb=Math.max(8,(viewBottom-viewTop)*(viewBottom-viewTop)/cardHeight);
-            int thumbY=viewTop+(viewBottom-viewTop-thumb)*scroll/maxScroll();
-            gui.fill(left+panelWidth-5,viewTop,left+panelWidth-3,viewBottom,DARK_METAL);
-            gui.fill(left+panelWidth-5,thumbY,left+panelWidth-3,thumbY+thumb,LIGHT_METAL);
+
+        if (maxScroll() > 0) {
+            int thumb = Math.max(8, (viewBottom - viewTop) * (viewBottom - viewTop) / cardHeight);
+            int thumbY = viewTop + (viewBottom - viewTop - thumb) * scroll / maxScroll();
+            gui.fill(left + panelWidth - 6, viewTop, left + panelWidth - 4, viewBottom, 0xFF1F1915);
+            gui.fill(left + panelWidth - 6, thumbY, left + panelWidth - 4, thumbY + thumb, BORDER_HOVER);
         }
-        confirm.render(gui,x,y,partial);
+
+        confirm.render(gui, x, y, partial);
     }
 
-    private static void frame(GuiGraphics gui,int x,int y,int w,int h,int border,int background) {
-        gui.fill(x+2,y,x+w-2,y+h,DARK_METAL);
-        gui.fill(x,y+2,x+w,y+h-2,DARK_METAL);
-        gui.fill(x+1,y+2,x+w-1,y+h-2,border);
-        gui.fill(x+2,y+1,x+w-2,y+2,border);
-        gui.fill(x+2,y+2,x+w-2,y+h-2,background);
+    private static void drawHairlineRect(GuiGraphics gui, int x, int y, int w, int h, int color) {
+        gui.fill(x, y, x + w, y + 1, color);
+        gui.fill(x, y + h - 1, x + w, y + h, color);
+        gui.fill(x, y + 1, x + 1, y + h - 1, color);
+        gui.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
     }
 
-    private void center(GuiGraphics gui,Component label,int x,int y,int color) {
-        gui.drawString(font,label,x-font.width(label)/2,y,color,false);
+    private void center(GuiGraphics gui, Component label, int x, int y, int color) {
+        gui.drawString(font, label, x - font.width(label) / 2, y, color, false);
     }
 
     private final class CardButton extends Button {
         private final ClassCard card;
-        private final List<FormattedCharSequence> lore, play;
+        private final List<FormattedCharSequence> descriptionLines;
         private final ResourceLocation texture;
 
-        CardButton(int x,ClassCard card,List<FormattedCharSequence> lore,List<FormattedCharSequence> play) {
-            super(x,viewTop-scroll,cardWidth,cardHeight,ClientRpg.title(card.role()),ignored->{
-                selection=card.role();
+        CardButton(int x, ClassCard card, List<FormattedCharSequence> descriptionLines) {
+            super(x, viewTop - scroll, cardWidth, cardHeight, ClientRpg.title(card.role()), ignored -> {
+                selection = card.role();
                 updateButtons();
-            },Button.DEFAULT_NARRATION);
-            this.card=card;
-            this.lore=lore;
-            this.play=play;
-            texture=card.texture();
+            }, Button.DEFAULT_NARRATION);
+            this.card = card;
+            this.descriptionLines = descriptionLines;
+            this.texture = card.texture();
         }
 
-        @Override public boolean isMouseOver(double x,double y) {
-            return y>=viewTop && y<viewBottom && super.isMouseOver(x,y);
+        @Override
+        public boolean isMouseOver(double x, double y) {
+            return y >= viewTop && y < viewBottom && super.isMouseOver(x, y);
         }
 
-        @Override protected boolean clicked(double x,double y) { return isMouseOver(x,y); }
+        @Override
+        protected boolean clicked(double x, double y) { return isMouseOver(x, y); }
 
-        @Override protected void renderWidget(GuiGraphics gui,int mouseX,int mouseY,float partial) {
-            int x=getX(), y=getY();
-            boolean selected=selection==card.role(), highlighted=isMouseOver(mouseX,mouseY)||isFocused();
-            frame(gui,x,y,cardWidth,cardHeight,selected?card.color():highlighted?LIGHT_METAL:METAL,INK);
-            gui.fill(x+2,y+2,x+cardWidth-2,y+HEADER,card.header());
-            if (highlighted) gui.fill(x+2,y+2,x+cardWidth-2,y+HEADER,0x16ffffff);
+        @Override
+        protected void renderWidget(GuiGraphics gui, int mouseX, int mouseY, float partial) {
+            int x = getX(), y = getY();
+            boolean selected = selection == card.role();
+            boolean highlighted = isMouseOver(mouseX, mouseY) || isFocused();
+            int border = selected ? BORDER_SELECTED : (highlighted ? BORDER_HOVER : BORDER_DIM);
+
+            // Card obsidian body + crisp thin border
+            gui.fill(x, y, x + cardWidth, y + cardHeight, CARD_BG);
+            drawHairlineRect(gui, x, y, cardWidth, cardHeight, border);
+
+            // Dark desaturated class header band
+            gui.fill(x + 1, y + 1, x + cardWidth - 1, y + HEADER, card.header());
+            if (highlighted) gui.fill(x + 1, y + 1, x + cardWidth - 1, y + HEADER, 0x16FFFFFF);
             if (selected) {
-                gui.fill(x+4,y+5,x+6,y+HEADER-4,card.color());
-                gui.fill(x+cardWidth-6,y+5,x+cardWidth-4,y+HEADER-4,card.color());
+                gui.fill(x + 1, y + 1, x + cardWidth - 1, y + 2, card.accent());
+                gui.fill(x + 3, y + 4, x + 5, y + HEADER - 3, card.accent());
+                gui.fill(x + cardWidth - 5, y + 4, x + cardWidth - 3, y + HEADER - 3, card.accent());
             }
-            center(gui,getMessage(),x+cardWidth/2,y+6,IVORY);
-            // Crop around the faces when the portrait has less vertical space.
-            int imageWidth=cardWidth-4, imageTop=y+HEADER;
-            float sourceHeight=Math.min(256,384f*artHeight/imageWidth);
-            float sourceWidth=Math.min(384,256f*imageWidth/artHeight);
-            gui.blit(texture,x+2,imageTop,imageWidth,artHeight,
-                    (384-sourceWidth)/2,(256-sourceHeight)*.16f,Math.round(sourceWidth),Math.round(sourceHeight),384,256);
-            int textX=x+INSET;
-            int row=imageTop+artHeight+5;
-            section(gui,textX,row,"lore",lore);
-            row+=loreHeight;
-            divider(gui,textX,row-3);
-            label(gui,textX,row,"weapons");
-            int weaponY=row+10;
-            for (var weapon:card.weapons()) {
-                gui.pose().pushPose();
-                gui.pose().translate(textX,weaponY-1,0);
-                gui.pose().scale(.625f,.625f,1);
-                gui.renderItem(weapon.icon(),0,0);
-                gui.pose().popPose();
-                gui.drawString(font,Component.translatable("toe.rpg.selection.weapon."+weapon.key()),
-                        textX+14,weaponY,IVORY,false);
-                weaponY+=11;
-            }
-            row+=WEAPONS;
-            divider(gui,textX,row-3);
-            section(gui,textX,row,"playstyle",play);
-        }
+            center(gui, getMessage(), x + cardWidth / 2, y + 5, selected || highlighted ? TEXT_LIGHT : TITLE_BONE);
 
-        private void divider(GuiGraphics gui,int x,int y) {
-            gui.fill(x,y,getX()+cardWidth-INSET,y+1,0xff51392c);
-        }
+            // Darkened / mood-matched class portrait with soft vignette into card body
+            int imageWidth = cardWidth - 2;
+            int imageTop = y + HEADER;
+            float sourceHeight = Math.min(256, 384f * artHeight / imageWidth);
+            float sourceWidth = Math.min(384, 256f * imageWidth / artHeight);
+            RenderSystem.enableBlend();
+            RenderSystem.setShaderColor(0.76f, 0.74f, 0.72f, 1.0f);
+            gui.blit(texture, x + 1, imageTop, imageWidth, artHeight,
+                    (384 - sourceWidth) / 2, (256 - sourceHeight) * 0.16f,
+                    Math.round(sourceWidth), Math.round(sourceHeight), 384, 256);
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
 
-        private void label(GuiGraphics gui,int x,int y,String key) {
-            gui.drawString(font,Component.translatable("toe.rpg.selection."+key),x,y,card.color(),false);
-        }
+            // Soft dark scrim + bottom fade so bright sky/grass/magic blends into the dark-fantasy card
+            gui.fill(x + 1, imageTop, x + cardWidth - 1, imageTop + artHeight, selected ? 0x26080605 : 0x3D080605);
+            gui.fillGradient(x + 1, imageTop + artHeight - 16, x + cardWidth - 1, imageTop + artHeight, 0x00151210, 0xD8151210);
+            gui.fill(x + 1, imageTop + artHeight, x + cardWidth - 1, imageTop + artHeight + 1, selected ? card.accent() : 0x555C4D3A);
 
-        private void section(GuiGraphics gui,int x,int y,String key,List<FormattedCharSequence> lines) {
-            label(gui,x,y,key);
+            // Clean concise description (zero "Lore", "Playstyle", or "Weapons" headers/icons)
             gui.pose().pushPose();
-            gui.pose().translate(x,y+10,0);
-            gui.pose().scale(bodyScale,bodyScale,1);
-            int row=0;
-            for (var line:lines) {
-                gui.drawString(font,line,0,row,IVORY,false);
-                row+=LINE;
+            gui.pose().translate(x + INSET, imageTop + artHeight + 6, 0);
+            gui.pose().scale(bodyScale, bodyScale, 1.0f);
+            int row = 0;
+            for (var line : descriptionLines) {
+                gui.drawString(font, line, 0, row, TEXT_BODY, false);
+                row += LINE;
             }
             gui.pose().popPose();
         }
