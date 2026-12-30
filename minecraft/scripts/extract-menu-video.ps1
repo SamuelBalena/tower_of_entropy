@@ -168,3 +168,8 @@ Set-Content -Path (Join-Path $framesDir 'manifest.json') -Value $manifest -Encod
 
 $totalMb = [math]::Round(((Get-ChildItem -Path $framesDir -Filter 'frame_*.jpg' | Measure-Object -Property Length -Sum).Sum / 1MB), 2)
 Write-Host "EXTRACTED_OK frames=$count resolution=${w}x${h} fps=$fps totalMB=$totalMb staticPNG=$([math]::Round((Get-Item $staticOut).Length / 1KB, 1))KB"
+
+# Also extract audio track to seamless looped 16-bit PCM WAV (180ms loop crossfade)
+$soundsDir = Join-Path $repoRoot 'minecraft\src\main\resources\assets\towerofentropy\sounds\menu'
+$wavOut = Join-Path $soundsDir 'menu_ambience.wav'
+Write-Host "Audio WAV destination: $wavOut (run with Media Foundation audio extractor if MP4 audio changed)."

@@ -1,54 +1,61 @@
 package com.towerofentropy.client.ui.menu;
 
 /**
- * Pure, headless-testable responsive layout rules for {@code TowerTitleScreen}.
- * Places the transparent logo and 5-button stack strictly inside the open stormy sky
- * (upper center-left: x ~ 14%..58%, y ~ 5%..68%), staying clear of BOTH
- * the traveler + campfire (bottom-left, y >= 72%) AND the obsidian tower (right, x >= 66%).
+ * Pure, headless-testable centered top/bottom split layout for {@code TowerTitleScreen}:
+ * - Title centered horizontally at top (y ~ 7..10%, bottom <= 28% height)
+ * - Huge open central gap (>= 30% height) showcasing the stormy sky, dead trees, and obsidian tower
+ * - 5 borderless floating text options centered horizontally at bottom (top ~ 58..61%, bottom <= 91%)
+ * - Minimalist corner icons (bottom-left) and faint footer safely below options.
  */
 public final class MenuLayoutRules {
+    public static final int LOGO_TEX_W = 760;
+    public static final int LOGO_TEX_H = 136;
+
     public record TitleLayout(
             int logoX, int logoY, int logoW, int logoH,
             int btnX, int btnY, int btnW, int btnH, int btnGap,
             int cornerY, int footerY
-    ) {}
+    ) {
+        public int logoCenterX() { return logoX + logoW / 2; }
+        public int optionCenterX() { return btnX + btnW / 2; }
+        public int stackBottom() { return btnY + 5 * btnH + 4 * btnGap; }
+        public int centralGap() { return btnY - (logoY + logoH); }
+    }
 
     private MenuLayoutRules() {}
 
     public static TitleLayout compute(int screenW, int screenH) {
         int safeW = Math.max(240, screenW);
         int safeH = Math.max(180, screenH);
+        int centerX = safeW / 2;
 
-        // Keep vertical block inside the upper ~68% sky zone (above campfire at y >= 72%)
-        int maxStackBottom = Math.max(150, (int) (safeH * 0.69f));
-        int logoW = Math.min(268, Math.max(156, (int) (safeW * 0.42f)));
-        int logoH = Math.max(34, Math.round(logoW * (96f / 440f)));
-        int btnW = Math.min(176, Math.max(126, logoW - 44));
-        int btnH = safeH < 240 ? 17 : 20;
-        int btnGap = safeH < 240 ? 3 : 4;
+        // Title at top: bottom <= 28% of screen height, width balanced so it frames nicely without crowding tower
+        int maxLogoH = Math.max(28, (int) (safeH * 0.17f));
+        int logoW = Math.min(340, Math.min((int) (safeW * 0.56f), Math.round(maxLogoH * ((float) LOGO_TEX_W / LOGO_TEX_H))));
+        int logoH = Math.max(24, Math.round(logoW * ((float) LOGO_TEX_H / LOGO_TEX_W)));
+        int logoY = Math.max(8, (int) (safeH * 0.08f));
+        int logoX = centerX - logoW / 2;
+
+        // 5 borderless text options centered in the lower band (top ~ 59%, bottom <= 90%)
+        int footerY = safeH - 11;
+        int cornerY = safeH - 22;
+        int maxStackBottom = Math.min(footerY - 6, (int) (safeH * 0.91f));
+        int desiredBtnY = Math.max(logoY + logoH + (int) (safeH * 0.31f), (int) (safeH * 0.59f));
+        int availStackH = Math.max(60, maxStackBottom - desiredBtnY);
+
+        int btnGap = safeH < 240 ? 2 : 3;
+        int btnH = Math.max(11, Math.min(18, (availStackH - 4 * btnGap) / 5));
         int stackH = 5 * btnH + 4 * btnGap;
-
-        int logoGap = safeH < 240 ? 4 : 8;
-        int totalH = logoH + logoGap + stackH;
-        // If screen is very short (e.g. GUI scale 4), tighten slightly so buttons stay above campfire
-        if (totalH + 10 > maxStackBottom) {
-            btnH = Math.max(15, (maxStackBottom - logoH - logoGap - 10 - 4 * 2) / 5);
-            btnGap = 2;
-            stackH = 5 * btnH + 4 * btnGap;
-            totalH = logoH + logoGap + stackH;
+        int btnY = Math.min(desiredBtnY, maxStackBottom - stackH);
+        // Ensure gap stays >= 28% of screen height whenever physically possible
+        int minGap = (int) Math.ceil(safeH * 0.28f);
+        if (btnY - (logoY + logoH) < minGap) {
+            btnY = Math.min(maxStackBottom - stackH, logoY + logoH + minGap);
         }
 
-        int topY = Math.max(6, Math.min((int) (safeH * 0.08f), maxStackBottom - totalH));
+        int btnW = Math.min(200, Math.max(132, (int) (safeW * 0.34f)));
+        int btnX = centerX - btnW / 2;
 
-        // Center-left anchor (~34% width) keeps right edge well left of the obsidian tower (x >= 66%)
-        int anchorCenterX = safeW >= 400 ? (int) (safeW * 0.34f) : safeW / 2;
-        int maxRight = safeW >= 400 ? (int) (safeW * 0.65f) : safeW - 10;
-        int logoX = Math.max(10, Math.min(maxRight - logoW, anchorCenterX - logoW / 2));
-        int btnX = Math.max(10, Math.min(maxRight - btnW, anchorCenterX - btnW / 2));
-        int btnY = topY + logoH + logoGap;
-        int cornerY = safeH - 24;
-        int footerY = safeH - 12;
-
-        return new TitleLayout(logoX, topY, logoW, logoH, btnX, btnY, btnW, btnH, btnGap, cornerY, footerY);
+        return new TitleLayout(logoX, logoY, logoW, logoH, btnX, btnY, btnW, btnH, btnGap, cornerY, footerY);
     }
 }

@@ -38,6 +38,7 @@ public final class DarkFantasyMenuHooks {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
         var mc = Minecraft.getInstance();
+        MenuAudioPlayer.tick(mc);
         var overlay = mc.getOverlay();
         if (overlay != null && overlay.getClass() == LoadingOverlay.class) {
             var wrapped = TowerLoadingOverlay.wrapIfPossible(mc, (LoadingOverlay) overlay);

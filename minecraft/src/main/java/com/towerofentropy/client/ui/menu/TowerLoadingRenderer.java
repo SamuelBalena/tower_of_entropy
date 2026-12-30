@@ -25,10 +25,10 @@ public final class TowerLoadingRenderer {
         int cx = width / 2;
 
         if (showLogo) {
-            int logoW = Math.min(280, Math.max(160, (int) (width * 0.44f)));
-            int logoH = Math.max(36, Math.round(logoW * (96f / 440f)));
-            int logoY = Math.max(16, (int) (height * 0.16f));
-            gui.blit(LOGO, cx - logoW / 2, logoY, logoW, logoH, 0, 0, 440, 96, 440, 96);
+            int logoW = Math.min(310, Math.max(170, (int) (width * 0.48f)));
+            int logoH = Math.max(32, Math.round(logoW * ((float) MenuLayoutRules.LOGO_TEX_H / MenuLayoutRules.LOGO_TEX_W)));
+            int logoY = Math.max(16, (int) (height * 0.14f));
+            gui.blit(LOGO, cx - logoW / 2, logoY, logoW, logoH, 0, 0, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H, MenuLayoutRules.LOGO_TEX_W, MenuLayoutRules.LOGO_TEX_H);
         }
 
         // Forged iron & aged-bronze progress bar
