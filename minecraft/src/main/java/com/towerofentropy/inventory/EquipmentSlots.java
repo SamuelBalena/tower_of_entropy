@@ -43,8 +43,15 @@ public final class EquipmentSlots {
     }
 
     private static boolean offhand(ItemStack stack) {
+        if (stack.is(com.towerofentropy.combat.ClassArsenal.QUIVER.get())
+                || stack.is(com.towerofentropy.combat.ClassArsenal.MAGE_SCROLL.get())) {
+            return true;
+        }
         var profile = com.towerofentropy.combat.ClassArsenal.profile(stack);
-        if (profile != null) return profile == com.towerofentropy.combat.ClassArsenal.Profile.DAGGER;
+        if (profile != null) {
+            return profile == com.towerofentropy.combat.ClassArsenal.Profile.DAGGER
+                    || profile == com.towerofentropy.combat.ClassArsenal.Profile.ARCANE_DAGGER;
+        }
         return stack.is(SECONDARY) || stack.getItem() instanceof ShieldItem || stack.getItem() instanceof SwordItem;
     }
 
@@ -52,7 +59,16 @@ public final class EquipmentSlots {
     public static void validateHandSwap(LivingSwapItemsEvent.Hands event) {
         if (!(event.getEntity() instanceof Player player) || player.getAbilities().instabuild) return;
         var incoming = event.getItemSwappedToOffHand();
-        if (!incoming.isEmpty() && !offhand(incoming)) event.setCanceled(true);
+        if (incoming.isEmpty()) return;
+        if (!offhand(incoming) || !com.towerofentropy.rpg.ClassEquipment.permits(player, incoming)) {
+            var req = com.towerofentropy.rpg.ClassEquipment.required(incoming);
+            if (req != null && !com.towerofentropy.rpg.ClassEquipment.permits(player, incoming)) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "toe.equipment.requires",
+                        net.minecraft.network.chat.Component.translatable("toe.rpg." + req.name().toLowerCase(java.util.Locale.ROOT))), true);
+            }
+            event.setCanceled(true);
+        }
     }
 
     private static boolean backpack(ItemStack stack) {

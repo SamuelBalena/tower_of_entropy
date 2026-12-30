@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "towerofentropy:quiver",
+    "towerofentropy:mage_scroll",
+    "towerofentropy:ranger_dagger",
+    "towerofentropy:arcane_dagger",
+    "minecraft:shield"
+  ]
+}
