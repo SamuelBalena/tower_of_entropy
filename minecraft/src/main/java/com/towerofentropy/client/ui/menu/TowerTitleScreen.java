@@ -89,14 +89,22 @@ public final class TowerTitleScreen extends Screen {
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         MenuBackgroundRenderer.renderAnimated(gui, width, height);
-        gui.blit(LOGO, layout.logoX(), layout.logoY(), layout.logoW(), layout.logoH(), 0, 0, 320, 64, 320, 64);
+        // Subtle localized shadow ONLY behind the logo/buttons area — keeps campfire, rain, and tower vivid!
+        int panelPad = 12;
+        int sx0 = Math.max(0, layout.logoX() - panelPad);
+        int sy0 = Math.max(0, layout.logoY() - 6);
+        int sx1 = Math.min(width, layout.logoX() + layout.logoW() + panelPad);
+        int sy1 = Math.min(height, layout.btnY() + 5 * layout.btnH() + 4 * layout.btnGap() + 10);
+        gui.fillGradient(sx0, sy0, sx1, sy1, 0x260A0806, 0x180A0806);
+
+        gui.blit(LOGO, layout.logoX(), layout.logoY(), layout.logoW(), layout.logoH(), 0, 0, 440, 96, 440, 96);
         super.render(gui, mouseX, mouseY, partialTick);
 
         // Minimalist Dark Fantasy footer
         Component brand = Component.translatable("toe.menu.footer_brand");
         Component credits = Component.translatable("toe.menu.footer_credits");
-        gui.drawString(font, brand, 58, layout.footerY(), 0xB8C2A578, false);
-        gui.drawString(font, credits, width - font.width(credits) - 8, layout.footerY(), 0x99A6957E, false);
+        gui.drawString(font, brand, 58, layout.footerY(), 0xD0C2A578, false);
+        gui.drawString(font, credits, width - font.width(credits) - 8, layout.footerY(), 0xB8A6957E, false);
     }
 
     @Override public boolean shouldCloseOnEsc() { return false; }

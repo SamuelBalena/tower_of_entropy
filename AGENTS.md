@@ -42,3 +42,11 @@ Priorize a legibilidade. Preserve as fontes aprovadas e evite adicionar divisór
 - Ao atingir o limite mínimo (`damageValue = maxDamage - 1`, estado **"Gasto"**), o item permanece no inventário/slot com todo o seu NBT intacto (`TowerGear`, encantamentos, `CustomName`, afixos `Locked`), sofre redução de efetividade centralizada em `DurabilityRules` / `ItemDurability` (`45%` de efetividade quando gasto) e continua elegível para reparo.
 - Todo código novo do mod que aplicar desgaste em itens **deve** chamar `ItemDurability.damageItem(stack, amount, player)` em vez de `ItemStack.hurtAndBreak(...)` diretamente.
 
+## Tela inicial e loading do cliente (`runClient`)
+
+Para eliminar o fundo vermelho inicial da janela precoce do Forge (`fmlearlywindow`) e o fundo vermelho da Mojang:
+- Em `minecraft/run/options.txt`, manter `darkMojangStudiosBackground:true`.
+- Em `minecraft/run/config/fml.toml`, usar `earlyWindowControl = false` (reverter apenas essa linha para `true` se algum driver gráfico exigir a early window do Forge).
+- Para atualizar os quadros do vídeo do menu inicial (`assets/ui/menu/*.mp4`), execute `.\minecraft\scripts\extract-menu-video.ps1`.
+
+

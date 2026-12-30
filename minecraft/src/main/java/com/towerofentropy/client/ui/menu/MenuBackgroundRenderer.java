@@ -1,10 +1,17 @@
 package com.towerofentropy.client.ui.menu;
 
 import com.google.gson.JsonParser;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.awt.image.BufferedImage;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.imageio.ImageIO;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,11 +19,11 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Lightweight animated menu background renderer:
- * - When extracted frames exist in {@code textures/gui/menu/frames/manifest.json}, streams them
- *   through a single reused {@link DynamicTexture} with GL_NEAREST (zero VRAM bloat).
- * - When no frames are extracted yet, renders {@code menu_bg_static.png} with cover aspect-ratio
- *   plus real-time procedural pixel-art rain, subtle campfire flicker, and occasional lightning.
+ * Full-quality animated menu video player with bounded-RAM background streaming.
+ * - Reads native-resolution frames (e.g. 1280x720 @ 24 FPS) from textures/gui/menu/frames/.
+ * - Keeps at most 4 decoded frames in RAM (~14 MB total, completely safe for 3040 MB heap)
+ *   using a background prefetch thread and a single reused DynamicTexture.
+ * - ZERO procedural rectangle fallback: falls back strictly to the real extracted menu_bg_static.png.
  */
 public final class MenuBackgroundRenderer {
     public static final ResourceLocation STATIC_BG =
@@ -24,18 +31,24 @@ public final class MenuBackgroundRenderer {
     private static final ResourceLocation MANIFEST =
             new ResourceLocation("towerofentropy", "textures/gui/menu/frames/manifest.json");
 
+    private static final int MAX_BUFFERED_FRAMES = 4;
+
     private static boolean initialized;
     private static int frameCount;
-    private static int fps = 12;
-    private static int srcW = 480;
-    private static int srcH = 270;
-    private static String extension = "png";
-    private static float scrimAlpha = MenuVideoRules.DEFAULT_SCRIM_ALPHA;
+    private static int fps = 24;
+    private static int srcW = 1280;
+    private static int srcH = 720;
+    private static String extension = "jpg";
 
     private static DynamicTexture streamTex;
     private static ResourceLocation streamId;
-    private static int loadedFrame = -1;
+    private static int uploadedFrame = -1;
     private static long startMs = Util.getMillis();
+
+    // Bounded LRU buffer of decoded ABGR pixel arrays (max 4 frames in RAM)
+    private static final Map<Integer, int[]> FRAME_BUFFER = new LinkedHashMap<>(8, 0.75f, true);
+    private static final AtomicInteger REQUESTED_UP_TO = new AtomicInteger(-1);
+    private static ExecutorService decoderPool;
 
     private MenuBackgroundRenderer() {}
 
@@ -50,30 +63,39 @@ public final class MenuBackgroundRenderer {
                 try (var reader = new InputStreamReader(opt.get().open(), StandardCharsets.UTF_8)) {
                     var json = JsonParser.parseReader(reader).getAsJsonObject();
                     frameCount = json.has("frameCount") ? json.get("frameCount").getAsInt() : 0;
-                    fps = json.has("fps") ? Math.max(1, json.get("fps").getAsInt()) : 12;
-                    srcW = json.has("width") ? Math.max(1, json.get("width").getAsInt()) : 480;
-                    srcH = json.has("height") ? Math.max(1, json.get("height").getAsInt()) : 270;
-                    extension = json.has("extension") ? json.get("extension").getAsString() : "png";
-                    scrimAlpha = json.has("recommendedScrimAlpha")
-                            ? MenuVideoRules.clampScrimAlpha(json.get("recommendedScrimAlpha").getAsFloat())
-                            : MenuVideoRules.DEFAULT_SCRIM_ALPHA;
+                    fps = json.has("fps") ? Math.max(1, json.get("fps").getAsInt()) : 24;
+                    srcW = json.has("width") ? Math.max(1, json.get("width").getAsInt()) : 1280;
+                    srcH = json.has("height") ? Math.max(1, json.get("height").getAsInt()) : 720;
+                    extension = json.has("extension") ? json.get("extension").getAsString() : "jpg";
                 }
             }
         } catch (Exception ignored) {
             frameCount = 0;
         }
+        if (frameCount > 0 && decoderPool == null) {
+            decoderPool = Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "toe-menu-video-stream");
+                t.setDaemon(true);
+                return t;
+            });
+            prefetchAround(0);
+        }
     }
 
     public static void release() {
+        synchronized (FRAME_BUFFER) {
+            FRAME_BUFFER.clear();
+        }
+        REQUESTED_UP_TO.set(-1);
         if (streamTex != null) {
             streamTex.close();
             streamTex = null;
         }
         streamId = null;
-        loadedFrame = -1;
+        uploadedFrame = -1;
     }
 
-    /** Renders animated video (or procedural atmospheric fallback) for the main TitleScreen. */
+    /** Renders the real animated MP4 video at full native quality (zero darkening scrim over the scene). */
     public static void renderAnimated(GuiGraphics gui, int screenW, int screenH) {
         ensureInitialized();
         long elapsed = Util.getMillis() - startMs;
@@ -82,80 +104,106 @@ public final class MenuBackgroundRenderer {
 
         ResourceLocation tex = STATIC_BG;
         if (idx >= 0) {
-            ResourceLocation frameTex = loadStreamFrame(idx);
+            prefetchAround(idx);
+            ResourceLocation frameTex = uploadBufferedFrame(idx);
             if (frameTex != null) tex = frameTex;
         }
 
         RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         gui.blit(tex, rect.x(), rect.y(), rect.width(), rect.height(), 0, 0, srcW, srcH, srcW, srcH);
-
-        if (idx < 0) {
-            renderProceduralAtmosphere(gui, screenW, screenH, elapsed);
-        }
-
-        // Subtle dark vignette / scrim for crisp text legibility
-        int scrim = ((int) (scrimAlpha * 255) << 24) | 0x0E0B09;
-        gui.fillGradient(0, 0, screenW, screenH, scrim, ((int) (Math.min(0.68f, scrimAlpha + 0.16f) * 255) << 24) | 0x0E0B09);
     }
 
-    /** Renders static dark fantasy background + scrim for secondary screens (SelectWorld, Multiplayer). */
-    public static void renderStatic(GuiGraphics gui, int screenW, int screenH) {
+    /** Renders the real high-resolution static frame for secondary menus and loading screens. */
+    public static void renderStatic(GuiGraphics gui, int screenW, int screenH, int overlayTintArgb) {
         ensureInitialized();
-        var rect = MenuVideoRules.coverRect(screenW, screenH, 480, 270);
+        var rect = MenuVideoRules.coverRect(screenW, screenH, srcW, srcH);
         RenderSystem.enableBlend();
-        gui.blit(STATIC_BG, rect.x(), rect.y(), rect.width(), rect.height(), 0, 0, 480, 270, 480, 270);
-        gui.fillGradient(0, 0, screenW, screenH, 0xA8120E0B, 0xCC0D0A08);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        gui.blit(STATIC_BG, rect.x(), rect.y(), rect.width(), rect.height(), 0, 0, srcW, srcH, srcW, srcH);
+        if ((overlayTintArgb >>> 24) > 0) {
+            gui.fill(0, 0, screenW, screenH, overlayTintArgb);
+        }
     }
 
-    private static ResourceLocation loadStreamFrame(int index) {
-        if (index == loadedFrame && streamId != null) return streamId;
+    private static void prefetchAround(int currentIdx) {
+        if (decoderPool == null || frameCount <= 0) return;
+        for (int offset = 0; offset < MAX_BUFFERED_FRAMES; offset++) {
+            int target = (currentIdx + offset) % frameCount;
+            synchronized (FRAME_BUFFER) {
+                if (FRAME_BUFFER.containsKey(target)) continue;
+            }
+            if (REQUESTED_UP_TO.get() == target) continue;
+            REQUESTED_UP_TO.set(target);
+            final int frameToLoad = target;
+            decoderPool.execute(() -> decodeFrameIntoBuffer(frameToLoad));
+        }
+    }
+
+    private static void decodeFrameIntoBuffer(int index) {
+        synchronized (FRAME_BUFFER) {
+            if (FRAME_BUFFER.containsKey(index)) return;
+        }
         String name = String.format("textures/gui/menu/frames/frame_%03d.%s", index, extension);
         ResourceLocation loc = new ResourceLocation("towerofentropy", name);
         try {
             var opt = Minecraft.getInstance().getResourceManager().getResource(loc);
-            if (opt.isEmpty()) return null;
-            try (var in = opt.get().open(); NativeImage img = NativeImage.read(in)) {
-                if (streamTex == null || streamTex.getPixels() == null
-                        || streamTex.getPixels().getWidth() != img.getWidth()
-                        || streamTex.getPixels().getHeight() != img.getHeight()) {
-                    release();
-                    streamTex = new DynamicTexture(img.getWidth(), img.getHeight(), false);
-                    streamTex.setFilter(false, false); // GL_NEAREST crisp pixel art
-                    streamId = Minecraft.getInstance().getTextureManager().register("toe_menu_video", streamTex);
+            if (opt.isEmpty()) return;
+            BufferedImage bi;
+            try (var in = opt.get().open()) {
+                bi = ImageIO.read(in);
+            }
+            if (bi == null) return;
+            int w = bi.getWidth(), h = bi.getHeight();
+            int[] argb = bi.getRGB(0, 0, w, h, null, 0, w);
+            // Convert ARGB -> ABGR for Minecraft NativeImage.setPixelRGBA
+            for (int i = 0; i < argb.length; i++) {
+                int p = argb[i];
+                argb[i] = 0xFF000000 | ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
+            }
+            synchronized (FRAME_BUFFER) {
+                FRAME_BUFFER.put(index, argb);
+                while (FRAME_BUFFER.size() > MAX_BUFFERED_FRAMES) {
+                    Iterator<Integer> it = FRAME_BUFFER.keySet().iterator();
+                    if (it.hasNext()) {
+                        it.next();
+                        it.remove();
+                    }
                 }
-                streamTex.getPixels().copyFrom(img);
-                streamTex.upload();
-                loadedFrame = index;
-                return streamId;
             }
         } catch (Exception ignored) {
-            return null;
         }
     }
 
-    private static void renderProceduralAtmosphere(GuiGraphics gui, int w, int h, long elapsedMs) {
-        // 1. Subtle campfire warm flicker at bottom-left
-        float flicker = 0.5f + 0.5f * (float) Math.sin(elapsedMs * 0.009);
-        int fx = (int) (w * 0.20f);
-        int fy = (int) (h * 0.83f);
-        int rad = (int) (36 + flicker * 14);
-        int glowAlpha = (int) (26 + flicker * 24);
-        gui.fill(fx - rad, fy - rad / 2, fx + rad, fy + rad / 2, (glowAlpha << 24) | 0xE07A22);
-
-        // 2. Crisp pixel-art rain streaks
-        int drops = 38;
-        int t = (int) (elapsedMs / 28L);
-        for (int i = 0; i < drops; i++) {
-            int rx = (i * 73 + t * 2) % Math.max(1, w);
-            int ry = (i * 41 + t * 9) % Math.max(1, h);
-            gui.fill(rx, ry, rx + 1, ry + 7, 0x389AA8BE);
+    private static ResourceLocation uploadBufferedFrame(int index) {
+        if (index == uploadedFrame && streamId != null) return streamId;
+        int[] pixels;
+        synchronized (FRAME_BUFFER) {
+            pixels = FRAME_BUFFER.get(index);
         }
-
-        // 3. Occasional subtle lightning flash (~every 9s for 140ms)
-        long cycle = elapsedMs % 9200L;
-        if (cycle < 140L) {
-            int flashA = (int) ((1.0f - cycle / 140f) * 42f);
-            gui.fill(0, 0, w, h, (flashA << 24) | 0xD8E2F2);
+        if (pixels == null) {
+            // Keep showing last uploaded frame smoothly while background thread finishes decoding
+            return streamId;
         }
+        if (streamTex == null || streamTex.getPixels() == null
+                || streamTex.getPixels().getWidth() != srcW
+                || streamTex.getPixels().getHeight() != srcH) {
+            if (streamTex != null) streamTex.close();
+            streamTex = new DynamicTexture(srcW, srcH, false);
+            streamTex.setFilter(false, false); // Crisp GL_NEAREST for pixel-art video
+            streamId = Minecraft.getInstance().getTextureManager().register("toe_menu_video", streamTex);
+        }
+        var nativeImg = streamTex.getPixels();
+        if (nativeImg != null && pixels.length == srcW * srcH) {
+            for (int y = 0; y < srcH; y++) {
+                int row = y * srcW;
+                for (int x = 0; x < srcW; x++) {
+                    nativeImg.setPixelRGBA(x, y, pixels[row + x]);
+                }
+            }
+            streamTex.upload();
+            uploadedFrame = index;
+        }
+        return streamId;
     }
 }

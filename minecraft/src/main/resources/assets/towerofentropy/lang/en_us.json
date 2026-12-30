@@ -642,5 +642,16 @@
   "toe.menu.title": "Tower of Entropy",
   "toe.menu.multiplayer_soon": "Mod multiplayer coming soon (server list available)",
   "toe.menu.footer_brand": "Tower of Entropy",
-  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge"
+  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge",
+  "toe.loading.resources": "Loading Tower of Entropy resources...",
+  "toe.loading.world": "Forging the world...",
+  "toe.loading.entering": "Entering the realm...",
+  "toe.loading.saving": "Saving progress...",
+  "toe.loading.connecting": "Connecting to server...",
+  "toe.loading.tip.0": "Tip: Your gear never breaks at 0 durability — repair it on an anvil to restore 100% efficiency.",
+  "toe.loading.tip.1": "Tip: Right-click a crafting orb in your inventory to arm it, then left-click an item to apply.",
+  "toe.loading.tip.2": "Tip: In Entropy Towers, slaying 30, 50, or 75 monsters empowers the Guardian and upgrades the reward chest.",
+  "toe.loading.tip.3": "Tip: Open the Craft tab near a Crafting Table to automatically unlock the 3×3 Quick Craft grid.",
+  "toe.loading.tip.4": "Tip: Affixes marked [Fixo] are protected from Chaos and Annulment Orbs.",
+  "toe.loading.tip.5": "Tip: The Coin Pouch expands from 18 up to 54 slots with ore upgrades while keeping all stored items intact."
 }

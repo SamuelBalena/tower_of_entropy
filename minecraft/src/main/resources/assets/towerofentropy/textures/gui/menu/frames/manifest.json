@@ -1,9 +1,9 @@
-{
-  "frameCount": 0,
-  "fps": 12,
-  "width": 640,
-  "height": 360,
-  "extension": "png",
-  "loopMode": "loop",
-  "recommendedScrimAlpha": 0.42
+﻿{
+    "recommendedScrimAlpha":  0,
+    "frameCount":  240,
+    "loopMode":  "loop",
+    "extension":  "jpg",
+    "fps":  24,
+    "height":  720,
+    "width":  1280
 }

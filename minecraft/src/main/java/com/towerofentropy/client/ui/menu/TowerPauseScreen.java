@@ -84,7 +84,7 @@ public final class TowerPauseScreen extends PauseScreen {
         gui.fill(left, top + panelH - 1, left + panelW, top + panelH, 0xFF857052);
         gui.fill(left, top, left + 1, top + panelH, 0xFF857052);
         gui.fill(left + panelW - 1, top, left + panelW, top + panelH, 0xFF857052);
-        gui.blit(LOGO, left + (panelW - 180) / 2, top + 6, 180, 36, 0, 0, 320, 64, 320, 64);
+        gui.blit(LOGO, left + (panelW - 184) / 2, top + 6, 184, 40, 0, 0, 440, 96, 440, 96);
         for (var r : renderables) r.render(gui, mouseX, mouseY, partialTick);
     }
 }

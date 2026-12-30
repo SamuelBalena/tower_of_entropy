@@ -642,5 +642,16 @@
   "toe.menu.title": "Tower of Entropy",
   "toe.menu.multiplayer_soon": "Multijogador do mod em breve (lista de servidores disponível)",
   "toe.menu.footer_brand": "Tower of Entropy",
-  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge"
+  "toe.menu.footer_credits": "Minecraft 1.20.1 · Forge",
+  "toe.loading.resources": "Carregando recursos do Tower of Entropy...",
+  "toe.loading.world": "Forjando o mundo...",
+  "toe.loading.entering": "Entrando no reino...",
+  "toe.loading.saving": "Salvando progresso...",
+  "toe.loading.connecting": "Conectando ao servidor...",
+  "toe.loading.tip.0": "Dica: Nenhum equipamento seu quebra ao zerar a durabilidade — repare na bigorna para restaurar 100% da força.",
+  "toe.loading.tip.1": "Dica: Clique com o botão direito em uma orbe no inventário para selecioná-la e com o esquerdo no equipamento para aplicar.",
+  "toe.loading.tip.2": "Dica: Nas Torres de Entropia, abater 30, 50 ou 75 monstros fortalece o Guardião e melhora o baú de recompensa.",
+  "toe.loading.tip.3": "Dica: Abra a aba Craft perto de uma Crafting Table para liberar automaticamente a grade 3×3 com Craft Rápido.",
+  "toe.loading.tip.4": "Dica: Afixos marcados como [Fixo] são protegidos contra Orbes do Caos e Orbes de Anulação.",
+  "toe.loading.tip.5": "Dica: A Bolsinha de Moedas expande de 18 até 54 slots ao receber minérios de upgrade, mantendo todos os itens intactos."
 }
