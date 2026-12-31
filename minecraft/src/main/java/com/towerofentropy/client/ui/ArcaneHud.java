@@ -66,7 +66,7 @@ public final class ArcaneHud {
             if (detailedHud && forge.shouldDrawSurvivalElements()) {
                 pose.pushPose();
                 try {
-                    float resourceScale = Math.min(scale, width * .19f / PlayerResources.WIDTH);
+                    float resourceScale = Math.min(scale, width * .25f / PlayerResources.WIDTH);
                     GuiAnchor.BOTTOM_LEFT.place(pose, width, height, PlayerResources.WIDTH, RESOURCES.contentHeight(DATA), resourceScale, margin);
                     RESOURCES.render(art, DATA, MOTION, 1, 1);
                 } finally {

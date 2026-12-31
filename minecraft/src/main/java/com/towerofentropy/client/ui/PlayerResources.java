@@ -1,88 +1,161 @@
 package com.towerofentropy.client.ui;
 
-import static com.towerofentropy.client.ui.ArcaneGraphics.*;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
 import static com.towerofentropy.client.ui.ArcaneTheme.*;
 
 final class PlayerResources {
-    static final int WIDTH = 124;
-    private static final int PRIMARY_HEIGHT = 15;
-    private static final int BAR_X = 16, BAR_WIDTH = WIDTH - BAR_X;
+    static final int WIDTH = 160;
+    static final int HEIGHT = 80;
+
+    private static final ResourceLocation DARK_ANGEL_TEX =
+            new ResourceLocation("towerofentropy", "textures/gui/hud_dark_angel.png");
+    private static final int TEX_W = 2816;
+    private static final int TEX_H = 1408;
+
+    // Bar stack positioned directly inside the dark angel wing cavity (zero spacing, zero outer borders)
+    private static final int BAR_X = 35;
+    private static final int BAR_Y = 34;
+    private static final int BAR_WIDTH = 98;
+    private static final int HEALTH_H = 13;
+    private static final int FOOD_H = 13;
+    private static final int RESOURCE_H = 5;
+    private static final int RESOURCE_WIDTH = Math.round(BAR_WIDTH * 0.75f);
+
+    // Matte dark-fantasy bar palette
+    private static final int TRACK_BG = 0xE6111114;
+    private static final int CRIMSON_TOP = 0xFF9E1F28;
+    private static final int CRIMSON_BOT = 0xFF74141B;
+    private static final int AMBER_TOP = 0xFFB8741E;
+    private static final int AMBER_BOT = 0xFF875112;
+    private static final int MOSS_TOP = 0xFF3E7A38;
+    private static final int MOSS_BOT = 0xFF2B5927;
+    private static final int TEXT_IVORY = 0xFFE6DFD3;
 
     int contentHeight(HudData data) {
-        int height = PRIMARY_HEIGHT + (data.absorption > 0 ? 2 : 0);
-        if (data.showFood) height = 2 * PRIMARY_HEIGHT + 4;
-        if (data.classResource != null || data.showAir) {
-            height = (data.showFood ? 2 : 1) * (PRIMARY_HEIGHT + 4);
-            if (data.classResource != null) height += ClassResource.height();
-            if (data.showAir) height += 8;
-        }
-        return height;
+        return HEIGHT;
     }
 
     void render(ArcaneGraphics art, HudData data, HudMotion motion, float health, float food) {
-        if (health > 0) {
-            var healthArt = art.faded(health);
-            ArcaneGraphics.ironIconFrame(art.gui, 0, 1, 13, health);
-            art.gui.setColor(1, 1, 1, health);
-            boolean critical = data.health > 0 && data.healthFraction() <= CRITICAL_THRESHOLD;
-            ArcaneSkin.Sprite.STAT_HEALTH.draw(art.gui, 2, 3, 9, 9);
-            int hDark = data.healthColor == RUBY ? HEALTH_DARK : ((0xFF << 24) | (((data.healthColor >> 16 & 255) * 3 / 4) << 16) | (((data.healthColor >> 8 & 255) * 3 / 4) << 8) | ((data.healthColor & 255) * 3 / 4));
-            int hBright = data.healthColor == RUBY ? HEALTH_BRIGHT : (0xFF << 24) | (data.healthColor & 0xFFFFFF);
-            healthArt.forgedBar(BAR_X, 0, BAR_WIDTH, PRIMARY_HEIGHT, data.healthFraction(), motion.trail(), hDark, hBright);
+        var gui = art.gui;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        gui.setColor(1f, 1f, 1f, 1f);
+
+        // Draw the 4 pixel-art frame slices of hud_dark_angel.png (angel + top wing arch + right wingtip + lower robe)
+        // leaving the inner bar cavity (35,34)..(133,66) clean so static mockup bars never bleed through.
+        int uLeft = 616;
+        int uRight = 2340;
+        int vTop = 596;
+        int vBot = 1164;
+        // Left angel body
+        gui.blit(DARK_ANGEL_TEX, 0, 0, BAR_X, HEIGHT, 0, 0, uLeft, TEX_H, TEX_W, TEX_H);
+        // Top wing arch
+        gui.blit(DARK_ANGEL_TEX, BAR_X, 0, BAR_WIDTH, BAR_Y, uLeft, 0, uRight - uLeft, vTop, TEX_W, TEX_H);
+        // Right wingtip
+        gui.blit(DARK_ANGEL_TEX, BAR_X + BAR_WIDTH, 0, WIDTH - (BAR_X + BAR_WIDTH), HEIGHT, uRight, 0, TEX_W - uRight, TEX_H, TEX_W, TEX_H);
+        // Bottom robe shadow
+        gui.blit(DARK_ANGEL_TEX, BAR_X, 66, BAR_WIDTH, HEIGHT - 66, uLeft, vBot, uRight - uLeft, TEX_H - vBot, TEX_W, TEX_H);
+
+        int y = BAR_Y;
+
+        // Bar 1: Health (matte crimson, full width, centered "20 / 20")
+        if (health > 0f) {
+            int topCol = data.healthColor == RUBY ? CRIMSON_TOP : (0xFF << 24) | (data.healthColor & 0xFFFFFF);
+            int botCol = data.healthColor == RUBY ? CRIMSON_BOT : darken(data.healthColor);
+            drawSeamlessBar(gui, BAR_X, y, BAR_WIDTH, HEALTH_H, data.healthFraction(), motion.trail(), topCol, botCol, health);
+
             if (ClientRpg.amount("shield") > 0) {
-                healthArt.fillMeter(BAR_X + 2, 2, BAR_WIDTH - 4, 2,
-                        HudData.fraction(ClientRpg.amount("shield"), ClientRpg.amount("shieldMax")), 0xCEDBF6);
+                float sf = HudData.fraction(ClientRpg.amount("shield"), ClientRpg.amount("shieldMax"));
+                int sw = Math.round(BAR_WIDTH * sf);
+                if (sw > 0) gui.fill(BAR_X, y, BAR_X + sw, y + 2, alpha(0xFFCEDBF6, health));
             }
             if (data.absorption > 0) {
-                healthArt.fillMeter(BAR_X + 2, PRIMARY_HEIGHT, BAR_WIDTH - 4, 2,
-                        HudData.fraction(data.absorption, data.maxHealth), ABSORPTION);
+                float af = HudData.fraction(data.absorption, data.maxHealth);
+                int aw = Math.round(BAR_WIDTH * af);
+                if (aw > 0) gui.fill(BAR_X, y + HEALTH_H - 2, BAR_X + aw, y + HEALTH_H, alpha(ABSORPTION, health));
             } else {
+                boolean critical = data.health > 0 && data.healthFraction() <= CRITICAL_THRESHOLD;
                 int glow = critical ? motion.criticalGlow() : Math.round(motion.recovery() * 115);
-                if (glow > 0) art.gui.fill(BAR_X + 2, PRIMARY_HEIGHT - 1, WIDTH - 2, PRIMARY_HEIGHT, Math.round(glow * health) << 24 | (SILVER_ACCENT & 0xFFFFFF));
+                if (glow > 0) {
+                    gui.fill(BAR_X, y + HEALTH_H - 1, BAR_X + BAR_WIDTH, y + HEALTH_H,
+                            Math.round(glow * health) << 24 | (SILVER_ACCENT & 0xFFFFFF));
+                }
             }
             if (HudConfig.NUMBERS.get()) {
                 String hp = AttributeDisplay.integer(data.health);
                 String maxHp = AttributeDisplay.integer(Math.max(1f, data.maxHealth));
-                drawBarValue(art, hp + " / " + maxHp, BAR_X + BAR_WIDTH / 2f, 4.5f, 0.8f, IVORY, health);
+                drawBarValue(art, hp + " / " + maxHp, BAR_X + BAR_WIDTH / 2f, y + 3.2f, 0.78f, TEXT_IVORY, health);
             }
-            art.gui.setColor(1, 1, 1, 1);
         }
-        int next = PRIMARY_HEIGHT + 4;
-        if (data.showFood) {
-            if (food > 0) {
-                ArcaneGraphics.ironIconFrame(art.gui, 0, next + 1, 13, food);
-                art.gui.setColor(1, 1, 1, food);
-                ArcaneSkin.Sprite.HUNGER.draw(art.gui, 2, next + 3, 9, 9);
-                art.faded(food).forgedBar(BAR_X, next, BAR_WIDTH, PRIMARY_HEIGHT, HudData.fraction(data.food, 20), 0, HUNGER_DARK, HUNGER_BRIGHT);
-                if (HudConfig.NUMBERS.get()) {
-                    drawBarValue(art, data.food + " / 20", BAR_X + BAR_WIDTH / 2f, next + 4.5f, 0.8f, IVORY, food);
-                }
-                art.gui.setColor(1, 1, 1, 1);
+        y += HEALTH_H;
+
+        // Bar 2: Hunger (amber/ochre, full width, glued directly below health, centered "12 / 20")
+        if (data.showFood && food > 0f) {
+            drawSeamlessBar(gui, BAR_X, y, BAR_WIDTH, FOOD_H, HudData.fraction(data.food, 20), 0f, AMBER_TOP, AMBER_BOT, food);
+            if (HudConfig.NUMBERS.get()) {
+                drawBarValue(art, data.food + " / 20", BAR_X + BAR_WIDTH / 2f, y + 3.2f, 0.78f, TEXT_IVORY, food);
             }
-            next += PRIMARY_HEIGHT + 4;
+            y += FOOD_H;
         }
+
+        // Bar 3: Stamina / Mana / Fury (moss green, slender ~1/3 height, 75% width, glued directly below hunger)
         if (data.classResource != null) {
-            data.classResource.draw(art, BAR_X, next, BAR_WIDTH);
-            next += ClassResource.height();
+            float frac = HudData.fraction(data.classResource.current(), data.classResource.capacity());
+            drawSeamlessBar(gui, BAR_X, y, RESOURCE_WIDTH, RESOURCE_H, frac, 0f, MOSS_TOP, MOSS_BOT, 1f);
+            if (HudConfig.NUMBERS.get()) {
+                int cur = Math.round(Math.max(0f, data.classResource.current()));
+                int max = Math.max(1, Math.round(data.classResource.capacity()));
+                drawBarValue(art, cur + " / " + max, BAR_X + RESOURCE_WIDTH / 2f, y + 0.6f, 0.50f, TEXT_IVORY, 0.92f);
+            }
+            y += RESOURCE_H;
         }
+
+        // Underwater air indicator (thin seamless strip below resource bar when submerged)
         if (data.showAir) {
-            ArcaneGraphics.ironIconFrame(art.gui, 0, next, 11, 1f);
-            art.icon(BREATH, 1, next + 1, AIR);
-            art.bar(BAR_X, next, BAR_WIDTH, HudData.fraction(data.air, data.maxAir), 0, AIR);
+            drawSeamlessBar(gui, BAR_X, y + 1, RESOURCE_WIDTH, 3, HudData.fraction(data.air, data.maxAir), 0f,
+                    0xFF6BA8D6, 0xFF42739A, 1f);
         }
+
+        gui.setColor(1f, 1f, 1f, 1f);
+    }
+
+    private static void drawSeamlessBar(net.minecraft.client.gui.GuiGraphics gui, int x, int y, int w, int h,
+                                        float fraction, float trail, int topColor, int botColor, float opacity) {
+        gui.fill(x, y, x + w, y + h, alpha(TRACK_BG, opacity));
+        if (trail > fraction) {
+            int tw = Math.round(w * Math.min(1f, Math.max(0f, trail)));
+            if (tw > 0) gui.fill(x, y, x + tw, y + h, alpha(SILVER_ACCENT, opacity * 0.55f));
+        }
+        int filled = Math.round(w * Math.min(1f, Math.max(0f, fraction)));
+        if (filled > 0) {
+            gui.fillGradient(x, y, x + filled, y + h, alpha(topColor, opacity), alpha(botColor, opacity));
+            if (h >= 6) {
+                gui.fill(x, y, x + filled, y + 1, alpha(0x28FFFFFF, opacity));
+            }
+        }
+    }
+
+    private static int darken(int rgb) {
+        int r = ((rgb >> 16) & 255) * 3 / 4;
+        int g = ((rgb >> 8) & 255) * 3 / 4;
+        int b = (rgb & 255) * 3 / 4;
+        return (0xFF << 24) | (r << 16) | (g << 8) | b;
     }
 
     static void drawBarValue(ArcaneGraphics art, String text, float centerX, float y, float scale, int rgb, float opacity) {
         int alpha = Math.round(255 * Math.min(1f, Math.max(0f, opacity)));
         if (alpha < 8) return;
         var font = ArcaneFont.get();
-        var comp = net.minecraft.network.chat.Component.literal(text);
+        var comp = Component.literal(text);
         var pose = art.gui.pose();
         pose.pushPose();
         try {
             pose.translate(centerX, y, 0);
             pose.scale(scale, scale, 1);
-            font.drawOutlined(art.gui, comp, -font.width(comp) / 2f, 0, alpha << 24 | (rgb & 0xFFFFFF), 0.6f);
+            art.gui.drawString(font, comp, Math.round(-font.width(comp) / 2f), 0, alpha << 24 | (rgb & 0xFFFFFF), false);
         } finally {
             pose.popPose();
         }
