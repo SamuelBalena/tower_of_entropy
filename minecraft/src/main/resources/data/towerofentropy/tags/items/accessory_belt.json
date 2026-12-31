@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "towerofentropy:leather_belt",
+    "towerofentropy:iron_belt"
+  ]
 }

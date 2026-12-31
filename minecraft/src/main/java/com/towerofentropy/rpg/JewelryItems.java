@@ -29,6 +29,9 @@ public final class JewelryItems {
     public static final RegistryObject<Item> EMERALD_AMULET = amulet("emerald_amulet", JewelryRules.Tier.EMERALD);
     public static final RegistryObject<Item> DIAMOND_AMULET = amulet("diamond_amulet", JewelryRules.Tier.DIAMOND);
 
+    public static final RegistryObject<Item> LEATHER_BELT = ITEMS.register("leather_belt", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> IRON_BELT = ITEMS.register("iron_belt", () -> new Item(new Item.Properties().stacksTo(1)));
+
     private JewelryItems() {}
 
     public static void register(IEventBus bus) {

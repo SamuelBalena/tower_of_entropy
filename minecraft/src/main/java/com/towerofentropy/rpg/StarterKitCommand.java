@@ -36,8 +36,14 @@ public final class StarterKitCommand {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("toe").then(Commands.literal("kit")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.hasPermission(2) || source.getServer().isSingleplayer())
                 .then(Commands.literal("starter")
+                        .executes(ctx -> {
+                            var player = ctx.getSource().getPlayerOrException();
+                            var role = RpgData.role(RpgData.data(player));
+                            String cls = role != null ? role.name().toLowerCase(Locale.ROOT) : "warrior";
+                            return giveStarterKit(player, cls);
+                        })
                         .then(Commands.argument("class", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(List.of("warrior", "archer", "mage"), b))
                                 .executes(ctx -> giveStarterKit(
@@ -45,7 +51,7 @@ public final class StarterKitCommand {
                                         StringArgumentType.getString(ctx, "class")))))));
 
         event.getDispatcher().register(Commands.literal("toe").then(Commands.literal("class")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.hasPermission(2) || source.getServer().isSingleplayer())
                 .then(Commands.argument("class", StringArgumentType.word())
                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(List.of("warrior", "archer", "mage"), b))
                         .executes(ctx -> switchClass(
@@ -140,9 +146,13 @@ public final class StarterKitCommand {
             }
         }
 
-        // Common utility items
+        // Common utility items + Accessories (2 Rings, 1 Amulet with +FOR/+DES/+INT, 1 Belt)
         kit.add(new ItemStack(Items.LANTERN, 1));
         kit.add(new ItemStack(CoinPouchItem.ITEM.get(), 1));
+        kit.add(starterJewelry(JewelryItems.IRON_RING.get(), "redstone", 20));
+        kit.add(starterJewelry(JewelryItems.IRON_RING.get(), "emerald", 20));
+        kit.add(starterJewelry(JewelryItems.IRON_AMULET.get(), "pure", 30));
+        kit.add(cleanGear(JewelryItems.LEATHER_BELT.get()));
 
         // 20 of each of the 21 crafting orbs
         for (var type : GearOrbsRules.OrbType.values()) {
@@ -176,6 +186,15 @@ public final class StarterKitCommand {
      * Creates a clean Common (0-affix) item ready for crafting orbs (Transmutation/Alchemy)
      * and marked with CURRENT_VERSION so GearRolls.migrate does not auto-roll random rarity on it.
      */
+    private static ItemStack starterJewelry(Item item, String core, int iLvl) {
+        ItemStack stack = cleanGear(item);
+        CompoundTag gear = stack.getOrCreateTag().getCompound(GearRolls.KEY);
+        gear.putString("Core", core);
+        gear.putInt("ItemLevel", iLvl);
+        stack.getOrCreateTag().put(GearRolls.KEY, gear);
+        return stack;
+    }
+
     private static ItemStack cleanGear(Item item) {
         ItemStack stack = new ItemStack(item, 1);
         if (GearRolls.eligible(stack)) {
