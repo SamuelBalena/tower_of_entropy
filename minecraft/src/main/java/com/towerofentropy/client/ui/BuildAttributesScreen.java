@@ -7,12 +7,12 @@ import com.towerofentropy.rpg.PassiveTreeRules;
 import com.towerofentropy.rpg.RpgData;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,9 +20,11 @@ import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * PoE-style circular Passive Skill Tree screen with PNG circular node frames,
- * 8-bit category icon sprites, solid continuous connection lines, batch draft (Confirm/Cancel),
- * BFS refund, and full zoom (scroll + Ctrl+Up/Down + +/-).
+ * Clean, minimalist Dark Fantasy Passive Skill Tree screen:
+ * - Full-canvas circular PNG nodes + centered 8-bit category icons
+ * - Direct left-click allocation (no draft buttons, no free UI refund)
+ * - Smart accent/synonym-aware search bar with pulsing highlight & safe keyboard handling
+ * - Zoom via mouse wheel, Ctrl+Up/Down, and discrete +/- buttons
  */
 final class BuildAttributesScreen extends Screen {
     private static final ResourceLocation NODE_SMALL = tex("node_small.png");
@@ -49,8 +51,10 @@ final class BuildAttributesScreen extends Screen {
     private boolean dragging;
     private double dragMoved;
 
-    private final List<String> draft = new ArrayList<>();
-    private Button confirmBtn, cancelBtn;
+    private EditBox searchBox;
+    private Button clearSearchBtn;
+    private String flashNodeId;
+    private long flashUntilMs;
 
     BuildAttributesScreen(Screen parent) {
         super(Component.translatable("toe.rpg.attributes"));
@@ -64,20 +68,25 @@ final class BuildAttributesScreen extends Screen {
         left = (width - panelW) / 2;
         top = Math.max(CharacterTabs.BAR_HEIGHT + 8, (height - panelH) / 2 + 6);
 
-        confirmBtn = addStyledButton(left + panelW - 234, top + 6, 72, 16, "Confirmar", () -> {
-            if (!draft.isEmpty()) {
-                PassiveTreeNetwork.allocateBatch(draft);
-                draft.clear();
-            }
-        });
-        cancelBtn = addStyledButton(left + panelW - 158, top + 6, 66, 16, "Cancelar", draft::clear);
-        addStyledButton(left + panelW - 88, top + 6, 80, 16, "Reembolsar", () -> {
-            draft.clear();
-            PassiveTreeNetwork.refundAll();
+        // Compact dark-fantasy smart search box in top-right corner
+        int sbW = 112;
+        int sbX = left + panelW - sbW - 22;
+        int sbY = top + 7;
+        searchBox = new EditBox(ArcaneFont.get(), sbX, sbY, sbW, 14, Component.literal("Buscar..."));
+        searchBox.setMaxLength(48);
+        searchBox.setBordered(false);
+        searchBox.setTextColor(0xFFE6D5B8);
+        searchBox.setHint(Component.literal("Buscar...").withStyle(s -> s.withColor(0xFF706B62)));
+        addRenderableWidget(searchBox);
+
+        clearSearchBtn = addStyledButton(sbX + sbW + 2, sbY - 1, 14, 15, "×", () -> {
+            searchBox.setValue("");
+            searchBox.setFocused(false);
         });
 
-        addStyledButton(left + panelW - 44, top + panelH - 22, 16, 16, "+", () -> adjustZoom(1.18));
-        addStyledButton(left + panelW - 24, top + panelH - 22, 16, 16, "-", () -> adjustZoom(0.84));
+        // Discrete +/- zoom buttons in bottom-right corner
+        addStyledButton(left + panelW - 42, top + panelH - 22, 16, 16, "+", () -> adjustZoom(1.18));
+        addStyledButton(left + panelW - 22, top + panelH - 22, 16, 16, "-", () -> adjustZoom(0.84));
     }
 
     private Button addStyledButton(int x, int y, int w, int h, String label, Runnable action) {
@@ -108,6 +117,7 @@ final class BuildAttributesScreen extends Screen {
         renderBackground(gui);
         CharacterTabs.renderBar(gui, this, CharacterTabs.Tab.ATTRIBUTES, left, top, panelW, mouseX, mouseY);
 
+        // Outer frame
         gui.fill(left, top, left + panelW, top + panelH, 0xF2100F12);
         gui.fill(left, top, left + panelW, top + 1, 0xFF635849);
         gui.fill(left, top + panelH - 1, left + panelW, top + panelH, 0xFF635849);
@@ -117,28 +127,20 @@ final class BuildAttributesScreen extends Screen {
         var data = playerRpg();
         var graph = PassiveTreeData.graph();
         var allocated = PassiveTreeData.allocated(data);
-        draft.removeIf(allocated::contains);
-
-        Set<String> effective = new LinkedHashSet<>(allocated);
-        effective.addAll(draft);
-
         var role = RpgData.role(data);
         String startId = PassiveTreeRules.startNodeId(role == null ? "" : role.name(), graph);
         int freePts = PassiveTreeRules.availablePoints(RpgData.level(data), allocated.size());
-        int remainingAfterDraft = Math.max(0, freePts - draft.size());
 
-        if (confirmBtn != null) confirmBtn.active = !draft.isEmpty();
-        if (cancelBtn != null) cancelBtn.active = !draft.isEmpty();
+        String query = searchBox != null ? searchBox.getValue().trim() : "";
+        boolean searching = !query.isEmpty();
+        if (clearSearchBtn != null) clearSearchBtn.visible = searching;
 
-        String hdr = "Árvore de Passivas  |  Pontos: " + remainingAfterDraft
-                + (draft.isEmpty() ? "" : " (+" + draft.size() + " pendentes)");
-        gui.drawString(ArcaneFont.get(), hdr, left + 10, top + 10, 0xFFD8D0C5, false);
-
-        int viewX = left + 4, viewY = top + 26, viewW = panelW - 8, viewH = panelH - 46;
+        // Expanded full-interior canvas
+        int viewX = left + 4, viewY = top + 4, viewW = panelW - 8, viewH = panelH - 8;
         gui.enableScissor(viewX, viewY, viewX + viewW, viewY + viewH);
         gui.fill(viewX, viewY, viewX + viewW, viewY + viewH, 0xFF080A0F);
 
-        // Subtle dark galaxy nebula & constellation backdrop (matches ref_passive_tree.png)
+        // Subtle dark galaxy nebula & constellation backdrop
         gui.fill(viewX + viewW / 6, viewY + viewH / 6, viewX + viewW * 5 / 6, viewY + viewH * 5 / 6, 0x22101A28);
         for (int i = 0; i < 42; i++) {
             int sx = viewX + ((i * 97 + 19) % Math.max(1, viewW));
@@ -148,10 +150,10 @@ final class BuildAttributesScreen extends Screen {
 
         double cx = viewX + viewW / 2.0;
         double cy = viewY + viewH / 2.0;
-        float pulse = 0.72f + 0.28f * Mth.sin((System.currentTimeMillis() % 1400L) / 1400.0f * Mth.TWO_PI);
-        int draftLineCol = ((int) (pulse * 255) << 24) | 0xDFB864;
+        long now = System.currentTimeMillis();
+        float pulse = 0.55f + 0.45f * Mth.sin((now % 900L) / 900.0f * Mth.TWO_PI);
 
-        // 1. Solid continuous connection lines (aged iron locked, muted antique gold allocated)
+        // 1. Solid continuous connection lines
         Set<String> drawnEdges = new HashSet<>();
         for (var node : graph.values()) {
             int x1 = (int) Math.round(cx + (node.x() - camX) * zoom);
@@ -164,99 +166,107 @@ final class BuildAttributesScreen extends Screen {
                 int x2 = (int) Math.round(cx + (nb.x() - camX) * zoom);
                 int y2 = (int) Math.round(cy + (nb.y() - camY) * zoom);
                 boolean bothAlloc = allocated.contains(node.id()) && allocated.contains(nbId);
-                boolean inDraft = effective.contains(node.id()) && effective.contains(nbId) && !bothAlloc;
-                int lineColor = bothAlloc ? 0xFFC29E56 : inDraft ? draftLineCol : 0xFF2C2925;
-                int thickness = (bothAlloc || inDraft) ? 2 : 1;
-                drawSolidLine(gui, x1, y1, x2, y2, lineColor, thickness);
+                int lineColor = bothAlloc ? (searching ? 0x88C29E56 : 0xFFC29E56) : 0xFF2C2925;
+                drawSolidLine(gui, x1, y1, x2, y2, lineColor, bothAlloc ? 2 : 1);
             }
         }
 
-        // 2. Circular PNG nodes + 8-bit category icons
+        // 2. Circular PNG nodes + centered 8-bit icons + search pulse
         PassiveTreeRules.Node hovered = null;
         RenderSystem.enableBlend();
         for (var node : graph.values()) {
-            int sx = (int) Math.round(cx + (node.x() - camX) * zoom);
-            int sy = (int) Math.round(cy + (node.y() - camY) * zoom);
+            float sx = (float) (cx + (node.x() - camX) * zoom);
+            float sy = (float) (cy + (node.y() - camY) * zoom);
             boolean isKeystone = "keystone".equalsIgnoreCase(node.type()) || "chave".equalsIgnoreCase(node.type());
             boolean isNotable = "notavel".equalsIgnoreCase(node.type()) || "notável".equalsIgnoreCase(node.type());
             int texSize = isKeystone ? 40 : isNotable ? 30 : 20;
-            int drawSize = Math.max(8, (int) Math.round(texSize * Math.max(0.55, zoom * 1.15)));
-            int half = drawSize / 2;
+            float drawSize = Math.max(8f, (float) (texSize * Math.max(0.55, zoom * 1.15)));
+            float half = drawSize / 2.0f;
             if (sx + half < viewX || sx - half > viewX + viewW || sy + half < viewY || sy - half > viewY + viewH) continue;
 
             boolean isAlloc = allocated.contains(node.id());
-            boolean isDraft = draft.contains(node.id());
-            boolean isAvail = !effective.contains(node.id())
-                    && PassiveTreeRules.canAllocate(graph, effective, startId, node.id(), remainingAfterDraft);
+            boolean isAvail = !isAlloc && PassiveTreeRules.canAllocate(graph, allocated, startId, node.id(), freePts);
+            boolean isMatch = searching && PassiveTreeRules.matchesSearch(node, query);
+            boolean isFlashing = node.id().equals(flashNodeId) && now < flashUntilMs;
+            float dim = (searching && !isMatch) ? 0.52f : 1.0f;
 
-            // Matte dark-fantasy palette: aged iron locked, antique silver available, muted aged gold allocated
-            if (isAlloc) {
-                RenderSystem.setShaderColor(0.82f, 0.68f, 0.42f, 1.0f);
-            } else if (isDraft) {
-                RenderSystem.setShaderColor(0.92f, 0.76f * pulse + 0.14f, 0.44f, 1.0f);
+            // Pulsing outer search ring for matching nodes
+            if (isMatch) {
+                float ringSize = drawSize + 6.0f + pulse * 4.0f;
+                RenderSystem.setShaderColor(0.95f, 0.85f, 0.55f, 0.45f + 0.50f * pulse);
+                blitCentered(gui, NODE_KEYSTONE, sx, sy, ringSize, 40);
+            }
+
+            if (isFlashing) {
+                RenderSystem.setShaderColor(0.75f, 0.28f, 0.26f, 1.0f);
+            } else if (isAlloc) {
+                RenderSystem.setShaderColor(0.82f * dim, 0.68f * dim, 0.42f * dim, 1.0f);
             } else if (isAvail) {
-                RenderSystem.setShaderColor(0.62f, 0.68f, 0.74f, 1.0f);
+                RenderSystem.setShaderColor(0.62f * dim, 0.68f * dim, 0.74f * dim, 1.0f);
             } else {
-                RenderSystem.setShaderColor(0.28f, 0.26f, 0.24f, 0.94f);
+                RenderSystem.setShaderColor(0.28f * dim, 0.26f * dim, 0.24f * dim, 0.94f);
             }
 
             ResourceLocation frameTex = isKeystone ? NODE_KEYSTONE : isNotable ? NODE_NOTABLE : NODE_SMALL;
-            gui.blit(frameTex, sx - half, sy - half, drawSize, drawSize, 0, 0, texSize, texSize, texSize, texSize);
+            blitCentered(gui, frameTex, sx, sy, drawSize, texSize);
 
-            // 8-bit icon inside the circle
-            int iconSize = Math.max(6, (int) Math.round(drawSize * 0.56));
-            int iHalf = iconSize / 2;
-            if (isAlloc || isDraft) {
+            // Centered 8-bit icon inside the circle (exact PoseStack float centering, zero flip)
+            float iconSize = Math.max(6f, drawSize * 0.56f);
+            if (isMatch) {
                 RenderSystem.setShaderColor(1.0f, 0.96f, 0.86f, 1.0f);
+            } else if (isAlloc) {
+                RenderSystem.setShaderColor(1.0f * dim, 0.96f * dim, 0.86f * dim, 1.0f);
             } else if (isAvail) {
-                RenderSystem.setShaderColor(0.82f, 0.88f, 0.96f, 1.0f);
+                RenderSystem.setShaderColor(0.82f * dim, 0.88f * dim, 0.96f * dim, 1.0f);
             } else {
-                RenderSystem.setShaderColor(0.42f, 0.41f, 0.45f, 0.85f);
+                RenderSystem.setShaderColor(0.42f * dim, 0.41f * dim, 0.45f * dim, 0.85f);
             }
-            gui.blit(iconFor(node), sx - iHalf, sy - iHalf, iconSize, iconSize, 0, 0, 16, 16, 16, 16);
+            blitCentered(gui, iconFor(node), sx, sy, iconSize, 16);
 
             if (mouseX >= viewX && mouseX <= viewX + viewW && mouseY >= viewY && mouseY <= viewY + viewH
-                    && Math.hypot(mouseX - sx, mouseY - sy) <= half + 2) {
+                    && Math.hypot(mouseX - sx, mouseY - sy) <= half + 2.0) {
                 hovered = node;
             }
         }
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-
-        // Class sector labels rendered ABOVE lines & nodes in empty breathing gaps (matches reference Z-order)
-        drawWorldLabel(gui, cx, cy, 0, -235, "Guerreiro", 0xFFD8CCB8);
-        drawWorldLabel(gui, cx, cy, -210, 125, "Arqueiro", 0xFFD8CCB8);
-        drawWorldLabel(gui, cx, cy, 210, 125, "Mago", 0xFFD8CCB8);
         gui.disableScissor();
 
-        // Bottom live stat summary bar (matches ref_passive_tree.png)
-        var sum = PassiveTreeRules.aggregate(graph, effective);
-        String summary = String.format("+%d FOR  |  +%d DES  |  +%d INT  |  +%d%% Dano  |  +%d%% Vida",
-                sum.str(), sum.dex(), sum.intel(), Math.round(sum.damageInc() * 100), Math.round(sum.hpPct() * 100));
-        gui.fill(left + 4, top + panelH - 18, left + panelW - 50, top + panelH - 4, 0xCC141317);
-        ArcaneSkin.centerText(gui, ArcaneFont.get(), Component.literal(summary),
-                left + (panelW - 46) / 2, top + panelH - 15, 0xFFD0C5B2);
+        // Dark-fantasy backdrop behind search box
+        if (searchBox != null) {
+            int bx = searchBox.getX() - 4;
+            int by = searchBox.getY() - 2;
+            int bw = searchBox.getWidth() + 6;
+            int bh = searchBox.getHeight() + 3;
+            gui.fill(bx, by, bx + bw, by + bh, 0xE6141317);
+            int borderCol = searchBox.isFocused() ? 0xFFA88E58 : 0xFF4A453D;
+            gui.fill(bx, by, bx + bw, by + 1, borderCol);
+            gui.fill(bx, by + bh - 1, bx + bw, by + bh, borderCol);
+            gui.fill(bx, by, bx + 1, by + bh, borderCol);
+            gui.fill(bx + bw - 1, by, bx + bw, by + bh, borderCol);
+        }
 
         super.render(gui, mouseX, mouseY, partialTick);
 
         if (hovered != null) {
             List<Component> tip = new ArrayList<>();
             tip.add(Component.literal(hovered.name()).withStyle(s -> s.withColor(0xFFE6D5B8)));
-            tip.add(Component.literal("Tipo: " + hovered.type() + "  |  Custo: " + hovered.cost() + " pt")
+            tip.add(Component.literal("Tipo: " + hovered.type() + "  |  Custo: " + hovered.cost() + " pt  |  Disponíveis: " + freePts)
                     .withStyle(s -> s.withColor(0xFF9A958C)));
             if (!hovered.effectText().isEmpty()) {
                 tip.add(Component.literal(hovered.effectText()).withStyle(s -> s.withColor(0xFFA8D8A8)));
-            }
-            if (draft.contains(hovered.id())) {
-                tip.add(Component.literal("[Pré-selecionado — clique em Confirmar]").withStyle(s -> s.withColor(0xFFF0C86E)));
             }
             gui.renderComponentTooltip(ArcaneFont.get(), tip, mouseX, mouseY);
         }
     }
 
-    private void drawWorldLabel(GuiGraphics gui, double cx, double cy, double wx, double wy, String text, int color) {
-        int sx = (int) Math.round(cx + (wx - camX) * zoom);
-        int sy = (int) Math.round(cy + (wy - camY) * zoom);
-        ArcaneSkin.centerText(gui, ArcaneFont.get(), Component.literal(text), sx, sy, color);
+    private static void blitCentered(GuiGraphics gui, ResourceLocation texture, float cx, float cy, float size, int texSize) {
+        var pose = gui.pose();
+        pose.pushPose();
+        pose.translate(cx - size / 2.0f, cy - size / 2.0f, 0.0f);
+        float scale = size / (float) texSize;
+        pose.scale(scale, scale, 1.0f);
+        gui.blit(texture, 0, 0, 0, 0, texSize, texSize, texSize, texSize);
+        pose.popPose();
     }
 
     private static ResourceLocation iconFor(PassiveTreeRules.Node node) {
@@ -284,6 +294,18 @@ final class BuildAttributesScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchBox != null && searchBox.isFocused()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                if (!searchBox.getValue().isEmpty()) {
+                    searchBox.setValue("");
+                }
+                searchBox.setFocused(false);
+                return true;
+            }
+            if (searchBox.keyPressed(keyCode, scanCode, modifiers)) return true;
+            // Consume letter keys (e.g. 'E') while typing so inventory/screen does not close
+            if (keyCode >= GLFW.GLFW_KEY_A && keyCode <= GLFW.GLFW_KEY_Z) return true;
+        }
         if (hasControlDown()) {
             if (keyCode == GLFW.GLFW_KEY_UP) { adjustZoom(1.18); return true; }
             if (keyCode == GLFW.GLFW_KEY_DOWN) { adjustZoom(0.84); return true; }
@@ -301,6 +323,7 @@ final class BuildAttributesScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (CharacterTabs.handleClick(this, CharacterTabs.Tab.ATTRIBUTES, left, top, panelW, mouseX, mouseY, button)) return true;
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        if (searchBox != null) searchBox.setFocused(false);
         dragging = true;
         dragMoved = 0.0;
         return true;
@@ -319,8 +342,8 @@ final class BuildAttributesScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (dragging && dragMoved < 5.0) {
-            int viewX = left + 4, viewY = top + 26, viewW = panelW - 8, viewH = panelH - 30;
+        if (dragging && dragMoved < 5.0 && button == 0) {
+            int viewX = left + 4, viewY = top + 4, viewW = panelW - 8, viewH = panelH - 8;
             double cx = viewX + viewW / 2.0, cy = viewY + viewH / 2.0;
             var data = playerRpg();
             var graph = PassiveTreeData.graph();
@@ -330,23 +353,14 @@ final class BuildAttributesScreen extends Screen {
             int freePts = PassiveTreeRules.availablePoints(RpgData.level(data), allocated.size());
 
             for (var node : graph.values()) {
-                int sx = (int) Math.round(cx + (node.x() - camX) * zoom);
-                int sy = (int) Math.round(cy + (node.y() - camY) * zoom);
+                double sx = cx + (node.x() - camX) * zoom;
+                double sy = cy + (node.y() - camY) * zoom;
                 if (Math.hypot(mouseX - sx, mouseY - sy) <= 14.0) {
-                    if (button == 0) {
-                        Set<String> eff = new LinkedHashSet<>(allocated);
-                        eff.addAll(draft);
-                        int rem = Math.max(0, freePts - draft.size());
-                        if (PassiveTreeRules.canAllocate(graph, eff, startId, node.id(), rem)) {
-                            draft.add(node.id());
-                        }
-                    } else if (button == 1) {
-                        int idx = draft.indexOf(node.id());
-                        if (idx >= 0) {
-                            draft.subList(idx, draft.size()).clear();
-                        } else if (allocated.contains(node.id())) {
-                            PassiveTreeNetwork.refund(node.id());
-                        }
+                    if (PassiveTreeRules.canAllocate(graph, allocated, startId, node.id(), freePts)) {
+                        PassiveTreeNetwork.allocate(node.id());
+                    } else if (!allocated.contains(node.id()) && freePts <= 0) {
+                        flashNodeId = node.id();
+                        flashUntilMs = System.currentTimeMillis() + 450L;
                     }
                     break;
                 }

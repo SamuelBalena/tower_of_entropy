@@ -1,7 +1,9 @@
 import com.towerofentropy.rpg.PassiveTreeRules;
 import com.towerofentropy.rpg.PassiveTreeRules.Node;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.imageio.ImageIO;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -73,8 +75,37 @@ public final class PassiveTreeTest {
 
         String screenSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/client/ui/BuildAttributesScreen.java"));
         check(screenSrc.contains("GLFW_KEY_UP") && screenSrc.contains("GLFW_KEY_DOWN"), "Screen supports Ctrl+Up/Down zoom");
-        check(screenSrc.contains("Confirmar") && screenSrc.contains("Cancelar"), "Screen has Confirmar/Cancelar batch buttons");
+        check(screenSrc.contains("Buscar...") && screenSrc.contains("matchesSearch"), "Screen has smart search bar");
+        check(!screenSrc.contains("\"Confirmar\"") && !screenSrc.contains("\"Reembolsar\""), "Removed Confirmar/Reembolsar from UI");
         check(screenSrc.contains("node_small.png") && screenSrc.contains("icon_skull.png"), "Screen uses circular PNG nodes and 8-bit icons");
+
+        // 5b. Smart search (accent-insensitive, case-insensitive, synonyms)
+        Node poisonNode = new Node("N1", "Lâmina Tóxica", "+12% Dano de Veneno", "arqueiro", "", "", "notavel", 1, 0, 0, List.of());
+        Node critNode = new Node("N2", "Olho Crítico", "+8% Chance Crítica", "arqueiro", "", "", "menor", 1, 0, 0, List.of());
+        check(PassiveTreeRules.matchesSearch(poisonNode, "veneno"), "Search matches veneno");
+        check(PassiveTreeRules.matchesSearch(poisonNode, "POISON"), "Search matches synonym POISON");
+        check(PassiveTreeRules.matchesSearch(poisonNode, "lamina toxica"), "Search ignores accents");
+        check(PassiveTreeRules.matchesSearch(critNode, "crit"), "Search matches crit");
+        check(!PassiveTreeRules.matchesSearch(critNode, "veneno"), "Search rejects non-matching node");
+
+        // 5c. Automatic PNG icon centering check (opaque bbox center within <= 1.0px of 7.5)
+        String[] iconFiles = { "icon_skull.png", "icon_book.png", "icon_bow.png", "icon_sword.png",
+                "icon_shield.png", "icon_heart.png", "icon_boot.png", "icon_star.png" };
+        for (String f : iconFiles) {
+            BufferedImage img = ImageIO.read(root.resolve("src/main/resources/assets/towerofentropy/textures/gui/passive_tree/" + f).toFile());
+            int minX = 16, maxX = -1, minY = 16, maxY = -1;
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    if (((img.getRGB(x, y) >>> 24) & 0xFF) > 0) {
+                        if (x < minX) minX = x; if (x > maxX) maxX = x;
+                        if (y < minY) minY = y; if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            double cxIcon = (minX + maxX) / 2.0, cyIcon = (minY + maxY) / 2.0;
+            check(Math.abs(cxIcon - 7.5) <= 1.0 && Math.abs(cyIcon - 7.5) <= 1.0,
+                    f + " must be centered (actual=" + cxIcon + "," + cyIcon + ")");
+        }
 
         // 6. Zero visual collision & ZERO edge crossings across all 300 nodes
         Matcher posMatcher = Pattern.compile("\"x\"\\s*:\\s*([\\d.-]+)\\s*,\\s*\"y\"\\s*:\\s*([\\d.-]+)").matcher(json);

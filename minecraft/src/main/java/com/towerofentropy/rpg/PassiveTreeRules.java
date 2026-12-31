@@ -1,5 +1,6 @@
 package com.towerofentropy.rpg;
 
+import java.text.Normalizer;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
@@ -199,5 +200,65 @@ public final class PassiveTreeRules {
                 Math.min(120.0, capacityFlat),
                 Math.min(1.50, recoveryPct)
         );
+    }
+
+    private static final String[][] SYNONYM_GROUPS = {
+            { "veneno", "poison", "envenen", "toxic", "peconh" },
+            { "vida", "hp", "health", "regen", "vital" },
+            { "crit", "critic", "feroc", "precis" },
+            { "for", "forca", "str", "fisic", "melee", "espada", "machado", "guerreiro" },
+            { "des", "destreza", "dex", "arco", "projetil", "flecha", "arqueiro" },
+            { "int", "intelig", "mag", "arcano", "mana", "element", "mago", "feiticeiro" },
+            { "vel", "veloc", "ataque", "conjur", "movim", "evas", "agil" },
+            { "def", "armadura", "armor", "escudo", "shield", "bloqueio", "block", "resist" },
+            { "pequeno", "menor", "small" },
+            { "notavel", "notable" },
+            { "keystone", "chave" }
+    };
+
+    public static String normalizeSearch(String s) {
+        if (s == null || s.isEmpty()) return "";
+        String nfd = Normalizer.normalize(s, Normalizer.Form.NFD);
+        StringBuilder sb = new StringBuilder(nfd.length());
+        for (int i = 0; i < nfd.length(); i++) {
+            char c = nfd.charAt(i);
+            if (Character.getType(c) != Character.NON_SPACING_MARK) {
+                sb.append(Character.toLowerCase(c));
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    /** Accent-insensitive, case-insensitive smart search across node fields + synonyms. */
+    public static boolean matchesSearch(Node node, String rawQuery) {
+        String q = normalizeSearch(rawQuery);
+        if (q.isEmpty()) return false;
+        String haystack = normalizeSearch(
+                (node.name() == null ? "" : node.name()) + " "
+                + (node.effectText() == null ? "" : node.effectText()) + " "
+                + (node.type() == null ? "" : node.type()) + " "
+                + (node.region() == null ? "" : node.region()) + " "
+                + (node.group() == null ? "" : node.group()) + " "
+                + (node.focus() == null ? "" : node.focus())
+        );
+        for (String token : q.split("\\s+")) {
+            if (token.isEmpty()) continue;
+            if (haystack.contains(token)) continue;
+            boolean synMatch = false;
+            for (String[] group : SYNONYM_GROUPS) {
+                boolean tokenInGroup = false;
+                for (String w : group) {
+                    if (token.contains(w) || w.contains(token)) { tokenInGroup = true; break; }
+                }
+                if (tokenInGroup) {
+                    for (String w : group) {
+                        if (haystack.contains(w)) { synMatch = true; break; }
+                    }
+                }
+                if (synMatch) break;
+            }
+            if (!synMatch) return false;
+        }
+        return true;
     }
 }
