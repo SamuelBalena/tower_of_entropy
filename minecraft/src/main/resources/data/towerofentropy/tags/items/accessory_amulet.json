@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "towerofentropy:copper_amulet",
+    "towerofentropy:iron_amulet",
+    "towerofentropy:gold_amulet",
+    "towerofentropy:emerald_amulet",
+    "towerofentropy:diamond_amulet"
+  ]
 }

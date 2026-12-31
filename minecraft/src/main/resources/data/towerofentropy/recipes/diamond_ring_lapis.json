@@ -1,0 +1,7 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" G ", "M M", " M "],
+  "key": { "M": { "item": "minecraft:diamond" }, "G": { "item": "minecraft:lapis_lazuli" } },
+  "result": { "item": "towerofentropy:diamond_ring" }
+}
+

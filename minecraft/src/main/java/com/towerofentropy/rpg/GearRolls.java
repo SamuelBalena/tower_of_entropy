@@ -336,13 +336,19 @@ public final class GearRolls {
     }
 
     public static double value(ItemStack stack, Stat stat) {
+        double total = 0;
+        if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
+            var core = JewelryItems.readCore(stack);
+            int iLvl = JewelryItems.readItemLevel(stack, ji.tier);
+            total += JewelryRules.implicitValue(ji.kind, ji.tier, core, iLvl, stat.name());
+        }
         for (var tag : read(stack).getList("Affixes", 10)) {
             if (tag instanceof CompoundTag affix && affix.getString("Stat").equals(stat.name())) {
                 double value = affix.getDouble("Value");
-                return Double.isFinite(value) ? Mth.clamp(value, 0, stat.unit * 6) : 0;
+                if (Double.isFinite(value)) total += Mth.clamp(value, 0, stat.unit * 6);
             }
         }
-        return 0;
+        return total;
     }
 
     public static double total(ServerPlayer player, Stat stat) {
@@ -417,6 +423,28 @@ public final class GearRolls {
             generate(stack, player.getRandom(), Source.CRAFT, total(player, Stat.LUCK));
         }
         if (newGear) {
+            if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
+                var core = JewelryRules.Core.PURE;
+                var inv = event.getInventory();
+                int coreSlot = ji.kind == JewelryRules.Kind.RING ? 1 : 7;
+                if (inv != null && inv.getContainerSize() > coreSlot) {
+                    var coreStack = inv.getItem(coreSlot);
+                    var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(coreStack.getItem());
+                    if (key != null) {
+                        var detected = JewelryRules.Core.fromIngredientId(key.getPath());
+                        // For emerald_ring/emerald_amulet pure recipes, emerald is the metal M (also in slot 3)
+                        if (detected == JewelryRules.Core.EMERALD && ji.tier == JewelryRules.Tier.EMERALD) {
+                            core = JewelryRules.Core.PURE;
+                        } else {
+                            core = detected;
+                        }
+                    }
+                }
+                int playerLv = RpgData.level(RpgData.data(player));
+                var tag = read(stack);
+                tag.putString("Core", core.key);
+                tag.putInt("ItemLevel", ji.tier.craftingItemLevel(playerLv));
+            }
             read(stack).putDouble("CraftDurability", Titles.bonus(player, Titles.Title.SMITH) + Titles.bonus(player, Titles.Title.MASTER_SMITH));
             Titles.add(player, "craft", 1);
             if (rank(stack) == Rank.LEGENDARY) Titles.add(player, "legendary", 1);
@@ -495,6 +523,22 @@ public final class GearRolls {
 
         lines.add(Component.translatable("toe.gear.rank." + rank.key()).withStyle(style -> style.withColor(rank.color)));
         lines.add(Component.translatable("toe.gear.quality", data.getInt("Quality")));
+
+        if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
+            var core = JewelryItems.readCore(stack);
+            int iLvl = JewelryItems.readItemLevel(stack, ji.tier);
+            lines.add(Component.literal("iLvl " + iLvl + " — ")
+                    .append(Component.translatable("toe.jewelry.core." + core.key))
+                    .withStyle(style -> style.withColor(core.color)));
+            for (var imp : JewelryRules.implicits(ji.kind, ji.tier, core, iLvl)) {
+                String amt = GearRules.formatAffixAmount(imp.value() * (imp.percent() ? 100.0 : 1.0));
+                String statKey = imp.statName().toLowerCase(Locale.ROOT);
+                var impLine = Component.literal("+" + amt + (imp.percent() ? "%" : "") + " ")
+                        .append(Component.translatable("toe.gear.stat." + statKey))
+                        .withStyle(style -> style.withColor(0xFFD8C89E));
+                lines.add(impLine);
+            }
+        }
 
         // Base weapon damage line (integer, reflects item quality/rank and current durability efficiency)
         double eff = ItemDurability.stackEfficiency(stack);

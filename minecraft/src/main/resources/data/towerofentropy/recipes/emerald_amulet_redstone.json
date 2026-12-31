@@ -1,0 +1,7 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["S S", "M M", " G "],
+  "key": { "S": { "item": "minecraft:string" }, "M": { "item": "minecraft:emerald" }, "G": { "item": "minecraft:redstone" } },
+  "result": { "item": "towerofentropy:emerald_amulet" }
+}
+

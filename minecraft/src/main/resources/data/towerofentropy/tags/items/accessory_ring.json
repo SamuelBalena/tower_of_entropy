@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "towerofentropy:copper_ring",
+    "towerofentropy:iron_ring",
+    "towerofentropy:gold_ring",
+    "towerofentropy:emerald_ring",
+    "towerofentropy:diamond_ring"
+  ]
 }

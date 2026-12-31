@@ -1,0 +1,7 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" G ", "M M", " M "],
+  "key": { "M": { "item": "minecraft:gold_ingot" }, "G": { "item": "minecraft:emerald" } },
+  "result": { "item": "towerofentropy:gold_ring" }
+}
+
