@@ -50,11 +50,69 @@ public final class ClassEquipment {
         return null;
     }
 
+    public static AttributeRequirements.ItemFamily familyOf(ItemStack stack) {
+        if (stack.isEmpty()) return AttributeRequirements.ItemFamily.OTHER;
+        if (stack.is(com.towerofentropy.inventory.AccessoryStorage.RING_TAG)) return AttributeRequirements.ItemFamily.ACCESSORY_RING;
+        if (stack.is(com.towerofentropy.inventory.AccessoryStorage.AMULET_TAG)) return AttributeRequirements.ItemFamily.ACCESSORY_AMULET;
+        if (stack.is(com.towerofentropy.inventory.AccessoryStorage.BELT_TAG)) return AttributeRequirements.ItemFamily.ACCESSORY_BELT;
+        if (stack.is(ClassArsenal.QUIVER.get())) return AttributeRequirements.ItemFamily.QUIVER;
+        if (stack.is(ClassArsenal.MAGE_SCROLL.get())) return AttributeRequirements.ItemFamily.MAGE_SCROLL;
+        if (stack.is(ClassArsenal.GRIMOIRE.get())) return AttributeRequirements.ItemFamily.GRIMOIRE;
+        if (stack.getItem() instanceof ShieldItem) return AttributeRequirements.ItemFamily.SHIELD;
+        if (stack.getItem() instanceof ProjectileWeaponItem) return AttributeRequirements.ItemFamily.BOW;
+        var profile = ClassArsenal.profile(stack);
+        if (profile == ClassArsenal.Profile.DAGGER) return AttributeRequirements.ItemFamily.DAGGER;
+        if (profile == ClassArsenal.Profile.ARCANE_DAGGER) return AttributeRequirements.ItemFamily.ARCANE_DAGGER;
+        if (stack.getItem() instanceof SwordItem || stack.getItem() instanceof net.minecraft.world.item.TridentItem) {
+            return AttributeRequirements.ItemFamily.SWORD;
+        }
+        if (stack.getItem() instanceof ArmorItem) {
+            Role legacy = required(stack);
+            if (legacy != null) {
+                return switch (legacy) {
+                    case WARRIOR -> AttributeRequirements.ItemFamily.ARMOR_HEAVY;
+                    case ARCHER -> AttributeRequirements.ItemFamily.ARMOR_LIGHT;
+                    case MAGE -> AttributeRequirements.ItemFamily.ARMOR_MYSTIC;
+                };
+            }
+            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            String path = key == null ? "" : key.getPath();
+            if (path.contains("leather")) return AttributeRequirements.ItemFamily.ARMOR_LIGHT;
+            if (path.contains("chainmail")) return AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_DEX;
+            if (path.contains("golden")) return AttributeRequirements.ItemFamily.ARMOR_MYSTIC;
+            return AttributeRequirements.ItemFamily.ARMOR_HEAVY;
+        }
+        return AttributeRequirements.ItemFamily.OTHER;
+    }
+
+    /** Resolves the STR/DEX/INT requirement for any item stack (replaces hard class locks). */
+    public static AttributeRequirements.Requirement requirement(ItemStack stack) {
+        if (stack.isEmpty()) return AttributeRequirements.NONE;
+        var family = familyOf(stack);
+        var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        int tier = AttributeRequirements.tierFromId(key == null ? "" : key.getPath());
+        return AttributeRequirements.forFamily(family, tier);
+    }
+
+    public static int effectiveStat(CompoundTag data, String baseKey, String gearKey) {
+        return Math.max(0, data.getInt(baseKey) + data.getInt(gearKey));
+    }
+
+    private static CompoundTag playerData(Player player) {
+        if (player instanceof ServerPlayer server) return RpgData.data(server);
+        return player.getPersistentData().getCompound(RpgData.KEY);
+    }
+
     public static boolean permits(Player player, ItemStack stack) {
-        if (!(player instanceof ServerPlayer server)) return true;
-        Role owner = required(stack);
-        Role role = RpgData.role(RpgData.data(server));
-        return owner == null || role == null || owner == role;
+        if (player == null || stack.isEmpty()) return true;
+        var req = requirement(stack);
+        if (req.isEmpty()) return true;
+        var data = playerData(player);
+        if (RpgData.role(data) == null) return true;
+        int str = effectiveStat(data, "str", "gearStr");
+        int dex = effectiveStat(data, "dex", "gearDex");
+        int intel = effectiveStat(data, "int", "gearInt");
+        return req.metBy(str, dex, intel);
     }
 
     public static ItemStack usable(ItemStack stack, Player player) {
@@ -108,16 +166,35 @@ public final class ClassEquipment {
 
     @SubscribeEvent
     public static void tooltip(ItemTooltipEvent event) {
-        Role owner = required(event.getItemStack());
-        if (owner != null) event.getToolTip().add(Component.translatable("toe.equipment.requires", className(owner))
-                .withStyle(ChatFormatting.GRAY));
+        var req = requirement(event.getItemStack());
+        if (req.isEmpty()) return;
+        boolean met = event.getEntity() == null || permits(event.getEntity(), event.getItemStack());
+        String text = "Req: " + req.formatCompact();
+        if (!met && event.getEntity() != null) {
+            var data = playerData(event.getEntity());
+            StringBuilder cur = new StringBuilder();
+            if (req.str() > 0 && effectiveStat(data, "str", "gearStr") < req.str()) {
+                cur.append("STR ").append(effectiveStat(data, "str", "gearStr")).append('/').append(req.str());
+            }
+            if (req.dex() > 0 && effectiveStat(data, "dex", "gearDex") < req.dex()) {
+                if (cur.length() > 0) cur.append(", ");
+                cur.append("DEX ").append(effectiveStat(data, "dex", "gearDex")).append('/').append(req.dex());
+            }
+            if (req.intel() > 0 && effectiveStat(data, "int", "gearInt") < req.intel()) {
+                if (cur.length() > 0) cur.append(", ");
+                cur.append("INT ").append(effectiveStat(data, "int", "gearInt")).append('/').append(req.intel());
+            }
+            if (cur.length() > 0) text = text + " (" + cur + ")";
+        }
+        event.getToolTip().add(Component.literal(text).withStyle(met ? ChatFormatting.GRAY : ChatFormatting.RED));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void rightClick(PlayerInteractEvent.RightClickItem event) {
         if (!permits(event.getEntity(), event.getItemStack())) {
-            event.getEntity().displayClientMessage(Component.translatable("toe.equipment.requires",
-                    className(required(event.getItemStack()))), true);
+            var req = requirement(event.getItemStack());
+            event.getEntity().displayClientMessage(
+                    Component.literal("Req: " + req.formatCompact()).withStyle(ChatFormatting.RED), true);
             event.setCanceled(true);
         }
     }

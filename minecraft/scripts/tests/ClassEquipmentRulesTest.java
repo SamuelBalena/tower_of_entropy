@@ -60,6 +60,26 @@ public final class ClassEquipmentRulesTest {
                 && offTag.contains("towerofentropy:arcane_dagger") && offTag.contains("towerofentropy:ranger_dagger")
                 && offTag.contains("minecraft:shield"), "offhand_equipment.json must list all eligible off-hand items");
 
-        System.out.println("PASS: " + checks + " ClassEquipment slot-restriction & off-hand checks");
+        // Verify attribute-based requirements replaced hard class locks
+        check(src.contains("AttributeRequirements.Requirement"), "ClassEquipment must use AttributeRequirements");
+        check(src.contains("req.metBy(str, dex, intel)"), "ClassEquipment.permits must check STR/DEX/INT");
+        check(!src.contains("return owner == null || role == null || owner == role;"),
+                "Hard class lock must be removed from ClassEquipment.permits");
+
+        // Verify PoE-style pools and ZERO penetration on armors
+        String gearSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/rpg/GearRolls.java"));
+        check(gearSrc.contains("BLOCK_CHANCE") && gearSrc.contains("STRENGTH")
+                && gearSrc.contains("DEXTERITY") && gearSrc.contains("INTELLIGENCE"),
+                "GearRolls.Stat must include BLOCK_CHANCE, STRENGTH, DEXTERITY, INTELLIGENCE");
+        check(gearSrc.contains("SHIELD_POOL") && gearSrc.contains("QUIVER_POOL")
+                && gearSrc.contains("MAGE_SCROLL_POOL") && gearSrc.contains("ACCESSORY_POOL"),
+                "GearRolls must define PoE-style pools for Shield, Quiver, Mage Scroll, and Accessories");
+        int armorIdx = gearSrc.indexOf("private static final List<Stat> ARMOR =");
+        int shieldIdx = gearSrc.indexOf("private static final List<Stat> SHIELD_POOL =");
+        String armorBlock = gearSrc.substring(armorIdx, shieldIdx);
+        check(!armorBlock.contains("PHYSICAL_PEN") && !armorBlock.contains("ELEMENTAL_PEN"),
+                "ARMOR pool must NEVER contain PHYSICAL_PEN or ELEMENTAL_PEN");
+
+        System.out.println("PASS: " + checks + " ClassEquipment attribute-requirement & PoE pool checks");
     }
 }

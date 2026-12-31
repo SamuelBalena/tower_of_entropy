@@ -20,6 +20,10 @@ public final class GearRules {
     public static final double MAX_ELEMENTAL_PEN = 0.35;
     public static final double MAX_LUCK_BONUS = 0.30;
     public static final double MAX_MELEE_ATTACK_SPEED = 0.30;
+    public static final double MAX_BLOCK_CHANCE = 0.50;
+    public static final double BLOCK_DAMAGE_MITIGATION = 0.65;
+    public static final double MAX_ELEMENTAL_RESIST = 0.75;
+    public static final int MAX_GEAR_ATTR_BONUS = 20;
 
     public static final int CURRENT_VERSION = 2;
     public static final int MAX_POWER_TIER = 1; // Strongest (5.00x)
@@ -90,11 +94,22 @@ public final class GearRules {
         return Math.max(0.0, mit * (1.0 - pen));
     }
 
-    /** Applies elemental penetration against target elemental resistance (clamped, never negative). */
+    /** Applies elemental penetration against target elemental resistance (clamped to MAX_ELEMENTAL_RESIST, never negative). */
     public static double applyElementalPenetration(double rawResist, double elementalPen) {
         double pen = Math.max(0.0, Math.min(MAX_ELEMENTAL_PEN, elementalPen));
-        double res = Math.max(0.0, Math.min(0.50, rawResist));
+        double res = Math.max(0.0, Math.min(MAX_ELEMENTAL_RESIST, rawResist));
         return Math.max(0.0, res - pen);
+    }
+
+    /** Clamps block chance to [0, MAX_BLOCK_CHANCE] (50% cap). */
+    public static double clampBlockChance(double blockChance) {
+        return Math.max(0.0, Math.min(MAX_BLOCK_CHANCE, blockChance));
+    }
+
+    /** Applies server-side block mitigation (blocked hits take 35% damage = 65% mitigated). */
+    public static double applyBlockMitigation(double incomingDamage, boolean blocked) {
+        if (!blocked || incomingDamage <= 0.0) return Math.max(0.0, incomingDamage);
+        return Math.max(0.0, incomingDamage * (1.0 - BLOCK_DAMAGE_MITIGATION));
     }
 
     /** Clamps luck bonus to [0, MAX_LUCK_BONUS] for rarity/drop weighting. */

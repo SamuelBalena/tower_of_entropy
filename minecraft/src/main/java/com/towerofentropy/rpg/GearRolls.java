@@ -104,7 +104,11 @@ public final class GearRolls {
         LIGHTNING_RESIST(false, .018, true, null, "da Tempestade"),
         NECROTIC_RESIST(false, .018, true, null, "da Luz"),
         VENOM_RESIST(false, .018, true, null, "do Antídoto"),
-        BLEED_RESIST(false, .018, true, null, "da Cicatriz");
+        BLEED_RESIST(false, .018, true, null, "da Cicatriz"),
+        BLOCK_CHANCE(true, .035, true, "Bastião", null),
+        STRENGTH(false, .80, false, null, "do Titã"),
+        DEXTERITY(false, .80, false, null, "do Falcão"),
+        INTELLIGENCE(false, .80, false, null, "do Sábio");
 
         public final boolean prefix;
         public final double unit;
@@ -126,7 +130,27 @@ public final class GearRolls {
     private static final List<Stat> ARMOR = List.of(
             Stat.HEALTH, Stat.ARMOR, Stat.SHIELD, Stat.EVASION, Stat.CAPACITY,
             Stat.DAMAGE_REDUCTION, Stat.MOVE, Stat.RECOVERY, Stat.HEALTH_REGEN, Stat.XP, Stat.DURABILITY, Stat.LUCK,
+            Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE,
             Stat.FIRE_RESIST, Stat.ICE_RESIST, Stat.LIGHTNING_RESIST, Stat.NECROTIC_RESIST, Stat.VENOM_RESIST, Stat.BLEED_RESIST
+    );
+    private static final List<Stat> SHIELD_POOL = List.of(
+            Stat.ARMOR, Stat.EVASION, Stat.SHIELD, Stat.HEALTH, Stat.BLOCK_CHANCE,
+            Stat.FIRE_RESIST, Stat.ICE_RESIST, Stat.LIGHTNING_RESIST, Stat.NECROTIC_RESIST,
+            Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE, Stat.HEALTH_REGEN, Stat.DAMAGE_REDUCTION, Stat.DURABILITY
+    );
+    private static final List<Stat> QUIVER_POOL = List.of(
+            Stat.PHYSICAL, Stat.FIRE, Stat.ICE, Stat.LIGHTNING, Stat.NECROTIC, Stat.PROJECTILE, Stat.HEALTH,
+            Stat.ATTACK_SPEED, Stat.CRIT, Stat.CRIT_DAMAGE, Stat.DEXTERITY, Stat.LIFESTEAL, Stat.VENOM, Stat.BLEED
+    );
+    private static final List<Stat> MAGE_SCROLL_POOL = List.of(
+            Stat.SHIELD, Stat.MAGIC, Stat.FIRE, Stat.ICE, Stat.LIGHTNING, Stat.NECROTIC, Stat.CAPACITY,
+            Stat.ATTACK_SPEED, Stat.CRIT, Stat.CRIT_DAMAGE, Stat.INTELLIGENCE, Stat.RECOVERY,
+            Stat.FIRE_RESIST, Stat.ICE_RESIST, Stat.LIGHTNING_RESIST, Stat.NECROTIC_RESIST
+    );
+    private static final List<Stat> ACCESSORY_POOL = List.of(
+            Stat.HEALTH, Stat.CAPACITY, Stat.PHYSICAL, Stat.MAGIC, Stat.ARMOR, Stat.EVASION, Stat.SHIELD,
+            Stat.FIRE_RESIST, Stat.ICE_RESIST, Stat.LIGHTNING_RESIST, Stat.NECROTIC_RESIST, Stat.VENOM_RESIST, Stat.BLEED_RESIST,
+            Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE, Stat.HEALTH_REGEN, Stat.LUCK, Stat.CRIT, Stat.LIFESTEAL, Stat.ATTACK_SPEED
     );
     // D013 Step 2: TOOL pool focused strictly on utility (PHYSICAL and HEALTH removed; LUCK included for gathering/mining).
     private static final List<Stat> TOOL = List.of(
@@ -138,7 +162,11 @@ public final class GearRolls {
     public static boolean eligible(ItemStack stack) {
         return !stack.isEmpty() && (WeaponTags.isEquippedWeapon(stack) || stack.getItem() instanceof ArmorItem
                 || stack.getItem() instanceof TieredItem || stack.getItem() instanceof ShieldItem
-                || stack.getItem() instanceof TridentItem || stack.getItem() instanceof CrossbowItem);
+                || stack.getItem() instanceof TridentItem || stack.getItem() instanceof CrossbowItem
+                || stack.is(ClassArsenal.QUIVER.get()) || stack.is(ClassArsenal.MAGE_SCROLL.get())
+                || stack.is(com.towerofentropy.inventory.AccessoryStorage.RING_TAG)
+                || stack.is(com.towerofentropy.inventory.AccessoryStorage.AMULET_TAG)
+                || stack.is(com.towerofentropy.inventory.AccessoryStorage.BELT_TAG));
     }
 
     public static Rank rank(ItemStack stack) {
@@ -243,12 +271,26 @@ public final class GearRolls {
     }
 
     static List<Stat> pool(ItemStack stack) {
-        if (stack.getItem() instanceof ArmorItem || stack.getItem() instanceof ShieldItem) {
-            var role = ClassEquipment.required(stack);
+        if (stack.is(com.towerofentropy.inventory.AccessoryStorage.RING_TAG)
+                || stack.is(com.towerofentropy.inventory.AccessoryStorage.AMULET_TAG)
+                || stack.is(com.towerofentropy.inventory.AccessoryStorage.BELT_TAG)) {
+            return ACCESSORY_POOL;
+        }
+        if (stack.is(ClassArsenal.QUIVER.get())) return QUIVER_POOL;
+        if (stack.is(ClassArsenal.MAGE_SCROLL.get())) return MAGE_SCROLL_POOL;
+        if (stack.getItem() instanceof ShieldItem) return SHIELD_POOL;
+        if (stack.getItem() instanceof ArmorItem) {
+            var family = ClassEquipment.familyOf(stack);
             return ARMOR.stream().filter(stat -> switch (stat) {
-                case ARMOR -> role == null || role == RpgData.Role.WARRIOR;
-                case SHIELD -> role == null || role == RpgData.Role.MAGE;
-                case EVASION -> role == null || role == RpgData.Role.ARCHER;
+                case ARMOR -> family == AttributeRequirements.ItemFamily.ARMOR_HEAVY
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_DEX
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_INT;
+                case SHIELD -> family == AttributeRequirements.ItemFamily.ARMOR_MYSTIC
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_INT
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_DEX_INT;
+                case EVASION -> family == AttributeRequirements.ItemFamily.ARMOR_LIGHT
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_DEX
+                        || family == AttributeRequirements.ItemFamily.ARMOR_HYBRID_DEX_INT;
                 default -> true;
             }).toList();
         }
@@ -256,7 +298,8 @@ public final class GearRolls {
             return TOOL;
         }
         boolean magic = stack.is(ClassArsenal.GRIMOIRE.get());
-        boolean ranged = magic || stack.getItem() instanceof ProjectileWeaponItem || stack.getItem() instanceof TridentItem;
+        boolean bow = stack.getItem() instanceof ProjectileWeaponItem;
+        boolean ranged = magic || bow || stack.getItem() instanceof TridentItem;
         var list = new ArrayList<>(List.of(
                 magic ? Stat.MAGIC : Stat.PHYSICAL,
                 magic ? Stat.ELEMENTAL_PEN : Stat.PHYSICAL_PEN,
@@ -265,7 +308,17 @@ public final class GearRolls {
                 Stat.VENOM, Stat.BLEED,
                 Stat.ATTACK_SPEED, Stat.CRIT, Stat.CRIT_DAMAGE, Stat.LIFESTEAL, Stat.DURABILITY, Stat.LUCK
         ));
-        if (magic) list.remove(Stat.ELEMENTAL_PEN); // avoid duplicate ELEMENTAL_PEN in grimoire pool
+        if (magic) {
+            list.remove(Stat.ELEMENTAL_PEN); // avoid duplicate ELEMENTAL_PEN in grimoire pool
+            list.add(Stat.CAPACITY);
+            list.add(Stat.RECOVERY);
+            list.add(Stat.INTELLIGENCE);
+        } else if (bow) {
+            list.add(Stat.DEXTERITY);
+        } else {
+            list.add(Stat.STRENGTH);
+            list.add(Stat.DEXTERITY);
+        }
         if (ranged) list.add(Stat.PROJECTILE);
         return list;
     }
@@ -293,9 +346,17 @@ public final class GearRolls {
     }
 
     public static double total(ServerPlayer player, Stat stat) {
-        double amount = value(player.getMainHandItem(), stat) + value(player.getOffhandItem(), stat);
-        for (var stack : player.getArmorSlots()) amount += value(stack, stat);
-        for (var stack : com.towerofentropy.inventory.AccessoryStorage.load(player)) amount += value(stack, stat);
+        double amount = 0;
+        var main = player.getMainHandItem();
+        if (ClassEquipment.permits(player, main)) amount += value(main, stat);
+        var off = player.getOffhandItem();
+        if (ClassEquipment.permits(player, off)) amount += value(off, stat);
+        for (var stack : player.getArmorSlots()) {
+            if (ClassEquipment.permits(player, stack)) amount += value(stack, stat);
+        }
+        for (var stack : com.towerofentropy.inventory.AccessoryStorage.load(player)) {
+            if (ClassEquipment.permits(player, stack)) amount += value(stack, stat);
+        }
         return amount;
     }
 

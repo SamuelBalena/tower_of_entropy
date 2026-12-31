@@ -104,6 +104,9 @@ public final class RpgEvents {
     }
 
     static void refreshBuild(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
+        data.putInt("gearStr", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.STRENGTH))));
+        data.putInt("gearDex", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.DEXTERITY))));
+        data.putInt("gearInt", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.INTELLIGENCE))));
         data.putInt("gearCapacity",(int)Math.min(80,GearRolls.total(player,GearRolls.Stat.CAPACITY)));
         data.putFloat("gearShield",(float)Math.min(40,GearRolls.total(player,GearRolls.Stat.SHIELD)));
         data.putFloat("resource",Math.min(data.getFloat("resource"),RpgData.capacity(data)));
@@ -161,7 +164,8 @@ public final class RpgEvents {
                     var profile = com.towerofentropy.combat.ClassArsenal.profile(attacker.getMainHandItem());
                     String attribute = profile == com.towerofentropy.combat.ClassArsenal.Profile.DAGGER
                             || profile == com.towerofentropy.combat.ClassArsenal.Profile.ARCANE_DAGGER ? "dex" : "str";
-                    event.setAmount(event.getAmount() * (1 + data.getInt(attribute) * RpgConfig.OFFENSE.get().floatValue()));
+                    String gearKey = attribute.equals("dex") ? "gearDex" : "gearStr";
+                    event.setAmount(event.getAmount() * (1 + ClassEquipment.effectiveStat(data, attribute, gearKey) * RpgConfig.OFFENSE.get().floatValue()));
                     eligible = true;
                 } else if (source.getDirectEntity() instanceof AbstractArrow arrow) {
                     var shot = arrow.getPersistentData();
@@ -225,6 +229,10 @@ public final class RpgEvents {
                 +GearRolls.total(player,GearRolls.Stat.DAMAGE_REDUCTION)+Titles.bonus(player,Titles.Title.UNBREAKABLE)
                 +(Titles.inDungeon(player)?Titles.bonus(player,Titles.Title.DEEP_VETERAN):0))));
         if (!(source.getEntity() instanceof LivingEntity)) return;
+        double blockChance = GearRules.clampBlockChance(GearRolls.total(player, GearRolls.Stat.BLOCK_CHANCE));
+        if (blockChance > 0.0 && player.getRandom().nextDouble() < blockChance) {
+            event.setAmount((float) GearRules.applyBlockMitigation(event.getAmount(), true));
+        }
         var role = RpgData.role(data);
         if (role == RpgData.Role.ARCHER && player.getRandom().nextDouble() < Math.min(RpgConfig.EVASION_CAP.get(),
                 RpgData.evasion(data)+GearRolls.total(player,GearRolls.Stat.EVASION))) {
