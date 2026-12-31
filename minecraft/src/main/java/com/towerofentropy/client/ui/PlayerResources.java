@@ -2,9 +2,7 @@ package com.towerofentropy.client.ui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -12,7 +10,6 @@ import net.minecraft.util.Mth;
 import static com.towerofentropy.client.ui.ArcaneTheme.*;
 
 final class PlayerResources {
-    // Widened ~22.5% horizontally (160 -> 196) while keeping vertical height (80) & angel slice undistorted
     static final int BASE_WIDTH = 160;
     static final int WIDTH = 196;
     static final int HEIGHT = 80;
@@ -22,17 +19,16 @@ final class PlayerResources {
     private static final int TEX_W = 2816;
     private static final int TEX_H = 1408;
 
-    // Bar stack inside the widened dark angel wing cavity (angel left=35px & wingtip right=27px preserved)
     private static final int BAR_X = 35;
     private static final int BAR_Y = 34;
     private static final int RIGHT_WING_W = 27;
-    private static final int BAR_WIDTH = WIDTH - BAR_X - RIGHT_WING_W; // 134px (+36px wider)
+    private static final int BAR_WIDTH = WIDTH - BAR_X - RIGHT_WING_W; // 134px
     private static final int HEALTH_H = 12;
     private static final int FOOD_H = 12;
     private static final int RESOURCE_H = 7;
-    private static final int RESOURCE_WIDTH = Math.round(BAR_WIDTH * 0.75f); // 101px (75% of BAR_WIDTH)
+    private static final int RESOURCE_WIDTH = Math.round(BAR_WIDTH * 0.75f); // 101px
 
-    // 8-bit matte dark-fantasy palettes (ONLY own-palette tones: shadow / body / crest / foam)
+    // 8-bit matte dark-fantasy palettes (shadow / body / crest / foam)
     private static final int TRACK_BG = 0xE6141418;
     private static final int TRACK_TOP_SHADOW = 0xE60D0D0F;
 
@@ -53,79 +49,11 @@ final class PlayerResources {
 
     private static final int TEXT_IVORY = 0xFFE6DFD3;
 
-    // Liquid physics state & previous frame player kinematics
-    private final BarLiquidPhysics physics = new BarLiquidPhysics();
+    private final BarLiquidPhysics waves = new BarLiquidPhysics();
     private long lastStepMs = -1L;
-    private boolean hasPrevKinematics = false;
-    private float prevYaw, prevPitch;
-    private float prevSideVel;
-    private boolean prevOnGround = true;
-    private float prevHealthFrac = 1f, prevFoodFrac = 1f, prevResFrac = 1f;
 
     int contentHeight(HudData data) {
         return HEIGHT;
-    }
-
-    private void updateLiquidPhysics(HudData data) {
-        long now = Util.getMillis();
-        float dt = lastStepMs < 0L ? 0.016f : (now - lastStepMs) / 1000f;
-        lastStepMs = now;
-
-        boolean healthCritical = data.health > 0 && data.healthFraction() <= CRITICAL_THRESHOLD;
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer p = data.player;
-        if (p == null || mc.isPaused() || mc.screen instanceof HudConfigScreen) {
-            physics.stepIdle(dt, healthCritical);
-            hasPrevKinematics = false;
-            return;
-        }
-
-        float curYaw = p.getYRot();
-        float curPitch = p.getXRot();
-        float yawRad = curYaw * ((float) Math.PI / 180f);
-        // Right vector in horizontal plane: (cos(yaw), sin(yaw))
-        double vx = p.getDeltaMovement().x;
-        double vz = p.getDeltaMovement().z;
-        float sideVel = (float) (vx * Math.cos(yawRad) + vz * Math.sin(yawRad));
-        boolean onGround = p.onGround();
-
-        float hFrac = data.healthFraction();
-        float fFrac = HudData.fraction(data.food, 20);
-        float rFrac = data.classResource != null ? HudData.fraction(data.classResource.current(), data.classResource.capacity()) : 1f;
-
-        if (!hasPrevKinematics) {
-            prevYaw = curYaw;
-            prevPitch = curPitch;
-            prevSideVel = sideVel;
-            prevOnGround = onGround;
-            prevHealthFrac = hFrac;
-            prevFoodFrac = fFrac;
-            prevResFrac = rFrac;
-            hasPrevKinematics = true;
-            physics.stepIdle(dt, healthCritical);
-            return;
-        }
-
-        float dYaw = BarLiquidPhysics.wrapAngleDelta(curYaw, prevYaw);
-        float dPitch = curPitch - prevPitch;
-        float latAccel = sideVel - prevSideVel;
-        float vertImpulse = 0f;
-        if (!prevOnGround && onGround) {
-            vertImpulse = Math.min(1.0f, (float) Math.abs(p.getDeltaMovement().y) * 1.4f + 0.35f);
-        } else if (prevOnGround && !onGround && p.getDeltaMovement().y > 0.2) {
-            vertImpulse = 0.45f;
-        }
-
-        physics.step(dt, dYaw, dPitch, latAccel, vertImpulse, healthCritical,
-                hFrac - prevHealthFrac, fFrac - prevFoodFrac, rFrac - prevResFrac);
-
-        prevYaw = curYaw;
-        prevPitch = curPitch;
-        prevSideVel = sideVel;
-        prevOnGround = onGround;
-        prevHealthFrac = hFrac;
-        prevFoodFrac = fFrac;
-        prevResFrac = rFrac;
     }
 
     void render(ArcaneGraphics art, HudData data, HudMotion motion, float health, float food) {
@@ -133,7 +61,10 @@ final class PlayerResources {
         float elemAlpha = cfg.status.opacity;
         boolean animate = cfg.animateBars;
         if (animate) {
-            updateLiquidPhysics(data);
+            long now = Util.getMillis();
+            float dt = lastStepMs < 0L ? 0.016f : (now - lastStepMs) / 1000f;
+            lastStepMs = now;
+            waves.step(dt);
         }
 
         var gui = art.gui;
@@ -141,8 +72,7 @@ final class PlayerResources {
         RenderSystem.defaultBlendFunc();
         gui.setColor(1f, 1f, 1f, elemAlpha);
 
-        // 4 pixel-art UV slices of hud_dark_angel.png:
-        // Left angel (35px) & right wingtip (27px) keep exact natural proportions; middle wing arch extends smoothly.
+        // 4 pixel-art UV slices of hud_dark_angel.png
         int uLeft = 616;
         int uRight = 2340;
         int vTop = 596;
@@ -158,7 +88,7 @@ final class PlayerResources {
         int topSectionBottom = y + HEALTH_H + (data.showFood ? FOOD_H : 0);
         int resBottom = topSectionBottom + (data.classResource != null ? RESOURCE_H : 0);
 
-        // Bar 1: Health (8-bit matte crimson liquid, full width)
+        // Bar 1: Health
         if (health > 0f) {
             float a = health * elemAlpha;
             boolean critical = data.health > 0 && data.healthFraction() <= CRITICAL_THRESHOLD;
@@ -166,7 +96,7 @@ final class PlayerResources {
             int bodyCol = data.healthColor == RUBY ? CRIMSON_BODY : (0xFF << 24) | (data.healthColor & 0xFFFFFF);
             int crestCol = data.healthColor == RUBY ? CRIMSON_CREST : brighten(data.healthColor);
             int foamCol = data.healthColor == RUBY ? CRIMSON_FOAM : brighten(crestCol);
-            drawLiquidBar(gui, BarLiquidPhysics.HEALTH, BAR_X, y, BAR_WIDTH, HEALTH_H,
+            drawBatchedLiquidBar(gui, BarLiquidPhysics.HEALTH, BAR_X, y, BAR_WIDTH, HEALTH_H,
                     data.healthFraction(), motion.trail(), shdCol, bodyCol, crestCol, foamCol, a, animate);
 
             if (ClientRpg.amount("shield") > 0) {
@@ -193,10 +123,10 @@ final class PlayerResources {
         }
         y += HEALTH_H;
 
-        // Bar 2: Hunger (8-bit matte amber liquid, full width, glued below health)
+        // Bar 2: Hunger
         if (data.showFood && food > 0f) {
             float a = food * elemAlpha;
-            drawLiquidBar(gui, BarLiquidPhysics.FOOD, BAR_X, y, BAR_WIDTH, FOOD_H,
+            drawBatchedLiquidBar(gui, BarLiquidPhysics.FOOD, BAR_X, y, BAR_WIDTH, FOOD_H,
                     HudData.fraction(data.food, 20), 0f, AMBER_SHD, AMBER_BODY, AMBER_CREST, AMBER_FOAM, a, animate);
             if (numbersMaster && cfg.showFoodNumbers) {
                 drawBarValue(art, data.food + " / 20", BAR_X + BAR_WIDTH / 2f, y + 2.8f, 0.76f, TEXT_IVORY, a);
@@ -204,10 +134,10 @@ final class PlayerResources {
             y += FOOD_H;
         }
 
-        // Bar 3: Stamina / Mana / Fury (8-bit matte moss-green liquid, slender 7px height, 75% width)
+        // Bar 3: Stamina / Mana / Fury (75% width, slender 7px height)
         if (data.classResource != null) {
             float frac = HudData.fraction(data.classResource.current(), data.classResource.capacity());
-            drawLiquidBar(gui, BarLiquidPhysics.RESOURCE, BAR_X, y, RESOURCE_WIDTH, RESOURCE_H,
+            drawBatchedLiquidBar(gui, BarLiquidPhysics.RESOURCE, BAR_X, y, RESOURCE_WIDTH, RESOURCE_H,
                     frac, 0f, MOSS_SHD, MOSS_BODY, MOSS_CREST, MOSS_FOAM, elemAlpha, animate);
             if (numbersMaster && cfg.showResourceNumbers) {
                 int cur = Math.round(Math.max(0f, data.classResource.current()));
@@ -217,13 +147,11 @@ final class PlayerResources {
             y += RESOURCE_H;
         }
 
-        // Cohesive stepped pixel-art frame matching PlayerHotbar palette
         if (cfg.showBarFrame) {
             drawSteppedHotbarFrame(gui, BAR_X, BAR_Y, BAR_WIDTH, RESOURCE_WIDTH, topSectionBottom, resBottom,
                     data.showFood, data.classResource != null, elemAlpha);
         }
 
-        // Underwater air indicator (thin seamless strip below resource bar when submerged)
         if (data.showAir) {
             int airY = y + (cfg.showBarFrame ? 3 : 1);
             drawStaticSteppedBar(gui, BAR_X, airY, RESOURCE_WIDTH, 3, HudData.fraction(data.air, data.maxAir), 0f,
@@ -234,25 +162,23 @@ final class PlayerResources {
     }
 
     /**
-     * Renders an 8-bit reactive sloshing liquid bar using ONLY its own 4-tone matte palette
-     * (zero white overlays, zero diagonal stripes, strictly clamped to [x, x + w] x [y, y + h]).
+     * Batched horizontal-run 8-bit liquid renderer: ~12-16 fill() calls per bar instead of ~1,600.
+     * Strictly clamped in local [x, x + w] x [y, y + h] with zero diagonal stripes and zero white overlays.
      */
-    private void drawLiquidBar(GuiGraphics gui, int barIdx, int x, int y, int w, int h,
-                               float fraction, float trail,
-                               int shdCol, int bodyCol, int crestCol, int foamCol,
-                               float opacity, boolean animate) {
+    private void drawBatchedLiquidBar(GuiGraphics gui, int barIdx, int x, int y, int w, int h,
+                                      float fraction, float trail,
+                                      int shdCol, int bodyCol, int crestCol, int foamCol,
+                                      float opacity, boolean animate) {
         if (!animate) {
             drawStaticSteppedBar(gui, x, y, w, h, fraction, trail, shdCol, bodyCol, crestCol, foamCol, opacity);
             return;
         }
 
-        // Dark matte empty track + 1px top depth line
+        // Empty track (2 fill calls)
         gui.fill(x, y, x + w, y + h, alpha(TRACK_BG, opacity));
-        if (h >= 4) {
-            gui.fill(x, y, x + w, y + 1, alpha(TRACK_TOP_SHADOW, opacity));
-        }
+        if (h >= 4) gui.fill(x, y, x + w, y + 1, alpha(TRACK_TOP_SHADOW, opacity));
 
-        // Damage trail behind active liquid
+        // Damage trail (0-1 fill call)
         if (trail > fraction) {
             int tw = Math.round(w * Mth.clamp(trail, 0f, 1f));
             if (tw > 0) gui.fill(x, y, x + tw, y + h, alpha(SILVER_ACCENT, opacity * 0.45f));
@@ -265,70 +191,69 @@ final class PlayerResources {
         int cBody = alpha(bodyCol, opacity);
         int cCrest = alpha(crestCol, opacity);
         int cFoam = alpha(foamCol, opacity);
-        boolean partial = filled < w;
+        int cTrack = alpha(TRACK_BG, opacity);
 
-        // Precompute per-row meniscus right-edge X (for partial fill)
-        int[] rowEdge = new int[h];
-        int maxCol = filled;
-        for (int r = 0; r < h; r++) {
-            rowEdge[r] = partial ? physics.meniscusEdge(barIdx, r, h, filled, w) : w;
-            if (rowEdge[r] > maxCol) maxCol = rowEdge[r];
+        // 1) Solid base liquid body + bottom shadow (2 fill calls)
+        int botH = h >= 10 ? 3 : 2;
+        gui.fill(x, y + 1, x + filled, y + h - botH, cBody);
+        gui.fill(x, y + h - botH, x + filled, y + h, cShd);
+
+        // 2) Merged horizontal runs for the wavy top surface (dip=0 -> crest at y+0, dip=1 -> crest at y+1)
+        int col = 0;
+        while (col < filled) {
+            int dip = waves.surfaceDip(barIdx, col, w, h);
+            int runEnd = col + 2;
+            while (runEnd < filled && waves.surfaceDip(barIdx, runEnd, w, h) == dip) {
+                runEnd += 2;
+            }
+            if (runEnd > filled) runEnd = filled;
+            if (dip == 0) {
+                gui.fill(x + col, y, x + runEnd, y + 1, cCrest);
+            } else {
+                gui.fill(x + col, y + 1, x + runEnd, y + 2, cCrest);
+            }
+            col = runEnd;
         }
 
-        // Layer 1 & 2: Column-by-column 1px wavy top surface, matte body, and lagged darker depth wave
-        for (int col = 0; col < maxCol; col++) {
-            int dip = physics.surfaceDip(barIdx, col, w, h);
-            int depthY = physics.depthWaveRow(barIdx, col, w, h);
-            int px = x + col;
-            for (int r = dip; r < h; r++) {
-                if (col >= rowEdge[r]) continue;
-                int color;
-                if (r == dip) {
-                    color = cCrest;
-                } else if (r >= depthY || r == h - 1) {
-                    color = cShd;
+        // 3) Merged horizontal runs for lagged inner depth wave (1px dark crest rising into body)
+        int depthBase = h >= 10 ? h - 4 : h - 2;
+        col = 0;
+        while (col < filled) {
+            int dr = waves.depthWaveRow(barIdx, col, w, h);
+            int runEnd = col + 2;
+            while (runEnd < filled && waves.depthWaveRow(barIdx, runEnd, w, h) == dr) {
+                runEnd += 2;
+            }
+            if (runEnd > filled) runEnd = filled;
+            if (dr < depthBase) {
+                gui.fill(x + col, y + dr, x + runEnd, y + depthBase, cShd);
+            }
+            col = runEnd;
+        }
+
+        // 4) Subtle curved meniscus right edge when partially filled (only when 0 < filled < w)
+        if (filled < w) {
+            for (int r = 1; r < h; r++) {
+                int edge = waves.meniscusEdge(barIdx, r, h, filled, w);
+                if (edge > filled) {
+                    gui.fill(x + filled, y + r, x + edge, y + r + 1, r <= 2 ? cFoam : cCrest);
+                } else if (edge < filled) {
+                    gui.fill(x + edge, y + r, x + filled, y + r + 1, cTrack);
+                    if (edge > 0) gui.fill(x + edge - 1, y + r, x + edge, y + r + 1, r <= 2 ? cFoam : cCrest);
                 } else {
-                    color = cBody;
-                }
-                gui.fill(px, y + r, px + 1, y + r + 1, color);
-            }
-        }
-
-        // Layer 3: Live meniscus 1px highlight rim + discrete 1x1 splash droplets when agitated & partial
-        BarLiquidPhysics.BarState st = physics.bar(barIdx);
-        if (partial) {
-            for (int r = 0; r < h; r++) {
-                int edgeCol = rowEdge[r] - 1;
-                if (edgeCol >= 0) {
-                    int dip = physics.surfaceDip(barIdx, edgeCol, w, h);
-                    if (r >= dip) {
-                        gui.fill(x + edgeCol, y + r, x + edgeCol + 1, y + r + 1, r <= dip + 1 ? cFoam : cCrest);
-                    }
-                }
-            }
-            // 1 to 3 discrete 1x1 foam droplets in the empty track when agitated
-            if (st.agitation > 0.32f && w - filled >= 4) {
-                int dropCount = st.agitation > 0.65f ? 3 : 2;
-                for (int d = 0; d < dropCount; d++) {
-                    float t = (st.phase * 0.65f + d * 2.1f) % 6.283f;
-                    int dx = filled + 1 + Math.round((0.5f + 0.5f * (float) Math.sin(t)) * Math.min(4, w - filled - 2));
-                    int dy = Math.round(1 + (0.5f + 0.5f * (float) Math.cos(t * 1.3f + d)) * Math.max(1, h - 3));
-                    if (dx >= 0 && dx < w && dy >= 0 && dy < h && dx >= rowEdge[dy]) {
-                        gui.fill(x + dx, y + dy, x + dx + 1, y + dy + 1, cFoam);
-                    }
+                    gui.fill(x + filled - 1, y + r, x + filled, y + r + 1, r <= 2 ? cFoam : cCrest);
                 }
             }
         }
 
-        // Layer 4: 2 to 3 sparse internal 1x1 bubbles rising slowly in own lighter tone
-        if (filled >= 8 && h >= 6) {
-            int bubbleCount = h >= 10 ? 3 : 2;
-            for (int b = 0; b < bubbleCount; b++) {
-                int bx = Math.floorMod(Math.round((b * 37 + 11) + (float) Math.sin(st.phase * 0.4f + b * 2.0f) * 3f), Math.max(1, filled - 3)) + 1;
-                float rise = (st.phase * (0.28f + 0.25f * st.agitation) + b * 0.37f) % 1.0f;
+        // 5) 2 subtle rising 1x1 internal bubbles (2 fill calls)
+        if (filled >= 10 && h >= 6) {
+            float p = waves.phase(barIdx);
+            for (int b = 0; b < 2; b++) {
+                int bx = Math.floorMod(b * 47 + 15 + Math.round((float) Math.sin(p * 0.45f + b * 2.3f) * 3f), Math.max(1, filled - 4)) + 2;
+                float rise = (p * 0.22f + b * 0.51f) % 1.0f;
                 int by = h - 2 - Math.round(rise * Math.max(1, h - 4));
-                int dip = physics.surfaceDip(barIdx, bx, w, h);
-                if (by > dip && by < h - 1 && bx < rowEdge[by] - 1) {
+                if (by >= 2 && by < h - 1) {
                     gui.fill(x + bx, y + by, x + bx + 1, y + by + 1, cCrest);
                 }
             }
