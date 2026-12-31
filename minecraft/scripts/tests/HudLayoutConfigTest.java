@@ -15,7 +15,7 @@ public final class HudLayoutConfigTest {
         HudLayoutConfig def = HudLayoutConfig.defaults();
         check(def.status.offsetX == 0f && def.status.offsetY == 0f, "default status offset");
         check(def.status.scale == 1.0f && def.status.opacity == 1.0f, "default status scale/opacity");
-        check(def.showHealthNumbers && def.showFoodNumbers && def.showResourceNumbers && def.showBarFrame, "default toggles true");
+        check(def.showHealthNumbers && def.showFoodNumbers && def.showResourceNumbers && def.showBarFrame && def.animateBars, "default toggles true");
 
         // 2. Round-trip JSON serialization & disk persistence
         HudLayoutConfig custom = HudLayoutConfig.defaults();
@@ -27,6 +27,7 @@ public final class HudLayoutConfigTest {
         custom.minimap.scale = 0.75f;
         custom.showFoodNumbers = false;
         custom.showBarFrame = false;
+        custom.animateBars = false;
 
         Path tmp = Files.createTempFile("toe-hud-test", ".json");
         try {
@@ -38,10 +39,16 @@ public final class HudLayoutConfigTest {
             check(Math.abs(loaded.status.opacity - 0.85f) < 0.01f, "loaded status opacity");
             check(Math.abs(loaded.hotbar.offsetY - (-12f)) < 0.01f, "loaded hotbar offsetY");
             check(Math.abs(loaded.minimap.scale - 0.75f) < 0.01f, "loaded minimap scale");
-            check(loaded.showHealthNumbers && !loaded.showFoodNumbers && loaded.showResourceNumbers && !loaded.showBarFrame, "loaded toggles");
+            check(loaded.showHealthNumbers && !loaded.showFoodNumbers && loaded.showResourceNumbers && !loaded.showBarFrame && !loaded.animateBars, "loaded toggles");
         } finally {
             Files.deleteIfExists(tmp);
         }
+
+        // 2b. Legacy JSON without animateBars field must default animateBars=true without losing saved layout
+        HudLayoutConfig legacy = HudLayoutConfig.fromJson(
+                "{\"status\":{\"offsetX\":12,\"offsetY\":-4,\"scale\":1.10,\"opacity\":0.90},\"showBarFrame\":true}");
+        check(legacy.animateBars, "legacy json defaults animateBars=true");
+        check(Math.abs(legacy.status.offsetX - 12f) < 0.01f && Math.abs(legacy.status.scale - 1.10f) < 0.01f, "legacy json preserves layout");
 
         // 3. Clamping extreme / invalid values
         HudLayoutConfig extreme = HudLayoutConfig.fromJson(

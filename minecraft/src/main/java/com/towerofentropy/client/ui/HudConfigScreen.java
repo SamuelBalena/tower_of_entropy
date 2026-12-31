@@ -177,11 +177,12 @@ public final class HudConfigScreen extends Screen {
         // Status toggles row (or Quick Align info for Hotbar/Minimap)
         int togY = panelY + 83;
         if (selected == Target.STATUS) {
-            int bw = (slW - 6) / 4;
+            int bw = (slW - 8) / 5;
             drawToggle(gui, slX, togY, bw, 15, "Vida", draft.showHealthNumbers, mouseX, mouseY);
             drawToggle(gui, slX + (bw + 2), togY, bw, 15, "Fome", draft.showFoodNumbers, mouseX, mouseY);
-            drawToggle(gui, slX + (bw + 2) * 2, togY, bw, 15, "Recurso", draft.showResourceNumbers, mouseX, mouseY);
-            drawToggle(gui, slX + (bw + 2) * 3, togY, bw, 15, "Moldura", draft.showBarFrame, mouseX, mouseY);
+            drawToggle(gui, slX + (bw + 2) * 2, togY, bw, 15, "Rec.", draft.showResourceNumbers, mouseX, mouseY);
+            drawToggle(gui, slX + (bw + 2) * 3, togY, bw, 15, "Borda", draft.showBarFrame, mouseX, mouseY);
+            drawToggle(gui, slX + (bw + 2) * 4, togY, slW - (bw + 2) * 4, 15, "Anim.", draft.animateBars, mouseX, mouseY);
         } else {
             String info = String.format(Locale.ROOT, "Offset: X=%d  Y=%d  (Shift+Setas = 5px)",
                     Math.round(el.offsetX), Math.round(el.offsetY));
@@ -275,11 +276,12 @@ public final class HudConfigScreen extends Screen {
         // Status toggles
         if (selected == Target.STATUS) {
             int togY = panelY + 83;
-            int bw = (slW - 6) / 4;
+            int bw = (slW - 8) / 5;
             if (hit(mx, my, slX, togY, bw, 15)) { draft.showHealthNumbers = !draft.showHealthNumbers; return true; }
             if (hit(mx, my, slX + (bw + 2), togY, bw, 15)) { draft.showFoodNumbers = !draft.showFoodNumbers; return true; }
             if (hit(mx, my, slX + (bw + 2) * 2, togY, bw, 15)) { draft.showResourceNumbers = !draft.showResourceNumbers; return true; }
             if (hit(mx, my, slX + (bw + 2) * 3, togY, bw, 15)) { draft.showBarFrame = !draft.showBarFrame; return true; }
+            if (hit(mx, my, slX + (bw + 2) * 4, togY, slW - (bw + 2) * 4, 15)) { draft.animateBars = !draft.animateBars; return true; }
         }
 
         // Mid buttons: Align / Reset / Reset All
@@ -299,6 +301,7 @@ public final class HudConfigScreen extends Screen {
                     draft.showFoodNumbers = true;
                     draft.showResourceNumbers = true;
                     draft.showBarFrame = true;
+                    draft.animateBars = true;
                 }
                 case HOTBAR -> draft.hotbar = HudLayoutConfig.defaultHotbar();
                 case MINIMAP -> draft.minimap = HudLayoutConfig.defaultMinimap();

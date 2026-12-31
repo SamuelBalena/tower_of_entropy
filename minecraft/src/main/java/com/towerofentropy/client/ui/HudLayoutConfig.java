@@ -53,6 +53,7 @@ public final class HudLayoutConfig {
     public boolean showFoodNumbers = true;
     public boolean showResourceNumbers = true;
     public boolean showBarFrame = true;
+    public boolean animateBars = true;
 
     private static HudLayoutConfig active;
     private static HudLayoutConfig previewDraft;
@@ -83,6 +84,7 @@ public final class HudLayoutConfig {
         c.showFoodNumbers = showFoodNumbers;
         c.showResourceNumbers = showResourceNumbers;
         c.showBarFrame = showBarFrame;
+        c.animateBars = animateBars;
         return c;
     }
 
@@ -161,12 +163,13 @@ public final class HudLayoutConfig {
                 "  \"showHealthNumbers\": %s,\n" +
                 "  \"showFoodNumbers\": %s,\n" +
                 "  \"showResourceNumbers\": %s,\n" +
-                "  \"showBarFrame\": %s\n" +
+                "  \"showBarFrame\": %s,\n" +
+                "  \"animateBars\": %s\n" +
                 "}\n",
                 status.offsetX, status.offsetY, status.scale, status.opacity,
                 hotbar.offsetX, hotbar.offsetY, hotbar.scale, hotbar.opacity,
                 minimap.offsetX, minimap.offsetY, minimap.scale, minimap.opacity,
-                showHealthNumbers, showFoodNumbers, showResourceNumbers, showBarFrame);
+                showHealthNumbers, showFoodNumbers, showResourceNumbers, showBarFrame, animateBars);
     }
 
     public static HudLayoutConfig fromJson(String json) {
@@ -179,6 +182,7 @@ public final class HudLayoutConfig {
         cfg.showFoodNumbers = parseBool(json, "showFoodNumbers", true);
         cfg.showResourceNumbers = parseBool(json, "showResourceNumbers", true);
         cfg.showBarFrame = parseBool(json, "showBarFrame", true);
+        cfg.animateBars = parseBool(json, "animateBars", true);
         cfg.clampAll();
         return cfg;
     }
