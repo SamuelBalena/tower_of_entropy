@@ -44,8 +44,8 @@ final class BuildAttributesScreen extends Screen {
 
     private final Screen parent;
     private int left, top, panelW, panelH;
-    private double camX = 1500.0, camY = 1500.0;
-    private double zoom = 0.36;
+    private double camX = 0.0, camY = 0.0;
+    private double zoom = 0.38;
     private boolean dragging;
     private double dragMoved;
 
@@ -171,11 +171,6 @@ final class BuildAttributesScreen extends Screen {
             }
         }
 
-        // Subtle class sector labels (matches reference layout)
-        drawWorldLabel(gui, cx, cy, 1500, 1140, "Guerreiro", 0xFFB8A994);
-        drawWorldLabel(gui, cx, cy, 1160, 1700, "Arqueiro", 0xFFB8A994);
-        drawWorldLabel(gui, cx, cy, 1840, 1700, "Mago", 0xFFB8A994);
-
         // 2. Circular PNG nodes + 8-bit category icons
         PassiveTreeRules.Node hovered = null;
         RenderSystem.enableBlend();
@@ -226,6 +221,11 @@ final class BuildAttributesScreen extends Screen {
             }
         }
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+        // Class sector labels rendered ABOVE lines & nodes in empty breathing gaps (matches reference Z-order)
+        drawWorldLabel(gui, cx, cy, 0, -235, "Guerreiro", 0xFFD8CCB8);
+        drawWorldLabel(gui, cx, cy, -210, 125, "Arqueiro", 0xFFD8CCB8);
+        drawWorldLabel(gui, cx, cy, 210, 125, "Mago", 0xFFD8CCB8);
         gui.disableScissor();
 
         // Bottom live stat summary bar (matches ref_passive_tree.png)

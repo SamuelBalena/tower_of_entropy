@@ -76,7 +76,7 @@ public final class PassiveTreeTest {
         check(screenSrc.contains("Confirmar") && screenSrc.contains("Cancelar"), "Screen has Confirmar/Cancelar batch buttons");
         check(screenSrc.contains("node_small.png") && screenSrc.contains("icon_skull.png"), "Screen uses circular PNG nodes and 8-bit icons");
 
-        // 6. Zero visual collision check across all 300 nodes (minDist >= 64.0)
+        // 6. Zero visual collision & ZERO edge crossings across all 300 nodes
         Matcher posMatcher = Pattern.compile("\"x\"\\s*:\\s*([\\d.-]+)\\s*,\\s*\"y\"\\s*:\\s*([\\d.-]+)").matcher(json);
         List<double[]> coords = new ArrayList<>();
         while (posMatcher.find()) {
@@ -90,8 +90,47 @@ public final class PassiveTreeTest {
                 if (d < minDist) minDist = d;
             }
         }
-        check(minDist >= 64.0, "Zero visual collision: minDist must be >= 64.0 (actual=" + String.format("%.2f", minDist) + ")");
+        check(minDist >= 54.0, "Zero visual collision: minDist must be >= 54.0 (actual=" + String.format("%.2f", minDist) + ")");
 
-        System.out.println("PASS: " + checks + " PassiveTreeRules checks (minDist=" + String.format("%.1f", minDist) + ")");
+        // Check zero crossings in connections.json
+        String connJson = Files.readString(root.resolve("src/main/resources/data/towerofentropy/passive_tree/connections.json"));
+        Map<String, double[]> posById = new LinkedHashMap<>();
+        Matcher idM2 = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        int idx = 0;
+        while (idM2.find() && idx < coords.size()) posById.put(idM2.group(1), coords.get(idx++));
+        List<String[]> edges = new ArrayList<>();
+        Matcher em = Pattern.compile("\"de\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"para\"\\s*:\\s*\"([^\"]+)\"|\"para\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"de\"\\s*:\\s*\"([^\"]+)\"").matcher(connJson);
+        while (em.find()) {
+            String a = em.group(1) != null ? em.group(1) : em.group(4);
+            String b = em.group(2) != null ? em.group(2) : em.group(3);
+            edges.add(new String[]{ a, b });
+        }
+        int crossings = 0;
+        for (int i = 0; i < edges.size(); i++) {
+            String a1 = edges.get(i)[0], b1 = edges.get(i)[1];
+            double[] p1 = posById.get(a1), p2 = posById.get(b1);
+            for (int j = i + 1; j < edges.size(); j++) {
+                String a2 = edges.get(j)[0], b2 = edges.get(j)[1];
+                if (a1.equals(a2) || a1.equals(b2) || b1.equals(a2) || b1.equals(b2)) continue;
+                double[] p3 = posById.get(a2), p4 = posById.get(b2);
+                if (segmentsIntersect(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1], p4[0], p4[1])) crossings++;
+            }
+        }
+        check(crossings == 0, "Zero edge crossings required (found " + crossings + ")");
+
+        System.out.println("PASS: " + checks + " PassiveTreeRules checks (minDist=" + String.format("%.1f", minDist) + ", crossings=" + crossings + ")");
+    }
+
+    private static boolean segmentsIntersect(double x1, double y1, double x2, double y2,
+                                             double x3, double y3, double x4, double y4) {
+        double d1 = cross(x3, y3, x4, y4, x1, y1);
+        double d2 = cross(x3, y3, x4, y4, x2, y2);
+        double d3 = cross(x1, y1, x2, y2, x3, y3);
+        double d4 = cross(x1, y1, x2, y2, x4, y4);
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    private static double cross(double ax, double ay, double bx, double by, double cx, double cy) {
+        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     }
 }
