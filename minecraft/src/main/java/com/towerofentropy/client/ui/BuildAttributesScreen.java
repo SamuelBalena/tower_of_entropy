@@ -134,23 +134,24 @@ final class BuildAttributesScreen extends Screen {
                 + (draft.isEmpty() ? "" : " (+" + draft.size() + " pendentes)");
         gui.drawString(ArcaneFont.get(), hdr, left + 10, top + 10, 0xFFD8D0C5, false);
 
-        int viewX = left + 4, viewY = top + 26, viewW = panelW - 8, viewH = panelH - 30;
+        int viewX = left + 4, viewY = top + 26, viewW = panelW - 8, viewH = panelH - 46;
         gui.enableScissor(viewX, viewY, viewX + viewW, viewY + viewH);
-        gui.fill(viewX, viewY, viewX + viewW, viewY + viewH, 0xFF0A090D);
+        gui.fill(viewX, viewY, viewX + viewW, viewY + viewH, 0xFF080A0F);
 
-        // Subtle starry backdrop
-        for (int i = 0; i < 36; i++) {
+        // Subtle dark galaxy nebula & constellation backdrop (matches ref_passive_tree.png)
+        gui.fill(viewX + viewW / 6, viewY + viewH / 6, viewX + viewW * 5 / 6, viewY + viewH * 5 / 6, 0x22101A28);
+        for (int i = 0; i < 42; i++) {
             int sx = viewX + ((i * 97 + 19) % Math.max(1, viewW));
             int sy = viewY + ((i * 53 + 11) % Math.max(1, viewH));
-            gui.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0x44C8B898 : 0x337A8294);
+            gui.fill(sx, sy, sx + 1, sy + 1, (i % 4 == 0) ? 0x55B8A88A : 0x33708098);
         }
 
         double cx = viewX + viewW / 2.0;
         double cy = viewY + viewH / 2.0;
         float pulse = 0.72f + 0.28f * Mth.sin((System.currentTimeMillis() % 1400L) / 1400.0f * Mth.TWO_PI);
-        int draftLineCol = ((int) (pulse * 255) << 24) | 0xF0C86E;
+        int draftLineCol = ((int) (pulse * 255) << 24) | 0xDFB864;
 
-        // 1. Solid continuous connection lines (thin when locked, thicker & luminous when allocated/drafted)
+        // 1. Solid continuous connection lines (aged iron locked, muted antique gold allocated)
         Set<String> drawnEdges = new HashSet<>();
         for (var node : graph.values()) {
             int x1 = (int) Math.round(cx + (node.x() - camX) * zoom);
@@ -164,11 +165,16 @@ final class BuildAttributesScreen extends Screen {
                 int y2 = (int) Math.round(cy + (nb.y() - camY) * zoom);
                 boolean bothAlloc = allocated.contains(node.id()) && allocated.contains(nbId);
                 boolean inDraft = effective.contains(node.id()) && effective.contains(nbId) && !bothAlloc;
-                int lineColor = bothAlloc ? 0xFFD4B06A : inDraft ? draftLineCol : 0xFF2D2B33;
+                int lineColor = bothAlloc ? 0xFFC29E56 : inDraft ? draftLineCol : 0xFF2C2925;
                 int thickness = (bothAlloc || inDraft) ? 2 : 1;
                 drawSolidLine(gui, x1, y1, x2, y2, lineColor, thickness);
             }
         }
+
+        // Subtle class sector labels (matches reference layout)
+        drawWorldLabel(gui, cx, cy, 1500, 1140, "Guerreiro", 0xFFB8A994);
+        drawWorldLabel(gui, cx, cy, 1160, 1700, "Arqueiro", 0xFFB8A994);
+        drawWorldLabel(gui, cx, cy, 1840, 1700, "Mago", 0xFFB8A994);
 
         // 2. Circular PNG nodes + 8-bit category icons
         PassiveTreeRules.Node hovered = null;
@@ -188,15 +194,15 @@ final class BuildAttributesScreen extends Screen {
             boolean isAvail = !effective.contains(node.id())
                     && PassiveTreeRules.canAllocate(graph, effective, startId, node.id(), remainingAfterDraft);
 
-            // Tint circular frame by state & class sector
+            // Matte dark-fantasy palette: aged iron locked, antique silver available, muted aged gold allocated
             if (isAlloc) {
-                setSectorColor(node.region());
+                RenderSystem.setShaderColor(0.82f, 0.68f, 0.42f, 1.0f);
             } else if (isDraft) {
-                RenderSystem.setShaderColor(0.96f, 0.80f * pulse + 0.15f, 0.42f, 1.0f);
+                RenderSystem.setShaderColor(0.92f, 0.76f * pulse + 0.14f, 0.44f, 1.0f);
             } else if (isAvail) {
-                RenderSystem.setShaderColor(0.58f, 0.72f, 0.86f, 1.0f);
+                RenderSystem.setShaderColor(0.62f, 0.68f, 0.74f, 1.0f);
             } else {
-                RenderSystem.setShaderColor(0.32f, 0.31f, 0.35f, 0.92f);
+                RenderSystem.setShaderColor(0.28f, 0.26f, 0.24f, 0.94f);
             }
 
             ResourceLocation frameTex = isKeystone ? NODE_KEYSTONE : isNotable ? NODE_NOTABLE : NODE_SMALL;
@@ -222,6 +228,14 @@ final class BuildAttributesScreen extends Screen {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         gui.disableScissor();
 
+        // Bottom live stat summary bar (matches ref_passive_tree.png)
+        var sum = PassiveTreeRules.aggregate(graph, effective);
+        String summary = String.format("+%d FOR  |  +%d DES  |  +%d INT  |  +%d%% Dano  |  +%d%% Vida",
+                sum.str(), sum.dex(), sum.intel(), Math.round(sum.damageInc() * 100), Math.round(sum.hpPct() * 100));
+        gui.fill(left + 4, top + panelH - 18, left + panelW - 50, top + panelH - 4, 0xCC141317);
+        ArcaneSkin.centerText(gui, ArcaneFont.get(), Component.literal(summary),
+                left + (panelW - 46) / 2, top + panelH - 15, 0xFFD0C5B2);
+
         super.render(gui, mouseX, mouseY, partialTick);
 
         if (hovered != null) {
@@ -239,17 +253,10 @@ final class BuildAttributesScreen extends Screen {
         }
     }
 
-    private static void setSectorColor(String region) {
-        String r = region == null ? "" : region.toLowerCase(Locale.ROOT);
-        if (r.contains("guerreiro")) {
-            RenderSystem.setShaderColor(0.86f, 0.42f, 0.34f, 1.0f); // Crimson / aged gold
-        } else if (r.contains("arqueiro")) {
-            RenderSystem.setShaderColor(0.42f, 0.74f, 0.50f, 1.0f); // Moss emerald
-        } else if (r.contains("mago") || r.contains("feiticeiro")) {
-            RenderSystem.setShaderColor(0.44f, 0.64f, 0.90f, 1.0f); // Arcane sapphire
-        } else {
-            RenderSystem.setShaderColor(0.86f, 0.74f, 0.48f, 1.0f); // Universal aged gold
-        }
+    private void drawWorldLabel(GuiGraphics gui, double cx, double cy, double wx, double wy, String text, int color) {
+        int sx = (int) Math.round(cx + (wx - camX) * zoom);
+        int sy = (int) Math.round(cy + (wy - camY) * zoom);
+        ArcaneSkin.centerText(gui, ArcaneFont.get(), Component.literal(text), sx, sy, color);
     }
 
     private static ResourceLocation iconFor(PassiveTreeRules.Node node) {
