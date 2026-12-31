@@ -130,4 +130,30 @@ public final class PassiveTreeData {
         }
         return changed;
     }
+
+    /** Authoritatively allocates a batch of drafted nodes in strict adjacency order. */
+    public static boolean handleBatchAllocate(ServerPlayer player, List<String> nodeIds) {
+        if (nodeIds == null || nodeIds.isEmpty()) return false;
+        var data = RpgData.data(player);
+        var role = RpgData.role(data);
+        if (role == null) return false;
+        migrateIfNeeded(data);
+        var g = graph();
+        var alloc = allocated(data);
+        String startId = PassiveTreeRules.startNodeId(role.name(), g);
+        boolean changed = false;
+        for (String id : nodeIds) {
+            int free = PassiveTreeRules.availablePoints(RpgData.level(data), alloc.size());
+            if (PassiveTreeRules.canAllocate(g, alloc, startId, id, free)) {
+                alloc.add(id);
+                changed = true;
+            }
+        }
+        if (changed) {
+            saveAllocated(data, alloc);
+            RpgEvents.refreshBuild(player, data);
+            RpgNetwork.sync(player);
+        }
+        return changed;
+    }
 }

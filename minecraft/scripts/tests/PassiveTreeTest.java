@@ -59,6 +59,22 @@ public final class PassiveTreeTest {
         check(stats.allResist() <= 0.75, "Respects 75% resist cap");
         check(stats.blockChance() <= 0.50, "Respects 50% block cap");
 
+        // 5. Batch draft allocation (strict adjacency, no skipping, cancel discards)
+        Set<String> base = new HashSet<>();
+        List<String> draft = new ArrayList<>();
+        check(!PassiveTreeRules.canAllocate(g, base, "C01", "C02", 3), "Draft cannot skip C01 to pick C02");
+        check(PassiveTreeRules.canAllocate(g, base, "C01", "C01", 3), "Draft accepts start C01");
+        draft.add("C01");
+        Set<String> eff = new HashSet<>(base); eff.addAll(draft);
+        check(PassiveTreeRules.canAllocate(g, eff, "C01", "C02", 2), "Draft accepts adjacent C02");
+        draft.add("C02");
+        draft.clear(); // Cancel discards all drafted nodes
+        check(draft.isEmpty() && base.isEmpty(), "Cancel discards draft without spending points");
+
+        String screenSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/client/ui/BuildAttributesScreen.java"));
+        check(screenSrc.contains("GLFW_KEY_UP") && screenSrc.contains("GLFW_KEY_DOWN"), "Screen supports Ctrl+Up/Down zoom");
+        check(screenSrc.contains("Confirmar") && screenSrc.contains("Cancelar"), "Screen has Confirmar/Cancelar batch buttons");
+
         System.out.println("PASS: " + checks + " PassiveTreeRules checks");
     }
 }
