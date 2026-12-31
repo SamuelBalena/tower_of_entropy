@@ -1,16 +1,20 @@
 #version 330 compatibility
-#include "/lib/options.glsl"
-#include "/lib/smaa/integration.glsl"
-
-uniform sampler2D colortex1, smaaArea, smaaSearch;
+uniform sampler2D colortex8;
 varying vec2 uv;
-const int RGBA8 = 32856;
-const int colortex2Format = RGBA8;
-/* DRAWBUFFERS:2 */
+
+vec3 sanitizeCopy(vec3 c) {
+    vec3 safe = vec3(
+        (isnan(c.r) || isinf(c.r)) ? 0.0 : c.r,
+        (isnan(c.g) || isinf(c.g)) ? 0.0 : c.g,
+        (isnan(c.b) || isinf(c.b)) ? 0.0 : c.b
+    );
+    return clamp(safe, vec3(0.0), vec3(8.0));
+}
+
+/* DRAWBUFFERS:70 */
 void main() {
-    vec2 pixel;
-    vec4 offsets[3];
-    SMAABlendingWeightCalculationVS(uv, pixel, offsets);
-    gl_FragData[0] = SMAABlendingWeightCalculationPS(
-        uv, pixel, offsets, colortex1, smaaArea, smaaSearch, vec4(0.0));
+    // Zero-feedback copy: reads ONLY colortex8, writes stabilized HDR frame to colortex7 (history) and colortex0 (SMAA/final)
+    vec3 stabilized = sanitizeCopy(texture2D(colortex8, uv).rgb);
+    gl_FragData[0] = vec4(stabilized, 1.0);
+    gl_FragData[1] = vec4(stabilized, 1.0);
 }

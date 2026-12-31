@@ -64,3 +64,32 @@ const float drynessHalflife = 14.0;
 #define COSMIC_NEBULA 0.65 // [0.0 0.35 0.65 1.0]
 #define COSMIC_BAND 0.65 // [0.0 0.35 0.65 1.0]
 #define FANTASY_CHROMA 0.65 // [0.0 0.35 0.65 1.0]
+
+// Soft cube bevel, wrap diffuse & soft corner AO
+#define TOE_SOFT_BEVEL 1
+#define TOE_BEVEL_HORIZONTAL 0
+#define TOE_BEVEL_WIDTH 0.08
+#define TOE_BEVEL_STRENGTH 0.26
+#define TOE_WRAP_DIFFUSE 1
+#define TOE_DIFFUSE_WRAP 0.24
+#define TOE_SOFT_AO 1
+#define TOE_SOFT_EDGE_SHADE 0
+#define TOE_SOFT_MICRO_BLUR 0
+
+// Cinematic visual upgrade (modular toggles)
+#define TOE_CINEMATIC_WATER 1
+#define TOE_GOD_RAYS 1
+#define TOE_GOD_RAY_STRENGTH 0.42
+#define TOE_SOFT_BLOOM 1
+#define TOE_BLOOM_STRENGTH 0.30
+#define TOE_AERIAL_HAZE 1
+#define TOE_FOLIAGE_SSS 1
+#define TOE_FILMIC_GRADE 1
+#define TOE_CINEMATIC_DOF 0
+
+// Temporal stability (TAA by reprojection, zero vertex jitter) & diagnostics
+#define TOE_TAA 1
+#define TOE_TAA_BLEND 0.84
+#define TOE_TAA_SHARPEN 0.18
+#define TOE_DIAG_REFLECTIONS 1
+#define TOE_DIAG_PROOF_BADGE 0

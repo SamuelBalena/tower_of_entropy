@@ -25,18 +25,19 @@ float rainSurface(inout SurfaceMaterial m, inout vec3 albedo, inout vec3 normal,
         vec2 p = (mat3(gbufferModelViewInverse) * viewPos + cameraPosition).xz;
         float basin = sin(p.x * 1.71 + sin(p.y * 0.83)) * cos(p.y * 1.38 - sin(p.x * 0.53));
         puddle = smoothstep(0.50, 0.86, basin) * smoothstep(0.34, 0.95, wet);
-        m.roughness = mix(m.roughness, 0.17, puddle);
+        m.roughness = mix(m.roughness, 0.26, puddle);
         // Keep residual wetness and reflections. A dry basin or dry weather cannot add a ripple.
-        if (puddle <= 0.0 || rainStrength <= 0.0) return puddle;
+        float rippleFade = 1.0 - smoothstep(6.0, 20.0, length(viewPos));
+        if (puddle <= 0.0 || rainStrength <= 0.0 || rippleFade <= 0.01) return puddle;
         vec2 cell = floor(p * 2.1);
         vec2 seed = fract(sin(vec2(dot(cell, vec2(42.7, 17.3)), dot(cell, vec2(23.1, 83.9)))) * 4375.23);
         vec2 delta = fract(p * 2.1) - mix(vec2(0.34), vec2(0.66), seed);
         float radius = length(delta);
         if (radius >= 0.28) return puddle;
-        float phase = fract(frameTimeCounter * (0.82 + seed.x * 0.3) + seed.y);
-        float wave = sin((radius - phase * 0.32) * 99.0) * (1.0 - smoothstep(0.07, 0.28, radius));
-        wave *= smoothstep(0.0, 0.2, phase) * (1.0 - phase) * rainStrength * puddle;
-        vec3 perturbation = vec3(delta.x, 0.0, delta.y) * wave * 0.24;
+        float phase = fract(frameTimeCounter * (0.72 + seed.x * 0.22) + seed.y);
+        float wave = sin((radius - phase * 0.32) * 42.0) * (1.0 - smoothstep(0.07, 0.28, radius));
+        wave *= smoothstep(0.0, 0.22, phase) * (1.0 - phase) * rainStrength * puddle * rippleFade;
+        vec3 perturbation = vec3(delta.x, 0.0, delta.y) * wave * 0.10;
         normal = normalize(normal + vec3(dot(gbufferModelViewInverse[0].xyz, perturbation),
             dot(gbufferModelViewInverse[1].xyz, perturbation), dot(gbufferModelViewInverse[2].xyz, perturbation)));
     }

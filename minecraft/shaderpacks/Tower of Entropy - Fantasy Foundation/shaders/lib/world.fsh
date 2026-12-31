@@ -87,6 +87,17 @@ varying vec3 rainData;
 /* DRAWBUFFERS:036 */
 #endif
 void main() {
+#if defined(WORLD_LIGHTING) && defined(SOLID_MATERIALS) && MATERIAL_QUALITY > 0
+    // Compute derivatives BEFORE any discard or divergent lava return (NVIDIA 2x2 quad safety)
+    vec3 preWorldPosSafe = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz + fract(cameraPosition);
+    vec3 preFwPos = fwidth(preWorldPosSafe);
+    float prePixelFootprint = max(preFwPos.x, max(preFwPos.y, preFwPos.z));
+    vec3 preGeoN = normalize(normalView + vec3(0.0, 0.0, 0.00001));
+    float preNormalVar = length(dFdx(preGeoN)) + length(dFdy(preGeoN));
+#endif
+#ifdef LAVA
+    vec3 lavaFace = cross(dFdx(viewPos), dFdy(viewPos));
+#endif
 #ifdef WEATHER
     if (rainData.y > 0.5) {
         float distanceToEye = length(viewPos);
@@ -118,10 +129,9 @@ void main() {
 #endif
 #ifdef LAVA
     // Derivatives of the actual mesh also identify fluid sides with an up-facing vertex normal.
-    vec3 face = cross(dFdx(viewPos), dFdy(viewPos));
     if (lavaMaterial > 0.5) {
         float fog = smoothstep(fogStart, max(fogStart + 0.1, fogEnd), length(viewPos));
-        vec3 molten = lavaColor(viewPos, face, lavaMaterial > 1.5, base.rg);
+        vec3 molten = lavaColor(viewPos, lavaFace, lavaMaterial > 1.5, base.rg);
 #if FOG_MODE > 0
         molten = applyCinematicFog(molten, lightingFog(), fog, viewPos, lightUV.y);
 #else
@@ -135,9 +145,9 @@ void main() {
     }
 #endif
 #ifdef WORLD_LIGHTING
-    vec3 normal = normalize(normalView);
+    vec3 normal = normalize(normalView + vec3(0.0, 0.0, 0.00001));
 #if defined(SOLID_MATERIALS) && MATERIAL_QUALITY > 0
-    vec3 rgb = shadeSolidMaterial(base.rgb, normal);
+    vec3 rgb = shadeSolidMaterial(base.rgb, normal, preWorldPosSafe, prePixelFootprint, preNormalVar);
 #else
     vec3 rgb = base.rgb * worldLighting(viewPos, normal, lightUV);
 #if defined(BLOCK_ENTITY_MATERIAL) && MATERIAL_QUALITY > 0

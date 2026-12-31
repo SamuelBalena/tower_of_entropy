@@ -116,7 +116,7 @@ vec3 materialSpecular(SurfaceMaterial m, WorldLight light, vec3 normal, vec3 eye
 #else
     float visibility = 0.25 / max(mix(1.0, nl * nv, 0.45), 0.1);
 #endif
-    float lobe = min(distribution * visibility, 1.8);
+    float lobe = min(distribution * visibility, 1.15);
 #endif
     return fresnel * light.irradiance * nl * lobe * mix(0.32, 1.0, clamp(max(m.f0.r, max(m.f0.g, m.f0.b)) * 3.0, 0.0, 1.0));
 }
@@ -125,7 +125,7 @@ vec3 materialSpecular(SurfaceMaterial m, WorldLight light, vec3 normal, vec3 eye
 #include "/lib/rain_surface.glsl"
 #endif
 
-vec3 shadeSolidMaterial(vec3 albedo, vec3 geometryNormal) {
+vec3 shadeSolidMaterial(vec3 albedo, vec3 geometryNormal, vec3 worldPosSafe, float pixelFootprint, float preNormalVar) {
     SurfaceMaterial m = fallbackMaterial(solidMaterial);
     vec3 normal = geometryNormal;
     bool mappedEmission = false;
@@ -137,13 +137,60 @@ vec3 shadeSolidMaterial(vec3 albedo, vec3 geometryNormal) {
 #if WET_SURFACES > 0
     puddle = rainSurface(m, albedo, normal, geometryNormal);
 #endif
+    // Compute bevel normal perturbation cleanly using pre-discard world derivatives
+    float bevelActive = 0.0;
+#if TOE_SOFT_BEVEL > 0
+    vec3 worldGeoN = normalize(mat3(gbufferModelViewInverse) * geometryNormal);
+#if TOE_BEVEL_HORIZONTAL == 0
+    float faceAllowed = 1.0 - step(0.85, abs(worldGeoN.y));
+#else
+    float faceAllowed = 1.0;
+#endif
+    float axisAligned = max(abs(worldGeoN.x), max(abs(worldGeoN.y), abs(worldGeoN.z)));
+    bool isFoliageOrNonCube = (solidMaterial >= 11200.5 && solidMaterial <= 11218.5)
+        || abs(solidMaterial - 11112.0) < 0.5;
+    if (faceAllowed > 0.5 && axisAligned > 0.90 && tint.a > 0.99 && !isFoliageOrNonCube) {
+        float dist = length(viewPos);
+        float bevelFade = faceAllowed * (1.0 - smoothstep(18.0, 48.0, dist))
+            * (1.0 - smoothstep(TOE_BEVEL_WIDTH * 0.80, TOE_BEVEL_WIDTH * 1.90, pixelFootprint));
+        if (bevelFade > 0.005) {
+            vec3 p = fract(worldPosSafe - worldGeoN * 0.002);
+            vec3 edge = smoothstep(1.0 - TOE_BEVEL_WIDTH, 1.0, p) - smoothstep(TOE_BEVEL_WIDTH, 0.0, p);
+            edge -= worldGeoN * dot(edge, worldGeoN);
+            vec3 worldPerturb = clamp(edge * (TOE_BEVEL_STRENGTH * bevelFade), vec3(-0.35), vec3(0.35));
+            bevelActive = length(worldPerturb);
+            vec3 viewPerturb = vec3(
+                dot(gbufferModelViewInverse[0].xyz, worldPerturb),
+                dot(gbufferModelViewInverse[1].xyz, worldPerturb),
+                dot(gbufferModelViewInverse[2].xyz, worldPerturb));
+            normal = normalize(normal + viewPerturb);
+#if TOE_SOFT_EDGE_SHADE > 0
+            albedo *= 1.0 + clamp(worldPerturb.y * 0.14, -0.07, 0.07);
+#endif
+        }
+    }
+#endif
+    // Combine safe pre-discard normal derivative with analytic bevel curvature (zero corrupted 2x2 quad derivatives!)
+    float normalVar = clamp(preNormalVar + bevelActive * 1.65, 0.0, 1.5);
     WorldLight light = sampleWorldLight(viewPos, normal, lightUV, geometryNormal);
     vec3 eye = normalize(-viewPos);
     vec3 energy = light.ambient * mix(1.0, m.ao, 0.65) + light.direct + light.blockLight;
     vec3 body = albedo * compressLighting(energy);
+#if TOE_FOLIAGE_SSS > 0
+    bool isThinFoliage = (solidMaterial >= 11200.5 && solidMaterial <= 11214.5)
+        || abs(solidMaterial - 11217.0) < 0.5 || abs(solidMaterial - 11111.0) < 0.5;
+    if (isThinFoliage) {
+        body += foliageTranslucency(viewPos, eye, lightUV, albedo);
+    }
+#endif
     vec3 tintF0 = mix(m.f0, m.f0 * mix(vec3(0.55), vec3(1.0), albedo), m.metal * 0.45);
     m.f0 = tintF0;
-    vec3 highlight = materialSpecular(m, light, normal, eye);
+    // Geometric specular AA: widen effective roughness on beveled/grazing/distant edges to eliminate 1px flicker
+    float specVar = clamp(normalVar * 0.65 + pixelFootprint * 0.25, 0.0, 0.60);
+    m.roughness = clamp(sqrt(m.roughness * m.roughness + specVar * 0.34), 0.24, 1.0);
+    float specAA = clamp(1.0 - normalVar * 0.60, 0.28, 1.0);
+    vec3 highlight = materialSpecular(m, light, normal, eye) * specAA;
+    highlight = highlight / (1.0 + highlight * 0.85);
     vec3 skySheen = light.skyColor * light.sky * m.f0 * m.metal *
         (0.32 + 0.38 * fresnelWeight(max(dot(normal, eye), 0.0))) * (1.0 - 0.5 * m.roughness);
     body *= 1.0 - MATERIAL_SPECULAR * (0.32 * m.metal + 0.10 * max(m.f0.r, max(m.f0.g, m.f0.b)));
@@ -155,16 +202,19 @@ vec3 shadeSolidMaterial(vec3 albedo, vec3 geometryNormal) {
 #if SELECTIVE_BLOOM > 0
     gl_FragData[1] = vec4(albedo * m.emission * smoothstep(0.10, 0.68, max(albedo.r, max(albedo.g, albedo.b))), 1.0);
 #endif
-#if SOLID_REFLECTIONS > 0
+#if SOLID_REFLECTIONS > 0 && TOE_DIAG_REFLECTIONS > 0
     float nv = max(dot(normal, eye), 0.0);
     float metal = m.metal * (1.0 - m.roughness) * 0.16;
     float polished = float(abs(solidMaterial - 11109.0) < 0.5) * 0.05;
 #if PUDDLE_REFLECTIONS == 1 && WET_SURFACES >= 2
-    polished += puddle * 0.31;
+    polished += puddle * 0.28;
 #endif
-    float coverage = (metal + polished * (0.10 + 0.90 * fresnelWeight(nv))) * MATERIAL_SPECULAR;
+    float edgeStability = clamp(1.0 - normalVar * 0.75, 0.20, 1.0);
+    float coverage = (metal + polished * (0.10 + 0.90 * fresnelWeight(nv))) * MATERIAL_SPECULAR * edgeStability;
     if (coverage > 0.005 && tint.a > 0.99) {
-        vec3 oct = normal / (abs(normal.x) + abs(normal.y) + abs(normal.z));
+        // Stabilize SSR normal on high-curvature block edges to avoid 1px hit/miss flashing
+        vec3 reflNormal = normalize(mix(normal, geometryNormal, clamp(normalVar * 1.4, 0.0, 0.85)));
+        vec3 oct = reflNormal / max(abs(reflNormal.x) + abs(reflNormal.y) + abs(reflNormal.z), 0.0001);
         if (oct.z < 0.0)
             oct.xy = (1.0 - abs(oct.yx)) * vec2(oct.x < 0.0 ? -1.0 : 1.0, oct.y < 0.0 ? -1.0 : 1.0);
         gl_FragData[TOE_REFLECTION_TARGET] = vec4(oct.xy * 0.5 + 0.5, coverage, -viewPos.z);
