@@ -58,16 +58,24 @@ public final class ArcaneHud {
         float lowerScale = Math.min(scale, width * .235f / ArcaneTheme.HOTBAR);
         int margin = ArcaneTheme.MARGIN;
 
+        HudLayoutConfig layout = HudLayoutConfig.current();
         gui.flush();
         forge.setupOverlayRenderState(true, false);
         var art = new ArcaneGraphics(gui,HudConfig.OPACITY.get().floatValue());
         var pose = gui.pose();
         try {
-            if (detailedHud && forge.shouldDrawSurvivalElements()) {
+            if (detailedHud && (forge.shouldDrawSurvivalElements() || mc.screen instanceof HudConfigScreen)) {
                 pose.pushPose();
                 try {
-                    float resourceScale = Math.min(scale, width * .25f / PlayerResources.WIDTH);
-                    GuiAnchor.BOTTOM_LEFT.place(pose, width, height, PlayerResources.WIDTH, RESOURCES.contentHeight(DATA), resourceScale, margin);
+                    // ~24% smaller than b7f538b4, flush to bottom-left (2px left margin), bottom aligned with hotbar bottomY (height - margin)
+                    float baseResourceScale = Math.min(scale, width * .19f / PlayerResources.WIDTH);
+                    float resourceScale = baseResourceScale * layout.status.scale;
+                    float drawW = PlayerResources.WIDTH * resourceScale;
+                    float drawH = RESOURCES.contentHeight(DATA) * resourceScale;
+                    float x = HudLayoutConfig.clampScreenX(2f + layout.status.offsetX, drawW, width);
+                    float y = HudLayoutConfig.clampScreenY((height - margin - drawH) + layout.status.offsetY, drawH, height);
+                    pose.translate(Math.round(x), Math.round(y), 0);
+                    pose.scale(resourceScale, resourceScale, 1);
                     RESOURCES.render(art, DATA, MOTION, 1, 1);
                 } finally {
                     pose.popPose();
@@ -76,9 +84,16 @@ public final class ArcaneHud {
             if (!(mc.screen instanceof ArcaneInventory)) {
                 pose.pushPose();
                 try {
-                    GuiAnchor.BOTTOM_CENTER.place(pose, width, height,
-                            PlayerHotbar.FOOTPRINT, PlayerHotbar.HEIGHT, lowerScale, margin);
-                    HOTBAR.render(mc, art, DATA, partialTick);
+                    float hotbarScale = lowerScale * layout.hotbar.scale;
+                    float drawW = PlayerHotbar.FOOTPRINT * hotbarScale;
+                    float drawH = PlayerHotbar.HEIGHT * hotbarScale;
+                    float baseX = (width - drawW) * 0.5f;
+                    float baseY = height - margin - drawH;
+                    float x = HudLayoutConfig.clampScreenX(baseX + layout.hotbar.offsetX, drawW, width);
+                    float y = HudLayoutConfig.clampScreenY(baseY + layout.hotbar.offsetY, drawH, height);
+                    pose.translate(Math.round(x), Math.round(y), 0);
+                    pose.scale(hotbarScale, hotbarScale, 1);
+                    HOTBAR.render(mc, art.faded(layout.hotbar.opacity), DATA, partialTick);
                 } finally {
                     pose.popPose();
                 }

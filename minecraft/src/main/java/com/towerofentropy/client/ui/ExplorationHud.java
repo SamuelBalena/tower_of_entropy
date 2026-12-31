@@ -16,10 +16,13 @@ final class ExplorationHud {
             clear();
             return 0;
         }
-        int size=Math.round(Math.min(width*.17f,height*.255f)*HudConfig.MAP_SCALE.get().floatValue());
-        size=Mth.clamp(size,32,Math.min(width/4,height/3));
-        terrain(mc,art,width-size-9,10,size,partialTick);
-        return size+19;
+        HudLayoutConfig.ElementLayout ml = HudLayoutConfig.current().minimap;
+        int size=Math.round(Math.min(width*.17f,height*.255f)*HudConfig.MAP_SCALE.get().floatValue()*ml.scale);
+        size=Mth.clamp(size,32,Math.min(width/3,height/2));
+        int x = Math.round(HudLayoutConfig.clampScreenX(width - size - 9 + ml.offsetX, size, width));
+        int y = Math.round(HudLayoutConfig.clampScreenY(10 + ml.offsetY, size, height));
+        terrain(mc,art,x,y,size,partialTick);
+        return y+size+9;
     }
 
     void clear() { map.clear(); radar.clear(); }

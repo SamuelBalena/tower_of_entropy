@@ -15,12 +15,17 @@ public final class HudKeys {
             "key.towerofentropy.hud_numbers",
             InputConstants.UNKNOWN.getValue(),
             "key.categories.towerofentropy");
+    public static final KeyMapping OPEN_HUD_CONFIG = new KeyMapping(
+            "key.towerofentropy.hud_config",
+            InputConstants.UNKNOWN.getValue(),
+            "key.categories.towerofentropy");
 
     private HudKeys() {}
 
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_RESOURCE_NUMBERS);
+        event.register(OPEN_HUD_CONFIG);
     }
 
     @Mod.EventBusSubscriber(modid = "towerofentropy", value = Dist.CLIENT)
@@ -32,6 +37,9 @@ public final class HudKeys {
                 boolean next = !HudConfig.NUMBERS.get();
                 HudConfig.NUMBERS.set(next);
                 HudConfig.NUMBERS.save();
+            }
+            while (OPEN_HUD_CONFIG.consumeClick()) {
+                HudConfigScreen.open();
             }
         }
     }
