@@ -80,6 +80,13 @@ public final class ClassEquipmentRulesTest {
         check(!armorBlock.contains("PHYSICAL_PEN") && !armorBlock.contains("ELEMENTAL_PEN"),
                 "ARMOR pool must NEVER contain PHYSICAL_PEN or ELEMENTAL_PEN");
 
+        String beltTag = Files.readString(root.resolve("src/main/resources/data/towerofentropy/tags/items/accessory_belt.json"));
+        check(beltTag.contains("towerofentropy:leather_belt") && beltTag.contains("towerofentropy:iron_belt"),
+                "accessory_belt.json must list leather_belt and iron_belt");
+        String kitSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/rpg/StarterKitCommand.java"));
+        check(kitSrc.contains("source.getServer().isSingleplayer()"), "StarterKitCommand must work in singleplayer");
+        check(kitSrc.contains("data.putInt(\"class\", target.ordinal() + 1)"), "switchClass must update RpgData class int");
+
         System.out.println("PASS: " + checks + " ClassEquipment attribute-requirement & PoE pool checks");
     }
 }
