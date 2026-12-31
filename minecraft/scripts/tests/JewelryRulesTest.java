@@ -44,8 +44,12 @@ public final class JewelryRulesTest {
         check(ringArmor150 > 400.0 && amuletArmor150 > 800.0, "Lv150 pure Armor scales with mobDmgNormal");
         check(ringEva150 > 900.0, "Lv150 emerald Evasion scales with mobAccuracy");
 
-        // 3. Legacy NBT without Core defaults safely to PURE
+        // 3. Legacy NBT without Core defaults safely to PURE; emerald + emerald resolves to EMERALD core
         check(Core.fromKey("") == Core.PURE && Core.fromKey(null) == Core.PURE, "Legacy missing Core -> PURE");
+        check(Core.fromIngredientId("emerald") == Core.EMERALD, "emerald ingredient resolves to EMERALD core");
+        String gearSrc = Files.readString(Path.of(args.length > 0 ? args[0] : ".").resolve("src/main/java/com/towerofentropy/rpg/GearRolls.java"));
+        check(!gearSrc.contains("if (detected == JewelryRules.Core.EMERALD && ji.tier == JewelryRules.Tier.EMERALD)"),
+                "emerald + emerald must produce EMERALD core, not PURE");
 
         // 4. Verify 10 items, 10 sprites, 10 models, tags, and 58 non-colliding recipes exist
         Path root = Path.of(args.length > 0 ? args[0] : ".");

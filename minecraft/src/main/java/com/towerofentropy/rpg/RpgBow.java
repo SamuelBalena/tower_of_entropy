@@ -108,7 +108,7 @@ public final class RpgBow {
     }
 
     static int duration(ServerPlayer player,boolean fire) {
-        return (int)Math.ceil((fire?12:9)/(1+Math.min(.30,GearRolls.value(player.getMainHandItem(),GearRolls.Stat.ATTACK_SPEED))));
+        return (int)Math.ceil((fire?12:9)/(1+Math.min(.30,GearRolls.total(player,GearRolls.Stat.ATTACK_SPEED))));
     }
 
     private static void pose(ServerPlayer player, String clip, int duration) {

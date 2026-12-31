@@ -434,13 +434,7 @@ public final class GearRolls {
                     var coreStack = inv.getItem(coreSlot);
                     var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(coreStack.getItem());
                     if (key != null) {
-                        var detected = JewelryRules.Core.fromIngredientId(key.getPath());
-                        // For emerald_ring/emerald_amulet pure recipes, emerald is the metal M (also in slot 3)
-                        if (detected == JewelryRules.Core.EMERALD && ji.tier == JewelryRules.Tier.EMERALD) {
-                            core = JewelryRules.Core.PURE;
-                        } else {
-                            core = detected;
-                        }
+                        core = JewelryRules.Core.fromIngredientId(key.getPath());
                     }
                 }
                 int playerLv = RpgData.level(RpgData.data(player));

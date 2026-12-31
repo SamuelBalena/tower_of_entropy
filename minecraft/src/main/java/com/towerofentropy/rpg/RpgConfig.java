@@ -3,6 +3,16 @@ package com.towerofentropy.rpg;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class RpgConfig {
+    /**
+     * Future Passive Tree Lv 150 scaling budget contract (documentation-only until the tree is implemented;
+     * active Guardian HP multiplier remains ArpgScale.MOB_RARITY_HP[4] = 18.0x so HP is NOT inflated prematurely).
+     * Damage pipeline order: Flat Total summed BEFORE (1 + sum Increased) * product More * Crit.
+     */
+    public static final double PASSIVE_TREE_MAX_HIT_NORMAL_MIN = 25_000.0;
+    public static final double PASSIVE_TREE_MAX_HIT_NORMAL_MAX = 40_000.0;
+    public static final double PASSIVE_TREE_MAX_HIT_CRIT_MAX = 80_000.0;
+    public static final double GUARDIAN_HP_MULTIPLIER_WITH_TREE = 160.0; // Target ~3.0M-3.5M HP at Lv 150 (40-60s top / 1-2m normal)
+
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.IntValue LEVEL_LIMIT, MOB_LIMIT, BAND, CAVE_DEPTH, SHOT_COST, RESOURCE_MAX;
     public static final ForgeConfigSpec.DoubleValue OFFENSE, EVASION_CAP, RESOURCE_REGEN, MOB_HEALTH, MOB_DAMAGE, MOB_ARMOR;
