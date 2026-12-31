@@ -74,7 +74,24 @@ public final class PassiveTreeTest {
         String screenSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/client/ui/BuildAttributesScreen.java"));
         check(screenSrc.contains("GLFW_KEY_UP") && screenSrc.contains("GLFW_KEY_DOWN"), "Screen supports Ctrl+Up/Down zoom");
         check(screenSrc.contains("Confirmar") && screenSrc.contains("Cancelar"), "Screen has Confirmar/Cancelar batch buttons");
+        check(screenSrc.contains("node_small.png") && screenSrc.contains("icon_skull.png"), "Screen uses circular PNG nodes and 8-bit icons");
 
-        System.out.println("PASS: " + checks + " PassiveTreeRules checks");
+        // 6. Zero visual collision check across all 300 nodes (minDist >= 64.0)
+        Matcher posMatcher = Pattern.compile("\"x\"\\s*:\\s*([\\d.-]+)\\s*,\\s*\"y\"\\s*:\\s*([\\d.-]+)").matcher(json);
+        List<double[]> coords = new ArrayList<>();
+        while (posMatcher.find()) {
+            coords.add(new double[]{ Double.parseDouble(posMatcher.group(1)), Double.parseDouble(posMatcher.group(2)) });
+        }
+        check(coords.size() == 300, "Parsed 300 node coordinates");
+        double minDist = Double.MAX_VALUE;
+        for (int i = 0; i < coords.size(); i++) {
+            for (int j = i + 1; j < coords.size(); j++) {
+                double d = Math.hypot(coords.get(j)[0] - coords.get(i)[0], coords.get(j)[1] - coords.get(i)[1]);
+                if (d < minDist) minDist = d;
+            }
+        }
+        check(minDist >= 64.0, "Zero visual collision: minDist must be >= 64.0 (actual=" + String.format("%.2f", minDist) + ")");
+
+        System.out.println("PASS: " + checks + " PassiveTreeRules checks (minDist=" + String.format("%.1f", minDist) + ")");
     }
 }
