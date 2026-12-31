@@ -67,8 +67,8 @@ public final class ArcaneHud {
             if (detailedHud && (forge.shouldDrawSurvivalElements() || mc.screen instanceof HudConfigScreen)) {
                 pose.pushPose();
                 try {
-                    // ~24% smaller than b7f538b4, flush to bottom-left (2px left margin), bottom aligned with hotbar bottomY (height - margin)
-                    float baseResourceScale = Math.min(scale, width * .19f / PlayerResources.WIDTH);
+                    // Lock vertical scale to BASE_WIDTH (160) so widening WIDTH to 196 (+22.5%) extends right without shrinking height
+                    float baseResourceScale = Math.min(scale, width * .19f / PlayerResources.BASE_WIDTH);
                     float resourceScale = baseResourceScale * layout.status.scale;
                     float drawW = PlayerResources.WIDTH * resourceScale;
                     float drawH = RESOURCES.contentHeight(DATA) * resourceScale;

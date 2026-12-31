@@ -95,7 +95,7 @@ public final class HudConfigScreen extends Screen {
         int margin = ArcaneTheme.MARGIN;
         return switch (t) {
             case STATUS -> {
-                float baseScale = Math.min(scale, width * .19f / PlayerResources.WIDTH);
+                float baseScale = Math.min(scale, width * .19f / PlayerResources.BASE_WIDTH);
                 float s = baseScale * draft.status.scale;
                 float w = PlayerResources.WIDTH * s;
                 float h = PlayerResources.HEIGHT * s;
