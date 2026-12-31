@@ -11,7 +11,7 @@ import static com.towerofentropy.client.ui.ArcaneTheme.*;
 
 final class PlayerResources {
     static final int BASE_WIDTH = 160;
-    static final int WIDTH = 196;
+    static final int WIDTH = 176;
     static final int HEIGHT = 80;
 
     private static final ResourceLocation DARK_ANGEL_TEX =
@@ -22,11 +22,11 @@ final class PlayerResources {
     private static final int BAR_X = 35;
     private static final int BAR_Y = 34;
     private static final int RIGHT_WING_W = 27;
-    private static final int BAR_WIDTH = WIDTH - BAR_X - RIGHT_WING_W; // 134px
+    private static final int BAR_WIDTH = WIDTH - BAR_X - RIGHT_WING_W; // 114px
     private static final int HEALTH_H = 12;
     private static final int FOOD_H = 12;
     private static final int RESOURCE_H = 7;
-    private static final int RESOURCE_WIDTH = Math.round(BAR_WIDTH * 0.75f); // 101px
+    private static final int RESOURCE_WIDTH = Math.round(BAR_WIDTH * 0.75f); // 86px
 
     // 8-bit matte dark-fantasy palettes (shadow / body / crest / foam)
     private static final int TRACK_BG = 0xE6141418;

@@ -34,7 +34,9 @@ public final class GothicMenuRulesTest {
         check(GothicMenuRules.isStyledMenuClassName("HudConfigScreen", false)
                 && !GothicMenuRules.allowsGargoylesByClassName("HudConfigScreen", false), "HudConfigScreen clean frame only");
 
-        // 4. Pause frame layout stays strictly above hotbar across common GUI scales
+        // 4. Pause frame layout stays vertically centered when room permits, and strictly above hotbar across GUI scales
+        var lBig = GothicMenuRules.computePauseLayout(640, 360);
+        check(Math.abs((lBig.frameY() + lBig.frameSize() / 2) - 180) <= 1, "pause frame centered on real vertical midpoint at 640x360");
         int[][] resolutions = {{640, 360}, {427, 240}, {320, 180}};
         for (int[] res : resolutions) {
             var l = GothicMenuRules.computePauseLayout(res[0], res[1]);

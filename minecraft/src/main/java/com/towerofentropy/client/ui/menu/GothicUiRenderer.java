@@ -150,11 +150,7 @@ public final class GothicUiRenderer {
         gui.fill(x2 - 3, y2 - 3, x2 - 2, y2 - 2, rivet);
 
         if (label != null && !label.getString().isEmpty()) {
-            var font = ArcaneFont.get();
-            int textCol = active ? TEXT_MAIN : TEXT_DISABLED;
-            int tx = x + (w - font.width(label)) / 2;
-            int ty = y + (h - 8) / 2;
-            gui.drawString(font, label, tx, ty, textCol, true);
+            drawCenteredFittedText(gui, x, y, w, h, label, active ? TEXT_MAIN : TEXT_DISABLED);
         }
     }
 
@@ -180,11 +176,26 @@ public final class GothicUiRenderer {
         gui.fill(thumbX + 1, y + 2, thumbX + thumbW - 1, y2 - 2, hovered && active ? IRON_HIGHLIGHT : IRON_BEVEL);
 
         if (label != null && !label.getString().isEmpty()) {
-            var font = ArcaneFont.get();
-            int textCol = active ? TEXT_MAIN : TEXT_DISABLED;
-            int tx = x + (w - font.width(label)) / 2;
-            int ty = y + (h - 8) / 2;
-            gui.drawString(font, label, tx, ty, textCol, true);
+            drawCenteredFittedText(gui, x, y, w, h, label, active ? TEXT_MAIN : TEXT_DISABLED);
+        }
+    }
+
+    /** Perfectly centers text H/V inside [x, y, w, h] with 6px lateral padding and auto-scale down to 0.72f. */
+    public static void drawCenteredFittedText(GuiGraphics gui, int x, int y, int w, int h, Component label, int color) {
+        var font = ArcaneFont.get();
+        int textW = font.width(label);
+        int innerW = Math.max(8, w - 12);
+        float scale = textW > innerW ? Math.max(0.72f, (float) innerW / textW) : 1.0f;
+        float cx = x + w * 0.5f;
+        float cy = y + (h - font.lineHeight * scale) * 0.5f + 0.5f;
+        var pose = gui.pose();
+        pose.pushPose();
+        try {
+            pose.translate(cx, cy, 0);
+            if (scale < 0.999f) pose.scale(scale, scale, 1f);
+            gui.drawString(font, label, Math.round(-textW * 0.5f), 0, color, true);
+        } finally {
+            pose.popPose();
         }
     }
 }

@@ -56,7 +56,9 @@ public final class GothicMenuRules {
         int maxW = Math.max(116, screenW - 12);
         int frameSize = Math.min(248, Math.min(maxW, maxH));
         int frameX = (screenW - frameSize) / 2;
-        int frameY = Math.max(4, Math.min((hotbarSafeBottom - frameSize) / 2, hotbarSafeBottom - frameSize));
+        // Center on the real screen vertical midpoint; only nudge upward if bottom chains would touch hotbarSafeBottom
+        int centeredY = (screenH - frameSize) / 2;
+        int frameY = Math.max(4, Math.min(centeredY, hotbarSafeBottom - frameSize));
 
         int innerX = frameX + Math.round(frameSize * INNER_LEFT_NORM);
         int innerY = frameY + Math.round(frameSize * INNER_TOP_NORM);
