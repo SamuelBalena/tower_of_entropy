@@ -171,47 +171,50 @@ final class BuildAttributesScreen extends Screen {
             }
         }
 
-        // 2. Circular PNG nodes + centered 8-bit icons + search pulse
+        // 2. Uniform-size circular PNG nodes (32x32, differentiated ONLY by tiered circular border) + centered 8-bit icons
         PassiveTreeRules.Node hovered = null;
         RenderSystem.enableBlend();
+        float uniformDrawSize = Math.max(10f, (float) (24.0 * Math.max(0.55, zoom * 1.15)));
+        float half = uniformDrawSize / 2.0f;
         for (var node : graph.values()) {
             float sx = (float) (cx + (node.x() - camX) * zoom);
             float sy = (float) (cy + (node.y() - camY) * zoom);
-            boolean isKeystone = "keystone".equalsIgnoreCase(node.type()) || "chave".equalsIgnoreCase(node.type());
-            boolean isNotable = "notavel".equalsIgnoreCase(node.type()) || "notável".equalsIgnoreCase(node.type());
-            int texSize = isKeystone ? 40 : isNotable ? 30 : 20;
-            float drawSize = Math.max(8f, (float) (texSize * Math.max(0.55, zoom * 1.15)));
-            float half = drawSize / 2.0f;
             if (sx + half < viewX || sx - half > viewX + viewW || sy + half < viewY || sy - half > viewY + viewH) continue;
 
+            boolean isKeystone = "keystone".equalsIgnoreCase(node.type()) || "chave".equalsIgnoreCase(node.type());
+            boolean isNotable = "notavel".equalsIgnoreCase(node.type()) || "notável".equalsIgnoreCase(node.type());
             boolean isAlloc = allocated.contains(node.id());
             boolean isAvail = !isAlloc && PassiveTreeRules.canAllocate(graph, allocated, startId, node.id(), freePts);
             boolean isMatch = searching && PassiveTreeRules.matchesSearch(node, query);
             boolean isFlashing = node.id().equals(flashNodeId) && now < flashUntilMs;
             float dim = (searching && !isMatch) ? 0.52f : 1.0f;
 
-            // Tight pulsing outer search ring for matching nodes (never bleeds into neighbors)
+            // Tight pulsing outer search ring matching the unified node size
             if (isMatch) {
-                float ringSize = drawSize + 3.5f + pulse * 2.5f;
+                float ringSize = uniformDrawSize + 3.5f + pulse * 2.5f;
                 RenderSystem.setShaderColor(0.95f, 0.85f, 0.55f, 0.45f + 0.50f * pulse);
-                blitCentered(gui, NODE_KEYSTONE, sx, sy, ringSize, 40);
+                blitCentered(gui, NODE_KEYSTONE, sx, sy, ringSize, 32);
             }
 
             if (isFlashing) {
                 RenderSystem.setShaderColor(0.75f, 0.28f, 0.26f, 1.0f);
             } else if (isAlloc) {
-                RenderSystem.setShaderColor(0.82f * dim, 0.68f * dim, 0.42f * dim, 1.0f);
+                RenderSystem.setShaderColor(0.84f * dim, 0.70f * dim, 0.44f * dim, 1.0f);
             } else if (isAvail) {
                 RenderSystem.setShaderColor(0.62f * dim, 0.68f * dim, 0.74f * dim, 1.0f);
+            } else if (isKeystone) {
+                RenderSystem.setShaderColor(0.46f * dim, 0.42f * dim, 0.34f * dim, 0.96f);
+            } else if (isNotable) {
+                RenderSystem.setShaderColor(0.40f * dim, 0.35f * dim, 0.29f * dim, 0.95f);
             } else {
                 RenderSystem.setShaderColor(0.28f * dim, 0.26f * dim, 0.24f * dim, 0.94f);
             }
 
             ResourceLocation frameTex = isKeystone ? NODE_KEYSTONE : isNotable ? NODE_NOTABLE : NODE_SMALL;
-            blitCentered(gui, frameTex, sx, sy, drawSize, texSize);
+            blitCentered(gui, frameTex, sx, sy, uniformDrawSize, 32);
 
             // Centered 8-bit icon inside the circle (exact PoseStack float centering, zero flip)
-            float iconSize = Math.max(6f, drawSize * 0.56f);
+            float iconSize = Math.max(6f, uniformDrawSize * 0.54f);
             if (isMatch) {
                 RenderSystem.setShaderColor(1.0f, 0.96f, 0.86f, 1.0f);
             } else if (isAlloc) {

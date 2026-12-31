@@ -78,6 +78,7 @@ public final class PassiveTreeTest {
         check(screenSrc.contains("Buscar...") && screenSrc.contains("matchesSearch"), "Screen has smart search bar");
         check(!screenSrc.contains("\"Confirmar\"") && !screenSrc.contains("\"Reembolsar\""), "Removed Confirmar/Reembolsar from UI");
         check(screenSrc.contains("node_small.png") && screenSrc.contains("icon_skull.png"), "Screen uses circular PNG nodes and 8-bit icons");
+        check(screenSrc.contains("float uniformDrawSize ="), "All 300 nodes use unified drawSize (differentiated by border)");
 
         // 5b. Smart search (accent-insensitive, case-insensitive, synonyms, NO false-positive on pure dodge)
         Node poisonNode = new Node("N1", "Lâmina Tóxica", "+12% Dano de Veneno", "arqueiro", "", "", "notavel", 1, 0, 0, List.of());
