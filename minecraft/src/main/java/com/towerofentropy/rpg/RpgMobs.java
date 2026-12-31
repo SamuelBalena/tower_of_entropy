@@ -28,13 +28,25 @@ public final class RpgMobs {
     private static final UUID EQUIPMENT_BALANCE = UUID.fromString("8fc2878a-9557-43dc-9c7f-b9cb0d5dd476");
     private static final UUID GLOBAL_HOSTILE_BUFF = UUID.fromString("4e8a9c12-6b3f-4d21-9a74-5c1f8e2b3d09");
 
-    // Centralized global hostile mob balance constants (Overworld + Dungeons; does NOT affect passive fauna or bosses)
-    public static final double HOSTILE_HP_MULTIPLIER = 1.50;
-    public static final double HOSTILE_ARMOR_SCALE = 1.50;
-    public static final double HOSTILE_ARMOR_FLAT_BONUS = 2.0;
-    public static final double HOSTILE_ARMOR_EXTRA_CAP = 30.0;
-    public static final double HOSTILE_ARMOR_TOUGHNESS_RATIO = 0.25;
-    public static final double HOSTILE_DAMAGE_MULTIPLIER = 1.15; // Tune easily between 1.10 (+10%) and 1.20 (+20%)
+    public static final String MOB_HP_KEY = "TowerMobHp";
+    public static final String MOB_MAX_HP_KEY = "TowerMobMaxHp";
+    public static final String MOB_DMG_KEY = "TowerMobDmg";
+
+    public static double mobMaxHp(Entity entity) {
+        return entity.getPersistentData().getDouble(MOB_MAX_HP_KEY);
+    }
+
+    public static double mobHp(Entity entity) {
+        return entity.getPersistentData().getDouble(MOB_HP_KEY);
+    }
+
+    public static void setMobHp(net.minecraft.world.entity.LivingEntity entity, double hp) {
+        double max = mobMaxHp(entity);
+        if (max <= 0.0) return;
+        double clamped = Math.max(0.0, Math.min(max, hp));
+        entity.getPersistentData().putDouble(MOB_HP_KEY, clamped);
+        entity.setHealth(ArpgScale.vanillaMirrorHealth(clamped, max));
+    }
 
     static int level(Entity entity) { return entity.getPersistentData().getInt(KEY); }
     private static int displayLevel(Entity entity) {
@@ -122,10 +134,6 @@ public final class RpgMobs {
             return;
         }
         mob.getPersistentData().putInt(KEY, level);
-        int n = level - 1;
-        apply(mob, Attributes.MAX_HEALTH, RpgConfig.MOB_HEALTH.get() * n, AttributeModifier.Operation.MULTIPLY_BASE);
-        apply(mob, Attributes.ATTACK_DAMAGE, RpgConfig.MOB_DAMAGE.get() * n, AttributeModifier.Operation.MULTIPLY_BASE);
-        apply(mob, Attributes.ARMOR, Math.min(20, RpgConfig.MOB_ARMOR.get() * n), AttributeModifier.Operation.ADDITION);
         MobRarity.assign(world, mob);
         if (mob.getPersistentData().getBoolean("TowerNaturalSkeleton")) {
             if (!mob.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
@@ -138,7 +146,6 @@ public final class RpgMobs {
             }
         }
         refreshEquipmentBalance(mob);
-        mob.setHealth(mob.getMaxHealth());
         RpgNetwork.track(mob, level);
     }
 
@@ -157,29 +164,33 @@ public final class RpgMobs {
     }
 
     private static void refreshEquipmentBalance(Mob mob) {
-        if (!standardHostile(mob)) return;
-        float oldMax = mob.getMaxHealth(), oldHealth = mob.getHealth();
-        double health = RpgConfig.HOSTILE_HEALTH_BONUS.get();
-        updateBalance(mob, Attributes.MAX_HEALTH, health * (1 + gearProgress(mob) * .5), AttributeModifier.Operation.MULTIPLY_TOTAL);
-        updateBalance(mob, Attributes.ATTACK_DAMAGE, equipmentDamage(mob), AttributeModifier.Operation.MULTIPLY_TOTAL);
-
-        // Global hostile buff (+50% HP, 1.5x+2 armor + light toughness, +15% damage) via fixed UUID (100% idempotent)
-        updateGlobalBuff(mob, Attributes.MAX_HEALTH, HOSTILE_HP_MULTIPLIER - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
-        updateGlobalBuff(mob, Attributes.ATTACK_DAMAGE, HOSTILE_DAMAGE_MULTIPLIER - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
-        var armorAttr = mob.getAttribute(Attributes.ARMOR);
-        if (armorAttr != null) {
-            var prevArmor = armorAttr.getModifier(GLOBAL_HOSTILE_BUFF);
-            double baseArmor = armorAttr.getValue() - (prevArmor != null ? prevArmor.getAmount() : 0.0);
-            double extraArmor = Math.min(HOSTILE_ARMOR_EXTRA_CAP,
-                    Math.max(0.0, baseArmor) * (HOSTILE_ARMOR_SCALE - 1.0) + HOSTILE_ARMOR_FLAT_BONUS);
-            updateGlobalBuff(mob, Attributes.ARMOR, extraArmor, AttributeModifier.Operation.ADDITION);
-            double extraToughness = Math.min(8.0, extraArmor * HOSTILE_ARMOR_TOUGHNESS_RATIO);
-            updateGlobalBuff(mob, Attributes.ARMOR_TOUGHNESS, extraToughness, AttributeModifier.Operation.ADDITION);
+        int lvl = Math.max(1, level(mob));
+        // Remove legacy stacking attribute modifiers so old saves migrate cleanly without double-scaling
+        for (Attribute attr : new Attribute[]{ Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS }) {
+            var inst = mob.getAttribute(attr);
+            if (inst != null) {
+                inst.removeModifier(MODIFIER);
+                inst.removeModifier(EQUIPMENT_BALANCE);
+                inst.removeModifier(GLOBAL_HOSTILE_BUFF);
+            }
         }
-
-        if (oldHealth > 0 && oldMax > 0 && Math.abs(oldMax - mob.getMaxHealth()) > 1e-4f) {
-            mob.setHealth(Math.min(mob.getMaxHealth(), oldHealth / oldMax * mob.getMaxHealth()));
+        int rarity = mob.getPersistentData().getBoolean("TowerDungeonGuardian") ? 4 : MobRarity.id(mob);
+        double vanillaBaseHp = mob.getAttribute(Attributes.MAX_HEALTH) != null
+                ? mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue() : 20.0;
+        double newMax = ArpgScale.mobHp(lvl, rarity, vanillaBaseHp);
+        double newDmg = ArpgScale.mobDmg(lvl, rarity);
+        var tag = mob.getPersistentData();
+        double curHp = tag.getDouble(MOB_HP_KEY);
+        double oldMax = tag.getDouble(MOB_MAX_HP_KEY);
+        if (oldMax <= 0.0) {
+            curHp = ArpgScale.migrateHpPreservingFraction(mob.getHealth(), mob.getMaxHealth(), newMax);
+        } else if (Math.abs(oldMax - newMax) > 1e-4) {
+            curHp = ArpgScale.migrateHpPreservingFraction(curHp, oldMax, newMax);
         }
+        tag.putDouble(MOB_MAX_HP_KEY, newMax);
+        tag.putDouble(MOB_HP_KEY, Math.min(newMax, curHp));
+        tag.putDouble(MOB_DMG_KEY, newDmg);
+        mob.setHealth(ArpgScale.vanillaMirrorHealth(tag.getDouble(MOB_HP_KEY), newMax));
     }
 
     private static void updateGlobalBuff(Mob mob, Attribute attribute, double amount, AttributeModifier.Operation operation) {

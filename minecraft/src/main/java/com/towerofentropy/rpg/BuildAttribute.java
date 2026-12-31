@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
 
 public enum BuildAttribute {
-    VIGOR(100, 2), POWER(100, .01), VITALITY(60, .005), PRECISION(60, .005),
+    VIGOR(100, 35), POWER(100, .01), VITALITY(60, .005), PRECISION(60, .005),
     FEROCITY(50, .02), AGILITY(50, .003), CAPACITY(100, 2), RECOVERY(50, .01);
 
     final int defaultCap;

@@ -108,13 +108,28 @@ public final class RpgEvents {
         data.putInt("gearDex", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.DEXTERITY))));
         data.putInt("gearInt", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.INTELLIGENCE))));
         data.putInt("gearCapacity",(int)Math.min(80,GearRolls.total(player,GearRolls.Stat.CAPACITY)));
-        data.putFloat("gearShield",(float)Math.min(40,GearRolls.total(player,GearRolls.Stat.SHIELD)));
+        data.putFloat("gearShield",(float)Math.min(4000,GearRolls.total(player,GearRolls.Stat.SHIELD)));
         data.putFloat("resource",Math.min(data.getFloat("resource"),RpgData.capacity(data)));
-        applyBuild(player, Attributes.MAX_HEALTH, VIGOR, BuildAttribute.VIGOR.effect(data)
-                +Math.min(40,GearRolls.total(player,GearRolls.Stat.HEALTH))
-                +Titles.bonus(player,Titles.Title.APPRENTICE)+Titles.bonus(player,Titles.Title.VETERAN)
-                +(Titles.bonus(player,Titles.Title.ASCENDANT)>0?10:0)
-                +20*Titles.bonus(player,Titles.Title.REALM_MASTER), AttributeModifier.Operation.ADDITION);
+
+        // Authoritative ARPG HP pool (bypasses Minecraft 1.20.1's 1024 MAX_HEALTH cap)
+        double baseHp = ArpgScale.playerBaseHp(RpgData.level(data));
+        double vigorHp = BuildAttribute.VIGOR.effect(data);
+        double gearHp = GearRolls.total(player, GearRolls.Stat.HEALTH);
+        double titlePct = (Titles.bonus(player, Titles.Title.APPRENTICE) > 0 ? 0.02 : 0.0)
+                + (Titles.bonus(player, Titles.Title.VETERAN) > 0 ? 0.04 : 0.0)
+                + (Titles.bonus(player, Titles.Title.ASCENDANT) > 0 ? 0.08 : 0.0)
+                + (Titles.bonus(player, Titles.Title.REALM_MASTER) > 0 ? 0.05 : 0.0);
+        double newRpgMax = Math.max(250.0, (baseHp + vigorHp + gearHp) * (1.0 + titlePct));
+        double oldRpgMax = data.getDouble("rpgMaxHp");
+        double curRpgHp = data.getDouble("rpgHp");
+        if (oldRpgMax <= 0.0) {
+            curRpgHp = ArpgScale.migrateHpPreservingFraction(player.getHealth(), player.getMaxHealth(), newRpgMax);
+        } else if (Math.abs(oldRpgMax - newRpgMax) > 1e-4) {
+            curRpgHp = ArpgScale.migrateHpPreservingFraction(curRpgHp, oldRpgMax, newRpgMax);
+        }
+        data.putDouble("rpgMaxHp", newRpgMax);
+        data.putDouble("rpgHp", Math.min(newRpgMax, curRpgHp));
+
         applyBuild(player, Attributes.MOVEMENT_SPEED, AGILITY, Math.min(.15, BuildAttribute.AGILITY.effect(data)
                 +GearRolls.total(player,GearRolls.Stat.MOVE)+Titles.bonus(player,Titles.Title.EXPLORER)
                 +Titles.bonus(player,Titles.Title.CARTOGRAPHER)+Titles.bonus(player,Titles.Title.WANDERER)
@@ -254,7 +269,14 @@ public final class RpgEvents {
             var victim = event.getEntity();
             float applied = Math.min(event.getAmount(), victim.getHealth());
             if (applied>0 && !(event.getSource() instanceof GearAilments.Periodic)) {
-                player.heal((float)Math.min(2,applied*Math.min(.08,GearRolls.total(player,GearRolls.Stat.LIFESTEAL))));
+                double maxHp = Math.max(250.0, RpgData.data(player).getDouble("rpgMaxHp"));
+                double heal = ArpgScale.capLifestealHeal(applied * Math.min(.08, GearRolls.total(player, GearRolls.Stat.LIFESTEAL)), maxHp);
+                if (heal > 0.0) {
+                    var pdata = RpgData.data(player);
+                    double nextHp = Math.min(maxHp, pdata.getDouble("rpgHp") + heal);
+                    pdata.putDouble("rpgHp", nextHp);
+                    player.setHealth(ArpgScale.vanillaMirrorHealth(nextHp, maxHp));
+                }
                 GearAilments.apply(player,victim);
             }
             boolean critical=CRITICAL.remove(event.getSource());

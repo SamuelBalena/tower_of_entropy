@@ -38,8 +38,8 @@ public final class RpgConfig {
         QUICK_SHOT_COST=b.defineInRange("archerQuickShotCost",10,1,100);
         BOW_CHARGE_TICKS=b.defineInRange("archerChargeTicks",25,5,100);
         RESOURCE_MAX=b.defineInRange("resourceCapacity",100,1,1000);
-        OFFENSE=b.defineInRange("damagePerAttribute",.02,0,.5);
-        EVASION_CAP=b.defineInRange("evasionLimit",.35,0,.95);
+        OFFENSE=b.defineInRange("damagePerAttribute",.005,0,.5);
+        EVASION_CAP=b.defineInRange("evasionLimit",.75,0,.95);
         RESOURCE_REGEN=b.defineInRange("resourcePerSecond",5d,0,100);
         MOB_HEALTH=b.defineInRange("mobHealthPerLevel",.045,0,.5);
         MOB_DAMAGE=b.defineInRange("mobDamagePerLevel",.035,0,.5);
@@ -64,9 +64,9 @@ public final class RpgConfig {
                 b.defineList("archer",java.util.List.of(2,9,4),stat),
                 b.defineList("mage",java.util.List.of(2,4,9),stat));
         RAGE_HIT=b.defineInRange("ragePerHit",10d,0,100);
-        WARRIOR_ARMOR=b.defineInRange("armorPerStrength",.5,0,5);
-        EVASION_PER_DEX=b.defineInRange("evasionPerDexterity",.003,0,.1);
-        SHIELD_PER_INT=b.defineInRange("shieldPerIntelligence",1d,0,10);
+        WARRIOR_ARMOR=b.defineInRange("armorPerStrength",4d,0,50);
+        EVASION_PER_DEX=b.defineInRange("evasionPerDexterity",6d,0,50);
+        SHIELD_PER_INT=b.defineInRange("shieldPerIntelligence",10d,0,100);
         SHIELD_REGEN=b.defineInRange("shieldRecoveryPerSecond",.20,0,1);
         SHIELD_DELAY=b.defineInRange("shieldDelayTicks",100,0,1200);
         b.pop().push("progression");
@@ -106,7 +106,7 @@ public final class RpgConfig {
         for (BuildAttribute attribute : BuildAttribute.values()) {
             b.push(attribute.key());
             BUILD_CAPS.put(attribute, b.defineInRange("cap", attribute.defaultCap, 0, 200));
-            BUILD_EFFECTS.put(attribute, b.defineInRange("perPoint", attribute.defaultEffect, 0, 10));
+            BUILD_EFFECTS.put(attribute, b.defineInRange("perPoint", attribute.defaultEffect, 0, 100));
             b.pop();
         }
         b.pop();
