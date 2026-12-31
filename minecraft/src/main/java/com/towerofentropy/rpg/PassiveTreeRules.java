@@ -229,17 +229,27 @@ public final class PassiveTreeRules {
         return sb.toString().trim();
     }
 
-    /** Accent-insensitive, case-insensitive smart search across node fields + synonyms. */
+    /** True for notable/keystone nodes that keep a visible clean name; false for small/normal stat nodes. */
+    public static boolean isImportantNode(Node node) {
+        if (node == null || node.type() == null) return false;
+        String t = normalizeSearch(node.type());
+        return t.contains("notav") || t.contains("notab") || t.contains("keystone") || t.contains("chave");
+    }
+
+    /** Returns clean display name for important nodes (stripping any _Subcluster suffix), or "" for small nodes. */
+    public static String cleanDisplayName(Node node) {
+        if (!isImportantNode(node) || node.name() == null) return "";
+        String n = node.name();
+        int u = n.indexOf('_');
+        return (u >= 0 ? n.substring(0, u) : n).trim();
+    }
+
+    /** Accent-insensitive, case-insensitive smart search across ONLY real effects and clean important names (+ synonyms). */
     public static boolean matchesSearch(Node node, String rawQuery) {
         String q = normalizeSearch(rawQuery);
         if (q.isEmpty()) return false;
         String haystack = normalizeSearch(
-                (node.name() == null ? "" : node.name()) + " "
-                + (node.effectText() == null ? "" : node.effectText()) + " "
-                + (node.type() == null ? "" : node.type()) + " "
-                + (node.region() == null ? "" : node.region()) + " "
-                + (node.group() == null ? "" : node.group()) + " "
-                + (node.focus() == null ? "" : node.focus())
+                cleanDisplayName(node) + " " + (node.effectText() == null ? "" : node.effectText())
         );
         for (String token : q.split("\\s+")) {
             if (token.isEmpty()) continue;

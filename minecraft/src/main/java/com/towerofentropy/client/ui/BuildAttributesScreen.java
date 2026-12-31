@@ -68,18 +68,18 @@ final class BuildAttributesScreen extends Screen {
         left = (width - panelW) / 2;
         top = Math.max(CharacterTabs.BAR_HEIGHT + 8, (height - panelH) / 2 + 6);
 
-        // Compact dark-fantasy smart search box in top-right corner
-        int sbW = 112;
-        int sbX = left + panelW - sbW - 22;
-        int sbY = top + 7;
-        searchBox = new EditBox(ArcaneFont.get(), sbX, sbY, sbW, 14, Component.literal("Buscar..."));
+        // Compact dark-fantasy smart search box in top-right corner (vertically centered text & X button)
+        int boxW = 118, boxH = 16;
+        int boxX = left + panelW - boxW - 22;
+        int boxY = top + 7;
+        searchBox = new EditBox(ArcaneFont.get(), boxX + 5, boxY + (boxH - 8) / 2, boxW - 8, 10, Component.literal("Buscar..."));
         searchBox.setMaxLength(48);
         searchBox.setBordered(false);
         searchBox.setTextColor(0xFFE6D5B8);
         searchBox.setHint(Component.literal("Buscar...").withStyle(s -> s.withColor(0xFF706B62)));
         addRenderableWidget(searchBox);
 
-        clearSearchBtn = addStyledButton(sbX + sbW + 2, sbY - 1, 14, 15, "×", () -> {
+        clearSearchBtn = addStyledButton(boxX + boxW + 2, boxY, 16, boxH, "×", () -> {
             searchBox.setValue("");
             searchBox.setFocused(false);
         });
@@ -190,9 +190,9 @@ final class BuildAttributesScreen extends Screen {
             boolean isFlashing = node.id().equals(flashNodeId) && now < flashUntilMs;
             float dim = (searching && !isMatch) ? 0.52f : 1.0f;
 
-            // Pulsing outer search ring for matching nodes
+            // Tight pulsing outer search ring for matching nodes (never bleeds into neighbors)
             if (isMatch) {
-                float ringSize = drawSize + 6.0f + pulse * 4.0f;
+                float ringSize = drawSize + 3.5f + pulse * 2.5f;
                 RenderSystem.setShaderColor(0.95f, 0.85f, 0.55f, 0.45f + 0.50f * pulse);
                 blitCentered(gui, NODE_KEYSTONE, sx, sy, ringSize, 40);
             }
@@ -231,12 +231,12 @@ final class BuildAttributesScreen extends Screen {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         gui.disableScissor();
 
-        // Dark-fantasy backdrop behind search box
+        // Dark-fantasy backdrop behind search box (exact vertical alignment with EditBox)
         if (searchBox != null) {
-            int bx = searchBox.getX() - 4;
-            int by = searchBox.getY() - 2;
-            int bw = searchBox.getWidth() + 6;
-            int bh = searchBox.getHeight() + 3;
+            int bx = searchBox.getX() - 5;
+            int by = searchBox.getY() - 4;
+            int bw = searchBox.getWidth() + 8;
+            int bh = 16;
             gui.fill(bx, by, bx + bw, by + bh, 0xE6141317);
             int borderCol = searchBox.isFocused() ? 0xFFA88E58 : 0xFF4A453D;
             gui.fill(bx, by, bx + bw, by + 1, borderCol);
@@ -249,13 +249,21 @@ final class BuildAttributesScreen extends Screen {
 
         if (hovered != null) {
             List<Component> tip = new ArrayList<>();
-            tip.add(Component.literal(hovered.name()).withStyle(s -> s.withColor(0xFFE6D5B8)));
-            tip.add(Component.literal("Tipo: " + hovered.type() + "  |  Custo: " + hovered.cost() + " pt  |  Disponíveis: " + freePts)
-                    .withStyle(s -> s.withColor(0xFF9A958C)));
-            if (!hovered.effectText().isEmpty()) {
-                tip.add(Component.literal(hovered.effectText()).withStyle(s -> s.withColor(0xFFA8D8A8)));
+            String title = PassiveTreeRules.cleanDisplayName(hovered);
+            if (!title.isEmpty()) {
+                tip.add(Component.literal(title).withStyle(s -> s.withColor(0xFFE6D5B8)));
             }
-            gui.renderComponentTooltip(ArcaneFont.get(), tip, mouseX, mouseY);
+            if (!hovered.effectText().isEmpty()) {
+                for (String line : hovered.effectText().split("[,;\\n]+")) {
+                    String trimmed = line.trim();
+                    if (!trimmed.isEmpty()) {
+                        tip.add(Component.literal(trimmed).withStyle(s -> s.withColor(0xFFA8D8A8)));
+                    }
+                }
+            }
+            if (!tip.isEmpty()) {
+                gui.renderComponentTooltip(ArcaneFont.get(), tip, mouseX, mouseY);
+            }
         }
     }
 

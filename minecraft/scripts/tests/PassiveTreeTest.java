@@ -79,14 +79,26 @@ public final class PassiveTreeTest {
         check(!screenSrc.contains("\"Confirmar\"") && !screenSrc.contains("\"Reembolsar\""), "Removed Confirmar/Reembolsar from UI");
         check(screenSrc.contains("node_small.png") && screenSrc.contains("icon_skull.png"), "Screen uses circular PNG nodes and 8-bit icons");
 
-        // 5b. Smart search (accent-insensitive, case-insensitive, synonyms)
+        // 5b. Smart search (accent-insensitive, case-insensitive, synonyms, NO false-positive on pure dodge)
         Node poisonNode = new Node("N1", "Lâmina Tóxica", "+12% Dano de Veneno", "arqueiro", "", "", "notavel", 1, 0, 0, List.of());
         Node critNode = new Node("N2", "Olho Crítico", "+8% Chance Crítica", "arqueiro", "", "", "menor", 1, 0, 0, List.of());
+        Node pureDodge = new Node("N3", "Rastro do Peregrino_Caçador Venenoso", "+4 Esquiva", "arqueiro", "Caçador Venenoso", "", "menor", 1, 0, 0, List.of());
         check(PassiveTreeRules.matchesSearch(poisonNode, "veneno"), "Search matches veneno");
         check(PassiveTreeRules.matchesSearch(poisonNode, "POISON"), "Search matches synonym POISON");
         check(PassiveTreeRules.matchesSearch(poisonNode, "lamina toxica"), "Search ignores accents");
         check(PassiveTreeRules.matchesSearch(critNode, "crit"), "Search matches crit");
         check(!PassiveTreeRules.matchesSearch(critNode, "veneno"), "Search rejects non-matching node");
+        check(!PassiveTreeRules.matchesSearch(pureDodge, "veneno"), "Pure dodge node must NOT match veneno");
+        check(PassiveTreeRules.cleanDisplayName(pureDodge).isEmpty(), "Small node has empty display name");
+        check(PassiveTreeRules.cleanDisplayName(poisonNode).equals("Lâmina Tóxica"), "Notable keeps clean display name");
+        check(!screenSrc.contains("Tipo:") && !screenSrc.contains("Custo:") && !screenSrc.contains("Disponíveis:"),
+                "Tooltip must not show Tipo/Custo/Disponíveis");
+
+        // Verify zero '_' in any node nome in tree.json
+        Matcher nomeMatcher = Pattern.compile("\"nome\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        while (nomeMatcher.find()) {
+            check(!nomeMatcher.group(1).contains("_"), "Node nome must not contain '_': " + nomeMatcher.group(1));
+        }
 
         // 5c. Automatic PNG icon centering check (opaque bbox center within <= 1.0px of 7.5)
         String[] iconFiles = { "icon_skull.png", "icon_book.png", "icon_bow.png", "icon_sword.png",
