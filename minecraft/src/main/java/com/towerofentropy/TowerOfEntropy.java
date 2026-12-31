@@ -47,6 +47,7 @@ public final class TowerOfEntropy {
         com.towerofentropy.animation.ActionNetwork.register();
         com.towerofentropy.exploration.WaypointNetwork.register();
         com.towerofentropy.rpg.RpgNetwork.register();
+        com.towerofentropy.rpg.PassiveTreeNetwork.register();
         com.towerofentropy.rpg.GearOrbsNetwork.register();
         com.towerofentropy.rpg.CharacterUiNetwork.register();
         com.towerofentropy.inventory.CoinPouchNetwork.register();

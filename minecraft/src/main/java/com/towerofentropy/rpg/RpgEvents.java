@@ -104,11 +104,13 @@ public final class RpgEvents {
     }
 
     static void refreshBuild(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
-        data.putInt("gearStr", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.STRENGTH))));
-        data.putInt("gearDex", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.DEXTERITY))));
-        data.putInt("gearInt", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.INTELLIGENCE))));
-        data.putInt("gearCapacity",(int)Math.min(80,GearRolls.total(player,GearRolls.Stat.CAPACITY)));
-        data.putFloat("gearShield",(float)Math.min(4000,GearRolls.total(player,GearRolls.Stat.SHIELD)));
+        PassiveTreeData.migrateIfNeeded(data);
+        var tree = PassiveTreeData.stats(data);
+        data.putInt("gearStr", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.STRENGTH))) + tree.str());
+        data.putInt("gearDex", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.DEXTERITY))) + tree.dex());
+        data.putInt("gearInt", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.INTELLIGENCE))) + tree.intel());
+        data.putInt("gearCapacity",(int)Math.min(120,GearRolls.total(player,GearRolls.Stat.CAPACITY) + tree.capacityFlat()));
+        data.putFloat("gearShield",(float)Math.min(4000,GearRolls.total(player,GearRolls.Stat.SHIELD) * (1.0 + tree.shieldPct())));
         data.putFloat("resource",Math.min(data.getFloat("resource"),RpgData.capacity(data)));
 
         // Authoritative ARPG HP pool (bypasses Minecraft 1.20.1's 1024 MAX_HEALTH cap)
@@ -119,7 +121,7 @@ public final class RpgEvents {
                 + (Titles.bonus(player, Titles.Title.VETERAN) > 0 ? 0.04 : 0.0)
                 + (Titles.bonus(player, Titles.Title.ASCENDANT) > 0 ? 0.08 : 0.0)
                 + (Titles.bonus(player, Titles.Title.REALM_MASTER) > 0 ? 0.05 : 0.0);
-        double newRpgMax = Math.max(250.0, (baseHp + vigorHp + gearHp) * (1.0 + titlePct));
+        double newRpgMax = Math.max(250.0, (baseHp + vigorHp + gearHp) * (1.0 + titlePct + tree.hpPct()));
         double oldRpgMax = data.getDouble("rpgMaxHp");
         double curRpgHp = data.getDouble("rpgHp");
         if (oldRpgMax <= 0.0) {
@@ -130,8 +132,8 @@ public final class RpgEvents {
         data.putDouble("rpgMaxHp", newRpgMax);
         data.putDouble("rpgHp", Math.min(newRpgMax, curRpgHp));
 
-        applyBuild(player, Attributes.MOVEMENT_SPEED, AGILITY, Math.min(.15, BuildAttribute.AGILITY.effect(data)
-                +GearRolls.total(player,GearRolls.Stat.MOVE)+Titles.bonus(player,Titles.Title.EXPLORER)
+        applyBuild(player, Attributes.MOVEMENT_SPEED, AGILITY, Math.min(.25, BuildAttribute.AGILITY.effect(data)
+                +tree.moveSpeed()+GearRolls.total(player,GearRolls.Stat.MOVE)+Titles.bonus(player,Titles.Title.EXPLORER)
                 +Titles.bonus(player,Titles.Title.CARTOGRAPHER)+Titles.bonus(player,Titles.Title.WANDERER)
                 +Titles.bonus(player,Titles.Title.UNTOUCHABLE)),
                 AttributeModifier.Operation.MULTIPLY_TOTAL);
@@ -203,8 +205,9 @@ public final class RpgEvents {
                         double effectiveResist = GearRules.applyElementalPenetration(defense, elemPen);
                         flat+=GearRolls.total(attacker,element)*(1-effectiveResist);
                     }
-                    double multiplier = 1 + BuildAttribute.POWER.effect(data)
-                            + Titles.damageBonus(attacker,event.getEntity(),source);
+                    var attackerTree = PassiveTreeData.stats(data);
+                    double multiplier = (1 + BuildAttribute.POWER.effect(data) + attackerTree.damageInc()
+                            + Titles.damageBonus(attacker,event.getEntity(),source)) * attackerTree.damageMore();
                     if (!magic) {
                         double physPen = GearRolls.total(attacker, GearRolls.Stat.PHYSICAL_PEN);
                         if (physPen > 0) {

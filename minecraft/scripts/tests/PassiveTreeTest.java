@@ -1,0 +1,64 @@
+import com.towerofentropy.rpg.PassiveTreeRules;
+import com.towerofentropy.rpg.PassiveTreeRules.Node;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Headless unit test for the 300-node Passive Skill Tree (rules, graph integrity, caps). */
+public final class PassiveTreeTest {
+    private static int checks;
+
+    private static void check(boolean cond, String msg) {
+        if (!cond) throw new AssertionError("FAIL: " + msg);
+        checks++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 1. Points per level (1 pt/level: Lv1=0, Lv150=149)
+        check(PassiveTreeRules.totalPointsForLevel(1) == 0, "Lv1 = 0 pts");
+        check(PassiveTreeRules.totalPointsForLevel(150) == 149, "Lv150 = 149 pts");
+        check(PassiveTreeRules.availablePoints(50, 10) == 39, "Lv50 with 10 allocated = 39 free");
+
+        // 2. Verify imported 300-node JSON exists and has 300 unique node IDs
+        Path root = Path.of(args.length > 0 ? args[0] : ".");
+        String json = Files.readString(root.resolve("src/main/resources/data/towerofentropy/passive_tree/tree.json"));
+        Matcher idMatcher = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        Set<String> ids = new HashSet<>();
+        while (idMatcher.find()) ids.add(idMatcher.group(1));
+        check(ids.size() == 300, "Imported tree.json must contain 300 unique nodes (found " + ids.size() + ")");
+        check(ids.contains("C01") && ids.contains("GUE_001") && ids.contains("ARQ_001") && ids.contains("MAG_001"),
+                "Tree contains C01, GUE_001, ARQ_001, MAG_001");
+
+        // 3. Adjacency allocation & connectivity-preserving refund
+        Map<String, Node> g = new LinkedHashMap<>();
+        g.put("C01", new Node("C01", "Start", "+5 Forca", "universal", "", "", "menor", 1, 0, 0, List.of("C02")));
+        g.put("C02", new Node("C02", "Mid", "+10% Dano", "universal", "", "", "menor", 1, 10, 0, List.of("C01", "C03")));
+        g.put("C03", new Node("C03", "End", "+20% Resistencia", "universal", "", "", "keystone", 1, 20, 0, List.of("C02")));
+
+        Set<String> alloc = new HashSet<>();
+        check(PassiveTreeRules.canAllocate(g, alloc, "C01", "C01", 3), "Can allocate start node");
+        check(!PassiveTreeRules.canAllocate(g, alloc, "C01", "C03", 3), "Cannot allocate disconnected node");
+        alloc.add("C01");
+        check(PassiveTreeRules.canAllocate(g, alloc, "C01", "C02", 2), "Can allocate adjacent C02");
+        alloc.add("C02");
+        alloc.add("C03");
+        check(!PassiveTreeRules.canRefund(g, alloc, "C01", "C02"), "Cannot refund bridge node C02 while C03 is allocated");
+        check(PassiveTreeRules.canRefund(g, alloc, "C01", "C03"), "Can refund leaf node C03");
+
+        // 4. Stat aggregation & caps
+        var stats = PassiveTreeRules.aggregate(g, alloc);
+        check(stats.str() == 5, "Aggregates +5 STR");
+        check(Math.abs(stats.damageInc() - 0.10) < 1e-6, "Aggregates +10% damageInc");
+        check(stats.allResist() <= 0.75, "Respects 75% resist cap");
+        check(stats.blockChance() <= 0.50, "Respects 50% block cap");
+
+        System.out.println("PASS: " + checks + " PassiveTreeRules checks");
+    }
+}
