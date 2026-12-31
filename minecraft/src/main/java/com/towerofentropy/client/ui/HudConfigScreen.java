@@ -1,17 +1,15 @@
 package com.towerofentropy.client.ui;
 
 import com.mojang.brigadier.Command;
+import com.towerofentropy.client.ui.menu.GothicUiRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
@@ -141,9 +139,9 @@ public final class HudConfigScreen extends Screen {
             }
         }
 
-        // Main dark-fantasy control panel
-        ArcaneGraphics.panel(gui, panelX, panelY, panelW, panelH, 0.94f);
-        gui.drawString(font, Component.literal("Configurar HUD  (Arraste elementos ou use Setas)"), panelX + 8, panelY + 6, IVORY, false);
+        // Main gothic riveted-iron control panel (no gargoyles, transparent live game preview behind)
+        GothicUiRenderer.drawRivetedFrame(gui, panelX, panelY, panelW, panelH, true);
+        gui.drawString(font, Component.literal("Configurar HUD  (Arraste elementos ou use Setas)"), panelX + 8, panelY + 6, GothicUiRenderer.TEXT_MAIN, true);
 
         // Element selector tabs
         int tabY = panelY + 19;
@@ -152,8 +150,8 @@ public final class HudConfigScreen extends Screen {
             Target t = Target.values()[i];
             int tx = panelX + 8 + i * (tabW + 2);
             boolean hov = hit(mouseX, mouseY, tx, tabY, tabW, 15);
-            ArcaneGraphics.button(gui, tx, tabY, tabW, 15, hov, t == selected, 1f);
-            ArcaneSkin.centerText(gui, font, Component.literal(t.label), tx + tabW / 2, tabY + 4, t == selected ? SILVER_ACCENT : IVORY);
+            GothicUiRenderer.drawButton(gui, tx, tabY, tabW, 15, Component.literal(t.label), true, hov,
+                    t == selected ? GothicUiRenderer.ButtonStyle.PRIMARY : GothicUiRenderer.ButtonStyle.NORMAL);
         }
 
         HudLayoutConfig.ElementLayout el = currentElem();
@@ -205,34 +203,23 @@ public final class HudConfigScreen extends Screen {
     }
 
     private void drawSlider(GuiGraphics gui, int x, int y, int w, String label, String valText, float norm, int mx, int my) {
-        var font = ArcaneFont.get();
         boolean hov = hit(mx, my, x, y, w, 16);
-        gui.fill(x, y, x + w, y + 16, hov ? 0xFF28282D : 0xFF1A1A1E);
-        gui.fill(x, y, x + w, y + 1, IRON_DARK);
-        gui.fill(x, y + 15, x + w, y + 16, DEEP);
-        int fillW = Math.round((w - 2) * Mth.clamp(norm, 0f, 1f));
-        if (fillW > 0) {
-            gui.fill(x + 1, y + 1, x + 1 + fillW, y + 15, 0xFF4A443C);
-            gui.fill(x + 1 + fillW - 1, y + 1, x + 1 + fillW, y + 15, BRONZE_HOVER);
-        }
-        gui.drawString(font, Component.literal(label), x + 5, y + 4, IVORY, false);
-        int vw = font.width(valText);
-        gui.drawString(font, Component.literal(valText), x + w - vw - 5, y + 4, SILVER_ACCENT, false);
+        GothicUiRenderer.drawSlider(gui, x, y, w, 16, Component.literal(label + ": " + valText), norm, true, hov);
     }
 
     private void drawToggle(GuiGraphics gui, int x, int y, int w, int h, String label, boolean on, int mx, int my) {
-        var font = ArcaneFont.get();
         boolean hov = hit(mx, my, x, y, w, h);
-        ArcaneGraphics.button(gui, x, y, w, h, hov, on, 1f);
         String txt = (on ? "[x] " : "[ ] ") + label;
-        ArcaneSkin.centerText(gui, font, Component.literal(txt), x + w / 2, y + 4, on ? SILVER_ACCENT : MUTED);
+        GothicUiRenderer.drawButton(gui, x, y, w, h, Component.literal(txt), true, hov,
+                on ? GothicUiRenderer.ButtonStyle.PRIMARY : GothicUiRenderer.ButtonStyle.NORMAL);
     }
 
     private void drawActionButton(GuiGraphics gui, int x, int y, int w, int h, String label, int mx, int my, boolean primary) {
-        var font = ArcaneFont.get();
         boolean hov = hit(mx, my, x, y, w, h);
-        ArcaneGraphics.button(gui, x, y, w, h, hov, primary && !hov, 1f);
-        ArcaneSkin.centerText(gui, font, Component.literal(label), x + w / 2, y + (h - 7) / 2, primary ? SILVER_ACCENT : IVORY);
+        GothicUiRenderer.ButtonStyle style = primary ? GothicUiRenderer.ButtonStyle.PRIMARY
+                : label.equals("Resetar Tudo") ? GothicUiRenderer.ButtonStyle.DANGER
+                : GothicUiRenderer.ButtonStyle.NORMAL;
+        GothicUiRenderer.drawButton(gui, x, y, w, h, Component.literal(label), true, hov, style);
     }
 
     private boolean inPanel(double mx, double my) {
@@ -405,17 +392,6 @@ public final class HudConfigScreen extends Screen {
                                 mc.tell(() -> mc.setScreen(new HudConfigScreen(null)));
                                 return Command.SINGLE_SUCCESS;
                             })));
-        }
-
-        @SubscribeEvent
-        public static void onPauseScreenInit(ScreenEvent.Init.Post event) {
-            if (!(event.getScreen() instanceof PauseScreen pause)) return;
-            int bx = pause.width - 74;
-            int by = pause.height - 26;
-            event.addListener(Button.builder(Component.literal("HUD"), b ->
-                    Minecraft.getInstance().setScreen(new HudConfigScreen(pause)))
-                    .bounds(bx, by, 66, 20)
-                    .build());
         }
     }
 }

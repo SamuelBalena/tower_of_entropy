@@ -1,8 +1,12 @@
 package com.towerofentropy.client.ui.menu;
 
 import com.towerofentropy.TowerOfEntropy;
+import com.towerofentropy.client.ui.HudConfigScreen;
 import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -11,6 +15,8 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -37,6 +43,8 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 public final class DarkFantasyMenuHooks {
     private static final Field LEVEL_LISTENER =
             ObfuscationReflectionHelper.findField(LevelLoadingScreen.class, "f_96140_");
+    private static final Field SLIDER_VALUE =
+            ObfuscationReflectionHelper.findField(AbstractSliderButton.class, "f_93577_");
 
     private DarkFantasyMenuHooks() {}
 
@@ -81,8 +89,62 @@ public final class DarkFantasyMenuHooks {
     @SubscribeEvent
     public static void onBackgroundRendered(ScreenEvent.BackgroundRendered event) {
         var screen = event.getScreen();
+        var gui = event.getGuiGraphics();
         if (screen instanceof JoinMultiplayerScreen) {
-            MenuBackgroundRenderer.renderStatic(event.getGuiGraphics(), screen.width, screen.height, 0x900B0806);
+            MenuBackgroundRenderer.renderStatic(gui, screen.width, screen.height, 0x900B0806);
+        } else if (GothicUiRenderer.isStyledMenuScreen(screen)
+                && !(screen instanceof TowerPauseScreen)
+                && !(screen instanceof HudConfigScreen)) {
+            gui.fillGradient(0, 0, screen.width, screen.height, 0xA80B0B0E, 0xC8070709);
+            boolean allowGarg = GothicUiRenderer.allowsGargoyles(screen);
+            boolean fillCenter = !(screen instanceof AdvancementsScreen) && !(screen instanceof StatsScreen);
+            int padX = allowGarg ? Math.max(46, screen.width / 8) : 10;
+            int padTop = allowGarg ? Math.max(26, screen.height / 10) : 10;
+            int padBot = allowGarg ? Math.max(40, screen.height / 10) : 10;
+            int pw = Math.max(180, screen.width - padX * 2);
+            int ph = Math.max(120, screen.height - padTop - padBot);
+            int px = (screen.width - pw) / 2;
+            int py = Math.max(padTop, (screen.height - ph) / 2 - (allowGarg ? 6 : 0));
+            GothicUiRenderer.drawAdaptiveGothicFrame(gui, px, py, pw, ph, screen.width, screen.height, allowGarg, fillCenter);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
+        var screen = event.getScreen();
+        if (!GothicUiRenderer.isStyledMenuScreen(screen)
+                || screen instanceof TowerPauseScreen
+                || screen instanceof HudConfigScreen) {
+            return;
+        }
+        var gui = event.getGuiGraphics();
+        int mx = event.getMouseX();
+        int my = event.getMouseY();
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof AbstractSliderButton slider && slider.visible) {
+                float val = readSliderValue(slider);
+                boolean hov = slider.isHoveredOrFocused()
+                        || (mx >= slider.getX() && mx < slider.getX() + slider.getWidth()
+                            && my >= slider.getY() && my < slider.getY() + slider.getHeight());
+                GothicUiRenderer.drawSlider(gui, slider.getX(), slider.getY(), slider.getWidth(), slider.getHeight(),
+                        slider.getMessage(), val, slider.active, hov);
+            } else if (child instanceof AbstractButton btn && btn.visible) {
+                // Skip tiny icon-only buttons without text so vanilla icons remain intact
+                if (btn.getWidth() <= 22 && btn.getMessage().getString().isEmpty()) continue;
+                boolean hov = btn.isHoveredOrFocused()
+                        || (mx >= btn.getX() && mx < btn.getX() + btn.getWidth()
+                            && my >= btn.getY() && my < btn.getY() + btn.getHeight());
+                GothicUiRenderer.drawButton(gui, btn.getX(), btn.getY(), btn.getWidth(), btn.getHeight(),
+                        btn.getMessage(), btn.active, hov, GothicUiRenderer.ButtonStyle.NORMAL);
+            }
+        }
+    }
+
+    private static float readSliderValue(AbstractSliderButton slider) {
+        try {
+            return (float) SLIDER_VALUE.getDouble(slider);
+        } catch (Exception ignored) {
+            return 0.5f;
         }
     }
 
