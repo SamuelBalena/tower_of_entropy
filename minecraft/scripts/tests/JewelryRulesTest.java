@@ -37,6 +37,13 @@ public final class JewelryRulesTest {
         double amuletRedPhys = JewelryRules.implicitValue(Kind.AMULET, Tier.DIAMOND, Core.REDSTONE, 120, "PHYSICAL");
         check(amuletRedPhys > ringRedPhys, "Amulet redstone physical must exceed Ring");
 
+        // 2b. Recalibrated Armor & Evasion implicits remain meaningful at Lv 150
+        double ringArmor150 = JewelryRules.implicitValue(Kind.RING, Tier.DIAMOND, Core.PURE, 150, "ARMOR");
+        double amuletArmor150 = JewelryRules.implicitValue(Kind.AMULET, Tier.DIAMOND, Core.PURE, 150, "ARMOR");
+        double ringEva150 = JewelryRules.implicitValue(Kind.RING, Tier.DIAMOND, Core.EMERALD, 150, "EVASION");
+        check(ringArmor150 > 400.0 && amuletArmor150 > 800.0, "Lv150 pure Armor scales with mobDmgNormal");
+        check(ringEva150 > 900.0, "Lv150 emerald Evasion scales with mobAccuracy");
+
         // 3. Legacy NBT without Core defaults safely to PURE
         check(Core.fromKey("") == Core.PURE && Core.fromKey(null) == Core.PURE, "Legacy missing Core -> PURE");
 

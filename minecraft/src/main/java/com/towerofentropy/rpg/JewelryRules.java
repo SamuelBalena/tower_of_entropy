@@ -90,13 +90,15 @@ public final class JewelryRules {
         Core c = core == null ? Core.PURE : core;
         double hp = ArpgScale.playerBaseHp(iLvl);
         double wp = ArpgScale.weaponBase(iLvl);
+        double mobDmg = ArpgScale.mobDmgNormal(iLvl);
+        double mobAcc = ArpgScale.mobAccuracy(iLvl);
         List<ImplicitBonus> out = new ArrayList<>();
 
         if (kind == Kind.RING) {
             switch (c) {
                 case PURE -> {
                     out.add(new ImplicitBonus("HEALTH", hp * 0.04, false));
-                    out.add(new ImplicitBonus("ARMOR", 2.0 + 0.08 * iLvl, false));
+                    out.add(new ImplicitBonus("ARMOR", mobDmg * 0.36, false));
                 }
                 case REDSTONE -> {
                     out.add(new ImplicitBonus("PHYSICAL", wp * 0.06, false));
@@ -104,7 +106,7 @@ public final class JewelryRules {
                 }
                 case EMERALD -> {
                     out.add(new ImplicitBonus("CRIT", Math.min(0.06, 0.015 + 0.00025 * iLvl), true));
-                    out.add(new ImplicitBonus("EVASION", 10.0 + 0.60 * iLvl, false));
+                    out.add(new ImplicitBonus("EVASION", mobAcc * 0.08, false));
                 }
                 case LAPIS -> {
                     out.add(new ImplicitBonus("MAGIC", wp * 0.06, false));
@@ -130,7 +132,7 @@ public final class JewelryRules {
                     out.add(new ImplicitBonus("STRENGTH", allAttr, false));
                     out.add(new ImplicitBonus("DEXTERITY", allAttr, false));
                     out.add(new ImplicitBonus("INTELLIGENCE", allAttr, false));
-                    out.add(new ImplicitBonus("ARMOR", 4.0 + 0.14 * iLvl, false));
+                    out.add(new ImplicitBonus("ARMOR", mobDmg * 0.70, false));
                 }
                 case REDSTONE -> {
                     out.add(new ImplicitBonus("PHYSICAL", wp * 0.12, false));

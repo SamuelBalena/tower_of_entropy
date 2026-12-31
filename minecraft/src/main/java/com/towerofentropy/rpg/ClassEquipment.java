@@ -109,10 +109,10 @@ public final class ClassEquipment {
         if (req.isEmpty()) return true;
         var data = playerData(player);
         if (RpgData.role(data) == null) return true;
-        int str = effectiveStat(data, "str", "gearStr");
-        int dex = effectiveStat(data, "dex", "gearDex");
-        int intel = effectiveStat(data, "int", "gearInt");
-        return req.metBy(str, dex, intel);
+        int str = effectiveStat(data, "str", "gearStr") - (int) Math.round(GearRolls.value(stack, GearRolls.Stat.STRENGTH));
+        int dex = effectiveStat(data, "dex", "gearDex") - (int) Math.round(GearRolls.value(stack, GearRolls.Stat.DEXTERITY));
+        int intel = effectiveStat(data, "int", "gearInt") - (int) Math.round(GearRolls.value(stack, GearRolls.Stat.INTELLIGENCE));
+        return req.metBy(Math.max(0, str), Math.max(0, dex), Math.max(0, intel));
     }
 
     public static ItemStack usable(ItemStack stack, Player player) {

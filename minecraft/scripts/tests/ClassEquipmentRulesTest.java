@@ -62,7 +62,7 @@ public final class ClassEquipmentRulesTest {
 
         // Verify attribute-based requirements replaced hard class locks
         check(src.contains("AttributeRequirements.Requirement"), "ClassEquipment must use AttributeRequirements");
-        check(src.contains("req.metBy(str, dex, intel)"), "ClassEquipment.permits must check STR/DEX/INT");
+        check(src.contains("req.metBy("), "ClassEquipment.permits must check STR/DEX/INT");
         check(!src.contains("return owner == null || role == null || owner == role;"),
                 "Hard class lock must be removed from ClassEquipment.permits");
 

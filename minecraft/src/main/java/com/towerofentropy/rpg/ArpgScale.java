@@ -153,6 +153,23 @@ public final class ArpgScale {
         return Math.max(0.0, Math.min(rawHeal, rpgMaxHp * LIFESTEAL_MAX_HP_FRACTION_PER_SEC));
     }
 
+    /** Scales flat affixes with ItemLevel (percentage stats return 1.0 so caps are preserved). */
+    public static double flatAffixScale(String statName, int itemLevel) {
+        if (statName == null) return 1.0;
+        int iLvl = clampLevel(itemLevel);
+        return switch (statName) {
+            case "PHYSICAL", "MAGIC", "FIRE", "ICE", "LIGHTNING", "NECROTIC", "VENOM", "BLEED" ->
+                    weaponBase(iLvl) / 40.0;
+            case "HEALTH", "HEALTH_REGEN", "SHIELD" ->
+                    playerBaseHp(iLvl) / 250.0;
+            case "ARMOR" ->
+                    mobDmgNormal(iLvl) / 40.0;
+            case "EVASION" ->
+                    mobAccuracy(iLvl) / 100.0;
+            default -> 1.0;
+        };
+    }
+
     /** Formats big ARPG integers cleanly with dot separators (e.g. 14500 -> "14.500"). */
     public static String formatBigInt(double value) {
         long v = Math.max(0L, Math.round(Double.isFinite(value) ? value : 0.0));

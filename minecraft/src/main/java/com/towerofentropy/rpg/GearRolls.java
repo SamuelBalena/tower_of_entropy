@@ -219,6 +219,8 @@ public final class GearRolls {
         data.putInt("Rank", rank.ordinal());
         data.putInt("Quality", source == Source.LEGACY ? 50 : random.nextInt(101));
         data.putString("Origin", source.name());
+        int itemLevel = stack.getItem() instanceof JewelryItems.JewelryItem ji ? ji.tier.minILvl : 1;
+        data.putInt("ItemLevel", itemLevel);
         var rolls = new ListTag();
         List<Stat> prefixes = new ArrayList<>(), suffixes = new ArrayList<>();
         for (var stat : pool(stack)) (stat.prefix ? prefixes : suffixes).add(stat);
@@ -243,7 +245,8 @@ public final class GearRolls {
             var affix = new CompoundTag();
             affix.putString("Stat", stat.name());
             affix.putInt("Tier", tier);
-            affix.putDouble("Value", stat.unit * GearRules.tierMultiplier(tier) * (.85 + random.nextDouble() * .3));
+            affix.putDouble("Value", stat.unit * GearRules.tierMultiplier(tier)
+                    * ArpgScale.flatAffixScale(stat.name(), itemLevel) * (.85 + random.nextDouble() * .3));
             rolls.add(affix);
         }
         data.put("Affixes", rolls);
