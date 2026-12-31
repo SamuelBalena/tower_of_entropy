@@ -70,9 +70,12 @@ public final class StarterKitCommand {
             return 0;
         }
         var data = RpgData.data(player);
+        data.putInt("class", target.ordinal() + 1);
         data.putString("role", target.name());
         RpgData.updateNatural(data);
         RpgData.resetResources(data);
+        PassiveTreeData.migrateIfNeeded(data);
+        RpgEvents.refreshBuild(player, data);
         RpgNetwork.sync(player);
         CharacterUiNetwork.syncStatus(player);
 

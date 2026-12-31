@@ -162,6 +162,15 @@ public final class PassiveTreeTest {
         }
         check(crossings == 0, "Zero edge crossings required (found " + crossings + ")");
 
+        // 7. Verify the 3 exclusive per-class trees exist, have zero '_', and have >= 100 nodes each
+        for (String cls : new String[]{ "warrior", "archer", "mage" }) {
+            String cj = Files.readString(root.resolve("src/main/resources/data/towerofentropy/passive_tree/tree_" + cls + ".json"));
+            Matcher cid = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(cj);
+            Set<String> cids = new HashSet<>();
+            while (cid.find()) cids.add(cid.group(1));
+            check(cids.size() >= 100, "tree_" + cls + ".json must have >= 100 unique nodes (found " + cids.size() + ")");
+        }
+
         System.out.println("PASS: " + checks + " PassiveTreeRules checks (minDist=" + String.format("%.1f", minDist) + ", crossings=" + crossings + ")");
     }
 

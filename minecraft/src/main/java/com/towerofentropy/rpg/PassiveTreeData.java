@@ -26,14 +26,28 @@ public final class PassiveTreeData {
     public static final String POINTS_KEY = "PassivePoints";
     public static final String MIGRATED_KEY = "PassiveTreeMigrated";
 
-    private static volatile Map<String, PassiveTreeRules.Node> cachedGraph;
+    private static final java.util.Map<String, Map<String, PassiveTreeRules.Node>> CLASS_GRAPHS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private PassiveTreeData() {}
 
     public static Map<String, PassiveTreeRules.Node> graph() {
-        if (cachedGraph != null) return cachedGraph;
+        return graphForRole(null);
+    }
+
+    public static Map<String, PassiveTreeRules.Node> graphForRole(String roleKey) {
+        String key = roleKey == null ? "" : roleKey.toLowerCase(java.util.Locale.ROOT);
+        String resource = switch (key) {
+            case "warrior" -> "/data/towerofentropy/passive_tree/tree_warrior.json";
+            case "archer" -> "/data/towerofentropy/passive_tree/tree_archer.json";
+            case "mage" -> "/data/towerofentropy/passive_tree/tree_mage.json";
+            default -> "/data/towerofentropy/passive_tree/tree.json";
+        };
+        return CLASS_GRAPHS.computeIfAbsent(resource, PassiveTreeData::loadGraph);
+    }
+
+    private static Map<String, PassiveTreeRules.Node> loadGraph(String resource) {
         Map<String, PassiveTreeRules.Node> map = new LinkedHashMap<>();
-        try (var stream = PassiveTreeData.class.getResourceAsStream("/data/towerofentropy/passive_tree/tree.json")) {
+        try (var stream = PassiveTreeData.class.getResourceAsStream(resource)) {
             if (stream != null) {
                 JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
                 for (JsonElement el : root.getAsJsonArray("nos")) {
@@ -58,22 +72,39 @@ public final class PassiveTreeData {
                 }
             }
         } catch (Exception ignored) {}
-        cachedGraph = Collections.unmodifiableMap(map);
-        return cachedGraph;
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static String allocatedKeyFor(CompoundTag data) {
+        var role = RpgData.role(data);
+        return role == null ? ALLOCATED_KEY : ALLOCATED_KEY + "_" + role.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     public static Set<String> allocated(CompoundTag data) {
         Set<String> set = new LinkedHashSet<>();
-        if (data == null || !data.contains(ALLOCATED_KEY, 9)) return set;
-        ListTag list = data.getList(ALLOCATED_KEY, 8);
-        for (int i = 0; i < list.size(); i++) set.add(list.getString(i));
+        if (data == null) return set;
+        String key = allocatedKeyFor(data);
+        var g = graphForRole(RpgData.role(data) == null ? null : RpgData.role(data).name());
+        if (data.contains(key, 9)) {
+            ListTag list = data.getList(key, 8);
+            for (int i = 0; i < list.size(); i++) {
+                String id = list.getString(i);
+                if (g.containsKey(id)) set.add(id);
+            }
+        } else if (data.contains(ALLOCATED_KEY, 9)) {
+            ListTag list = data.getList(ALLOCATED_KEY, 8);
+            for (int i = 0; i < list.size(); i++) {
+                String id = list.getString(i);
+                if (g.containsKey(id)) set.add(id);
+            }
+        }
         return set;
     }
 
     public static void saveAllocated(CompoundTag data, Set<String> nodes) {
         ListTag list = new ListTag();
         for (String id : nodes) list.add(StringTag.valueOf(id));
-        data.put(ALLOCATED_KEY, list);
+        data.put(allocatedKeyFor(data), list);
         data.putInt(POINTS_KEY, PassiveTreeRules.availablePoints(RpgData.level(data), nodes.size()));
     }
 
@@ -92,7 +123,8 @@ public final class PassiveTreeData {
     }
 
     public static PassiveTreeRules.TreeStats stats(CompoundTag data) {
-        return PassiveTreeRules.aggregate(graph(), allocated(data));
+        var role = RpgData.role(data);
+        return PassiveTreeRules.aggregate(graphForRole(role == null ? null : role.name()), allocated(data));
     }
 
     public static boolean handleAction(ServerPlayer player, String nodeId, boolean refund, boolean refundAll) {
@@ -100,7 +132,7 @@ public final class PassiveTreeData {
         var role = RpgData.role(data);
         if (role == null) return false;
         migrateIfNeeded(data);
-        var g = graph();
+        var g = graphForRole(role.name());
         var alloc = allocated(data);
         String startId = PassiveTreeRules.startNodeId(role.name(), g);
         boolean changed = false;
@@ -138,7 +170,7 @@ public final class PassiveTreeData {
         var role = RpgData.role(data);
         if (role == null) return false;
         migrateIfNeeded(data);
-        var g = graph();
+        var g = graphForRole(role.name());
         var alloc = allocated(data);
         String startId = PassiveTreeRules.startNodeId(role.name(), g);
         boolean changed = false;

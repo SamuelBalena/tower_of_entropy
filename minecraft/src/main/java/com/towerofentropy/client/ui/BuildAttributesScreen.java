@@ -125,9 +125,9 @@ final class BuildAttributesScreen extends Screen {
         gui.fill(left + panelW - 1, top, left + panelW, top + panelH, 0xFF635849);
 
         var data = playerRpg();
-        var graph = PassiveTreeData.graph();
-        var allocated = PassiveTreeData.allocated(data);
         var role = RpgData.role(data);
+        var graph = PassiveTreeData.graphForRole(role == null ? null : role.name());
+        var allocated = PassiveTreeData.allocated(data);
         String startId = PassiveTreeRules.startNodeId(role == null ? "" : role.name(), graph);
         int freePts = PassiveTreeRules.availablePoints(RpgData.level(data), allocated.size());
 
@@ -357,9 +357,9 @@ final class BuildAttributesScreen extends Screen {
             int viewX = left + 4, viewY = top + 4, viewW = panelW - 8, viewH = panelH - 8;
             double cx = viewX + viewW / 2.0, cy = viewY + viewH / 2.0;
             var data = playerRpg();
-            var graph = PassiveTreeData.graph();
-            var allocated = PassiveTreeData.allocated(data);
             var role = RpgData.role(data);
+            var graph = PassiveTreeData.graphForRole(role == null ? null : role.name());
+            var allocated = PassiveTreeData.allocated(data);
             String startId = PassiveTreeRules.startNodeId(role == null ? "" : role.name(), graph);
             int freePts = PassiveTreeRules.availablePoints(RpgData.level(data), allocated.size());
 
