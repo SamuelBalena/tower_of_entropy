@@ -198,31 +198,4 @@ public final class ClassEquipment {
             event.setCanceled(true);
         }
     }
-
-    @SubscribeEvent
-    public static void validateEquipped(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || !(event.player instanceof ServerPlayer player)) return;
-        var data = RpgData.data(player);
-        Role role = RpgData.role(data);
-        if (role == null) return;
-        var inventory = player.getInventory();
-        for (int index = 0; index < inventory.armor.size(); index++) {
-            bind(inventory.armor.get(index), role);
-            recoverIncompatible(player, Inventory.INVENTORY_SIZE + index, data, role);
-        }
-        recoverIncompatible(player, QuickSlots.WEAPON, data, role);
-        recoverIncompatible(player, QuickSlots.OFFHAND, data, role);
-    }
-
-    private static void recoverIncompatible(ServerPlayer player, int index, CompoundTag data, Role role) {
-        var inventory = player.getInventory();
-        ItemStack stack = inventory.getItem(index);
-        Role owner = required(stack);
-        if (owner == null || owner == role) return;
-        var pending = data.getList("pendingKit", 10);
-        pending.add(stack.save(new CompoundTag()));
-        data.put("pendingKit", pending);
-        inventory.setItem(index, ItemStack.EMPTY);
-        player.displayClientMessage(Component.translatable("toe.equipment.requires", className(owner)), true);
-    }
 }

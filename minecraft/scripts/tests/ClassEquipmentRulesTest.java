@@ -86,6 +86,8 @@ public final class ClassEquipmentRulesTest {
         String kitSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/rpg/StarterKitCommand.java"));
         check(kitSrc.contains("source.getServer().isSingleplayer()"), "StarterKitCommand must work in singleplayer");
         check(kitSrc.contains("data.putInt(\"class\", target.ordinal() + 1)"), "switchClass must update RpgData class int");
+        check(!src.contains("recoverIncompatible"), "Legacy class-lock armor unequipping (recoverIncompatible) must be removed");
+        check(!src.contains("pendingKit"), "ClassEquipment must NOT dump equipped armor into pendingKit/hotbar");
 
         System.out.println("PASS: " + checks + " ClassEquipment attribute-requirement & PoE pool checks");
     }
