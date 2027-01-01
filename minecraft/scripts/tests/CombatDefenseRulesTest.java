@@ -97,6 +97,7 @@ public final class CombatDefenseRulesTest {
         check(rolledAffix.value() >= GearRules.elementalResistMin(rolledAffix.tier()) - 1e-9
                 && rolledAffix.value() <= GearRules.elementalResistMax(rolledAffix.tier()) + 1e-9,
                 "Orb III elemental resist within exact tier bounds");
+        check(GearRules.MAX_GEAR_ATTR_BONUS == 350, "MAX_GEAR_ATTR_BONUS supports 6+ T1 attribute rolls without cutting 4-piece builds");
 
         System.out.println("PASS: " + checks + " CombatDefenseRules PoE defense/cap/entropy/resist checks");
     }
