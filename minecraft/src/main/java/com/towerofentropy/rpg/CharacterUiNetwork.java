@@ -81,6 +81,7 @@ public final class CharacterUiNetwork {
         static void handle(SwapAccessory msg, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer sp = ctx.get().getSender();
             if (sp != null && AccessoryStorage.swapWithCarried(sp, msg.slotIndex)) {
+                RpgEvents.refreshBuild(sp, RpgData.data(sp));
                 syncAccessories(sp);
                 syncStatus(sp);
             }

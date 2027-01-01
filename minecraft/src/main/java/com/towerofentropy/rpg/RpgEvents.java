@@ -103,7 +103,7 @@ public final class RpgEvents {
         if (player.getFoodData().getFoodLevel()>=6) player.heal((float)Math.min(.8,GearRolls.total(player,GearRolls.Stat.HEALTH_REGEN)));
     }
 
-    static void refreshBuild(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
+    public static void refreshBuild(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
         PassiveTreeData.migrateIfNeeded(data);
         var tree = PassiveTreeData.stats(data);
         data.putInt("gearStr", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.STRENGTH))) + tree.str());

@@ -34,6 +34,11 @@ public final class InventoryConservationTest {
         String accSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/inventory/AccessoryStorage.java"));
         check(accSrc.contains("copyOnClone") && accSrc.contains("dropOnDeath") && accSrc.contains("RULE_KEEPINVENTORY"),
                 "AccessoryStorage must preserve on keepInventory=true and drop cleanly on keepInventory=false");
+        check(accSrc.contains("CharacterUiNetwork.syncAccessories(player)") && accSrc.contains("CharacterUiNetwork.syncStatus(player)"),
+                "tryQuickEquip must immediately sync accessories and status to client");
+        String statusSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/rpg/CharacterStatusServer.java"));
+        check(statusSrc.contains("data.getDouble(\"rpgMaxHp\")") && statusSrc.contains("RpgEvents.refreshBuild(player, data)"),
+                "CharacterStatusServer must refresh build and report authoritative rpgMaxHp");
 
         System.out.println("PASS: " + checks + " InventoryConservation & armor/accessory routing checks");
     }

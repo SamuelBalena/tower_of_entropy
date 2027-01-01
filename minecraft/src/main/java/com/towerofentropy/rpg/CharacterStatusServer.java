@@ -11,14 +11,15 @@ public final class CharacterStatusServer {
     public static CharacterStatusCalculator.StatusSnapshot build(ServerPlayer player) {
         var data = RpgData.data(player);
         var role = RpgData.role(data);
+        if (role != null) RpgEvents.refreshBuild(player, data);
         String roleKey = role == null ? "" : role.name().toLowerCase(Locale.ROOT);
         int level = RpgData.level(data);
         int xp = data.getInt("xp");
         int nextXp = level >= RpgData.levelCap() ? 0 : RpgData.required(level);
-        int points = data.getInt("points");
-        int str = data.getInt("str");
-        int dex = data.getInt("dex");
-        int intel = data.getInt("int");
+        int points = PassiveTreeRules.availablePoints(level, PassiveTreeData.allocated(data).size());
+        int str = ClassEquipment.effectiveStat(data, "str", "gearStr");
+        int dex = ClassEquipment.effectiveStat(data, "dex", "gearDex");
+        int intel = ClassEquipment.effectiveStat(data, "int", "gearInt");
 
         double baseMelee = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double gearBase = GearRolls.base(player.getMainHandItem());
@@ -39,8 +40,9 @@ public final class CharacterStatusServer {
         double physPen = GearRolls.total(player, GearRolls.Stat.PHYSICAL_PEN);
         double elemPen = GearRolls.total(player, GearRolls.Stat.ELEMENTAL_PEN);
 
-        double health = player.getHealth();
-        double maxHealth = player.getMaxHealth();
+        double rpgMax = data.getDouble("rpgMaxHp");
+        double health = rpgMax > 0.0 ? data.getDouble("rpgHp") : player.getHealth();
+        double maxHealth = rpgMax > 0.0 ? rpgMax : player.getMaxHealth();
         double resource = data.getFloat("resource");
         double maxResource = RpgData.capacity(data);
         double resourceRegen = role == RpgData.Role.WARRIOR ? 0.0

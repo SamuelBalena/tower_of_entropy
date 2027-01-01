@@ -12,6 +12,7 @@
 ---
 
 ## Backlog
+- **Shader do Gelo Translúcido (`ice` fino de rio/mar):** ajustar apenas a cor/brilho/reflexão/albedo do gelo translúcido de rio/mar para criar contraste visual claro entre gelo fino e água aberta (o gelo compactado/azul dos icebergs já se destaca bem). **REGRA OBRIGATÓRIA: NÃO alterar o shader do mar/oceano (já aprovado).**
 - **Reembolso de Passivas via Mesa / Itens:** reutilizar a lógica BFS já pronta em `PassiveTreeRules` / `PassiveTreeData`.
 - **Céu Dinâmico & Shaders por Dimensão:** perfis atmosféricos dedicados por dimensão preservando o céu customizado do Overworld.
 - **Separação de Save (Personagem × Mundo) + Customização Inicial:** desacoplar perfil do personagem do mundo e adicionar tela de customização.

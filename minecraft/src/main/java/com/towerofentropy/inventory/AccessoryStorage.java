@@ -70,6 +70,9 @@ public final class AccessoryStorage {
                 items.set(i, stack.split(1));
                 save(player, items);
                 player.containerMenu.broadcastChanges();
+                com.towerofentropy.rpg.RpgEvents.refreshBuild(player, com.towerofentropy.rpg.RpgData.data(player));
+                com.towerofentropy.rpg.CharacterUiNetwork.syncAccessories(player);
+                com.towerofentropy.rpg.CharacterUiNetwork.syncStatus(player);
                 return true;
             }
         }
