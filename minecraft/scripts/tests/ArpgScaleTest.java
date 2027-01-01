@@ -71,6 +71,18 @@ public final class ArpgScaleTest {
         double lv50PhysScale = ArpgScale.flatAffixScale("PHYSICAL", 50);
         check(lv50PhysScale > 50.0, "Lv50 PHYSICAL flatAffixScale produces real ARPG numbers");
 
+        // 7. All mob temperaments (passive, neutral, hostile, boss) + idempotent reload without healing
+        double lv1Chicken = ArpgScale.mobHp(1, 0, 4.0);
+        double lv1Cow = ArpgScale.mobHp(1, 0, 10.0);
+        double lv1Villager = ArpgScale.mobHp(1, 0, 20.0);
+        double lv1Golem = ArpgScale.mobHp(1, 0, 100.0);
+        check(lv1Chicken >= 60.0 && lv1Cow >= 85.0 && lv1Villager == 180.0 && lv1Golem > lv1Villager,
+                "Passive & neutral mobs scale cleanly by vanilla base HP archetype");
+        double wounded = ArpgScale.migrateHpPreservingFraction(500.0, 1000.0, 1000.0);
+        approx(wounded, 500.0, 1e-6, "Idempotent reload does NOT heal wounded mob");
+        check(ArpgScale.mobHp(0, 0, 20.0) == 180.0 && ArpgScale.mobHp(-5, 0, 20.0) == 180.0,
+                "Extreme/non-positive levels clamp safely to Lv1");
+
         System.out.println("PASS: " + checks + " ArpgScale checks");
     }
 }

@@ -128,13 +128,16 @@ public final class RpgMobs {
             return;
         }
         level = Math.min(level, RpgConfig.MOB_LIMIT.get());
-        if (mob.getPersistentData().getBoolean("TowerDungeonGuardian") || !(mob instanceof Enemy) && !passive(mob)) {
-            mob.getPersistentData().putInt(DISPLAY_KEY,level);
-            RpgNetwork.track(mob,level);
+        if (mob.getPersistentData().getBoolean("TowerDungeonGuardian")) {
+            mob.getPersistentData().putInt(DISPLAY_KEY, level);
+            refreshEquipmentBalance(mob);
+            RpgNetwork.track(mob, level);
             return;
         }
+        // Scale ALL living Mobs (hostile, neutral like wolf/golem/bee, passive like cow/sheep/villager, and modded Mobs);
+        // Player and ArmorStand do not extend Mob so they are strictly excluded.
         mob.getPersistentData().putInt(KEY, level);
-        MobRarity.assign(world, mob);
+        if (mob instanceof Enemy) MobRarity.assign(world, mob);
         if (mob.getPersistentData().getBoolean("TowerNaturalSkeleton")) {
             if (!mob.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
                 // A custom spawn inventory takes priority.
