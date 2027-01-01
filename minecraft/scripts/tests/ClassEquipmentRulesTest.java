@@ -89,6 +89,18 @@ public final class ClassEquipmentRulesTest {
         check(!src.contains("recoverIncompatible"), "Legacy class-lock armor unequipping (recoverIncompatible) must be removed");
         check(!src.contains("pendingKit"), "ClassEquipment must NOT dump equipped armor into pendingKit/hotbar");
 
+        String armorSrc = Files.readString(root.resolve("src/main/java/com/towerofentropy/combat/ClassArmor.java"));
+        for (String variant : new String[]{
+                "warrior_gold_helmet", "warrior_diamond_chestplate", "warrior_netherite_boots",
+                "archer_gold_hood", "archer_diamond_chestplate", "archer_netherite_boots",
+                "mage_gold_hat", "mage_diamond_chestplate", "mage_netherite_boots" }) {
+            check(armorSrc.contains("\"" + variant + "\""), "ClassArmor must register " + variant);
+            check(Files.exists(root.resolve("src/main/resources/assets/towerofentropy/models/item/" + variant + ".json")),
+                    "Model JSON must exist for " + variant);
+        }
+        check(!armorSrc.contains("leather_helmet") && !armorSrc.contains("chainmail_helmet"),
+                "Leather and Chainmail vanilla armors must remain untouched");
+
         System.out.println("PASS: " + checks + " ClassEquipment attribute-requirement & PoE pool checks");
     }
 }
