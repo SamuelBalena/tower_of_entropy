@@ -720,5 +720,10 @@
   "item.towerofentropy.mage_netherite_hat": "Netherite Mage Hat",
   "item.towerofentropy.mage_netherite_chestplate": "Netherite Mage Robe",
   "item.towerofentropy.mage_netherite_leggings": "Netherite Mage Leggings",
-  "item.towerofentropy.mage_netherite_boots": "Netherite Mage Boots"
+  "item.towerofentropy.mage_netherite_boots": "Netherite Mage Boots",
+  "toe.gear.stat.armor_pct": "Armor",
+  "toe.gear.stat.evasion_pct": "Evasion",
+  "toe.gear.stat.shield_pct": "Arcane Shield",
+  "toe.gear.stat.deflect_chance": "Deflection Chance",
+  "toe.gear.stat.ailment_avoid": "Avoid Elemental Ailments"
 }

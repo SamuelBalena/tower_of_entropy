@@ -55,7 +55,7 @@ public final class ArpgScaleTest {
         approx(ArpgScale.migrateHpPreservingFraction(10.0, 20.0, 1000.0), 500.0, 1.0, "Migration preserves 50% fraction");
 
         // 5. Caps, hazards, enchants, formatting
-        check(ArpgScale.armorMitigation(1_000_000.0, 100.0) <= 0.75, "Armor mitigation capped at 75%");
+        check(ArpgScale.armorMitigation(1_000_000.0, 100.0) <= 0.80, "Armor mitigation capped at 80%");
         check(ArpgScale.evasionChance(1_000_000.0, 1) <= 0.75, "Evasion capped at 75%");
         check(ArpgScale.capLifestealHeal(5000.0, 1000.0) <= 180.0, "Lifesteal capped at 18% max HP/s");
         check(ArpgScale.environmentalDamage(1000.0, 4.0) == 200.0, "Hazard scales proportionally to rpgMaxHp");

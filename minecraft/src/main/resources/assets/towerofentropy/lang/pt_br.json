@@ -720,5 +720,10 @@
   "item.towerofentropy.mage_netherite_hat": "Chapéu de Mago de Netherita",
   "item.towerofentropy.mage_netherite_chestplate": "Manto de Mago de Netherita",
   "item.towerofentropy.mage_netherite_leggings": "Calças de Mago de Netherita",
-  "item.towerofentropy.mage_netherite_boots": "Botas de Mago de Netherita"
+  "item.towerofentropy.mage_netherite_boots": "Botas de Mago de Netherita",
+  "toe.gear.stat.armor_pct": "Armadura",
+  "toe.gear.stat.evasion_pct": "Evasão",
+  "toe.gear.stat.shield_pct": "Escudo Arcano",
+  "toe.gear.stat.deflect_chance": "Chance de Deflexão",
+  "toe.gear.stat.ailment_avoid": "Evitar Aflições Elementais"
 }

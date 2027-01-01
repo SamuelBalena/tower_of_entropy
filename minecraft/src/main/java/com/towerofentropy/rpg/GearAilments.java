@@ -41,10 +41,12 @@ final class GearAilments {
         if (owner == null || victim == null || victim == owner || victim.level().isClientSide()) return;
         int lvl = RpgData.level(RpgData.data(owner));
         var rng = owner.getRandom();
+        double avoidChance = victim instanceof ServerPlayer defender
+                ? CombatDefenseRules.clampAilmentAvoid(GearRolls.total(defender, GearRolls.Stat.AILMENT_AVOID)) : 0.0;
 
         // 0 = Venom, 1 = Bleed, 2 = Burn (scaled via ArpgScale, no flat cap of 2)
         double venom = GearRolls.total(owner, GearRolls.Stat.VENOM);
-        if (venom > 0.0) {
+        if (venom > 0.0 && !CombatDefenseRules.shouldAvoidAilment(avoidChance, rng.nextDouble())) {
             double dmg = CombatStatusRules.scaledDotTickDamage(venom, hitDamage, lvl);
             updateDot(owner, victim, 0, dmg);
         }
@@ -54,7 +56,8 @@ final class GearAilments {
             updateDot(owner, victim, 1, dmg);
         }
         double burnChance = Math.min(GearRules.MAX_BURN_CHANCE, GearRolls.total(owner, GearRolls.Stat.BURN));
-        if (burnChance > 0.0 && !victim.fireImmune() && rng.nextDouble() < burnChance) {
+        if (burnChance > 0.0 && !victim.fireImmune() && rng.nextDouble() < burnChance
+                && !CombatDefenseRules.shouldAvoidAilment(avoidChance, rng.nextDouble())) {
             double dmg = CombatStatusRules.scaledDotTickDamage(GearRolls.total(owner, GearRolls.Stat.FIRE), hitDamage, lvl);
             updateDot(owner, victim, 2, Math.max(1.0, dmg));
             victim.setSecondsOnFire(2);
@@ -62,7 +65,8 @@ final class GearAilments {
 
         // Chill: renews short slow duration instead of stacking infinitely
         double chillChance = Math.min(GearRules.MAX_CHILL_CHANCE, GearRolls.total(owner, GearRolls.Stat.CHILL));
-        if (chillChance > 0.0 && rng.nextDouble() < chillChance) {
+        if (chillChance > 0.0 && rng.nextDouble() < chillChance
+                && !CombatDefenseRules.shouldAvoidAilment(avoidChance, rng.nextDouble())) {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
         }
 

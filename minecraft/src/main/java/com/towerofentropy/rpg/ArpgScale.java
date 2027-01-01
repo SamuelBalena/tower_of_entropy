@@ -11,7 +11,7 @@ public final class ArpgScale {
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 150;
 
-    public static final double ARMOR_MITIGATION_CAP = 0.75;
+    public static final double ARMOR_MITIGATION_CAP = 0.80;
     public static final double EVASION_CAP = 0.75;
     public static final double RESIST_CAP = 0.75;
     public static final double LIFESTEAL_MAX_HP_FRACTION_PER_SEC = 0.18;
@@ -107,10 +107,11 @@ public final class ArpgScale {
         return weaponBase(itemLevel) * ratio;
     }
 
-    /** PoE-style Armor mitigation: min(0.75, Armor / (Armor + 10 * rawDmg)). */
+    /** PoE-style Armor mitigation: min(0.80, Armor / (Armor + 5 * rawDmg)). */
     public static double armorMitigation(double armor, double rawDamage) {
-        if (armor <= 0.0) return 0.0;
-        double denom = armor + 10.0 * Math.max(1.0, rawDamage);
+        if (!Double.isFinite(armor) || armor <= 0.0) return 0.0;
+        if (!Double.isFinite(rawDamage) || rawDamage <= 0.0) return ARMOR_MITIGATION_CAP;
+        double denom = armor + 5.0 * rawDamage;
         return Math.min(ARMOR_MITIGATION_CAP, Math.max(0.0, armor / denom));
     }
 

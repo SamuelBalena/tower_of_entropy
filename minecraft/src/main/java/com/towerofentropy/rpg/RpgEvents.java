@@ -26,9 +26,17 @@ public final class RpgEvents {
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     private record Region(net.minecraft.resources.ResourceLocation dimension, RpgMobs.LevelRange levels) {}
     private static final java.util.Map<UUID, Region> REGIONS = new java.util.HashMap<>();
+    private static final java.util.Map<UUID, Double> EVASION_ENTROPY = new java.util.HashMap<>();
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        REGIONS.remove(event.getEntity().getUUID());
+        UUID id = event.getEntity().getUUID();
+        REGIONS.remove(id);
+        EVASION_ENTROPY.remove(id);
+    }
+
+    @SubscribeEvent public static void serverStop(net.minecraftforge.event.server.ServerStoppedEvent event) {
+        REGIONS.clear();
+        EVASION_ENTROPY.clear();
     }
 
     @SubscribeEvent public static void vanillaCritical(net.minecraftforge.event.entity.player.CriticalHitEvent event) {
@@ -110,7 +118,7 @@ public final class RpgEvents {
         data.putInt("gearDex", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.DEXTERITY))) + tree.dex());
         data.putInt("gearInt", Math.min(GearRules.MAX_GEAR_ATTR_BONUS, (int) Math.round(GearRolls.total(player, GearRolls.Stat.INTELLIGENCE))) + tree.intel());
         data.putInt("gearCapacity",(int)Math.min(120,GearRolls.total(player,GearRolls.Stat.CAPACITY) + tree.capacityFlat()));
-        data.putFloat("gearShield",(float)Math.min(4000,GearRolls.total(player,GearRolls.Stat.SHIELD) * (1.0 + tree.shieldPct())));
+        data.putFloat("gearShield",(float)Math.min(12000, GearRolls.shield(player) * (1.0 + tree.shieldPct())));
         data.putFloat("resource",Math.min(data.getFloat("resource"),RpgData.capacity(data)));
 
         // Authoritative ARPG HP pool (bypasses Minecraft 1.20.1's 1024 MAX_HEALTH cap)
@@ -238,26 +246,79 @@ public final class RpgEvents {
         }
         if (!(event.getEntity() instanceof ServerPlayer player) || source.is(DamageTypeTags.BYPASSES_ARMOR)) return;
         var data = RpgData.data(player);
-        if(source instanceof GearAilments.Periodic periodic) {
-            double resist=GearRolls.total(player,periodic.kind==0?GearRolls.Stat.VENOM_RESIST:GearRolls.Stat.BLEED_RESIST);
-            if(periodic.kind==0) resist+=Titles.bonus(player,Titles.Title.ARACHNOPHOBIA);
-            event.setAmount((float)(event.getAmount()*(1-Math.min(.50,resist))));
+        boolean isPeriodic = source instanceof GearAilments.Periodic;
+        if (isPeriodic) {
+            GearAilments.Periodic periodic = (GearAilments.Periodic) source;
+            double resist = GearRolls.total(player, periodic.kind == 0 ? GearRolls.Stat.VENOM_RESIST
+                    : periodic.kind == 2 ? GearRolls.Stat.FIRE_RESIST : GearRolls.Stat.BLEED_RESIST);
+            if (periodic.kind == 0) resist += Titles.bonus(player, Titles.Title.ARACHNOPHOBIA);
+            event.setAmount((float)(event.getAmount() * (1.0 - CombatDefenseRules.clampResist(resist))));
+        } else {
+            // Elemental resistance (hard cap 75%) for environmental/elemental damage types
+            double elemResist = 0.0;
+            if (source.is(DamageTypeTags.IS_FIRE)) elemResist = GearRolls.total(player, GearRolls.Stat.FIRE_RESIST);
+            else if (source.is(DamageTypeTags.IS_FREEZING)) elemResist = GearRolls.total(player, GearRolls.Stat.ICE_RESIST);
+            else if (source.is(DamageTypeTags.IS_LIGHTNING)) elemResist = GearRolls.total(player, GearRolls.Stat.LIGHTNING_RESIST);
+            else if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) elemResist = GearRolls.total(player, GearRolls.Stat.NECROTIC_RESIST);
+            if (elemResist > 0.0) {
+                event.setAmount((float)(event.getAmount() * (1.0 - CombatDefenseRules.clampResist(elemResist))));
+            }
         }
         event.setAmount(event.getAmount() * (float)(1 - Math.min(.30, BuildAttribute.VITALITY.effect(data)
                 +GearRolls.total(player,GearRolls.Stat.DAMAGE_REDUCTION)+Titles.bonus(player,Titles.Title.UNBREAKABLE)
                 +(Titles.inDungeon(player)?Titles.bonus(player,Titles.Title.DEEP_VETERAN):0))));
         if (!(source.getEntity() instanceof LivingEntity)) return;
-        double blockChance = GearRules.clampBlockChance(GearRolls.total(player, GearRolls.Stat.BLOCK_CHANCE));
-        if (blockChance > 0.0 && player.getRandom().nextDouble() < blockChance) {
-            event.setAmount((float) GearRules.applyBlockMitigation(event.getAmount(), true));
+
+        boolean isSpellOrElemental = source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FREEZING)
+                || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.WITCH_RESISTANT_TO)
+                || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Snowball;
+        boolean isProjectile = source.is(DamageTypeTags.IS_PROJECTILE)
+                || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile;
+
+        // 1. Evasion (normal hits/attacks only; ignores DoTs and spells/AoE; deterministic entropy counter; cap 75%)
+        if (!isPeriodic && !isSpellOrElemental) {
+            double evChance = CombatDefenseRules.clampEvasionChance(
+                    RpgData.evasion(data) + GearRolls.evasionBonus(player));
+            if (evChance > 0.0) {
+                UUID pid = player.getUUID();
+                var step = CombatDefenseRules.stepEvasionEntropy(EVASION_ENTROPY.getOrDefault(pid, 0.0), evChance);
+                EVASION_ENTROPY.put(pid, step.nextEntropy());
+                if (step.evaded()) {
+                    event.setCanceled(true);
+                    return;
+                }
+            }
         }
-        var role = RpgData.role(data);
-        if (role == RpgData.Role.ARCHER && player.getRandom().nextDouble() < Math.min(RpgConfig.EVASION_CAP.get(),
-                RpgData.evasion(data)+GearRolls.total(player,GearRolls.Stat.EVASION))) {
-            event.setCanceled(true);
+
+        // 2. Deflection (Spell Suppression: magic, elemental, ranged projectiles; 0..100% chance, fixed 40% mitigation)
+        if (!isPeriodic && (isSpellOrElemental || isProjectile)) {
+            double deflectChance = CombatDefenseRules.clampDeflectChance(
+                    GearRolls.total(player, GearRolls.Stat.DEFLECT_CHANCE));
+            if (deflectChance > 0.0 && player.getRandom().nextDouble() < deflectChance) {
+                event.setAmount((float) CombatDefenseRules.applyDeflect(event.getAmount(), true));
+            }
         }
-        if (role == RpgData.Role.MAGE) {
-            float shield = data.getFloat("shield");
+
+        // 3. Block (ignores DoTs; cap 50%, 65% mitigation)
+        if (!isPeriodic) {
+            double blockChance = GearRules.clampBlockChance(GearRolls.total(player, GearRolls.Stat.BLOCK_CHANCE));
+            if (blockChance > 0.0 && player.getRandom().nextDouble() < blockChance) {
+                event.setAmount((float) GearRules.applyBlockMitigation(event.getAmount(), true));
+            }
+        }
+
+        // 4. Armor physical mitigation: A / (A + 5 * D), hard cap 80%
+        if (!isPeriodic && !isSpellOrElemental) {
+            double armorVal = Math.max(0.0, player.getAttributeValue(Attributes.ARMOR));
+            double mit = CombatDefenseRules.armorMitigation(armorVal, event.getAmount());
+            if (mit > 0.0) {
+                event.setAmount((float) Math.max(0.0, event.getAmount() * (1.0 - mit)));
+            }
+        }
+
+        // 5. Arcane Shield absorption (fed by flat + % increased from armor & accessories)
+        float shield = data.getFloat("shield");
+        if (shield > 0.0f && event.getAmount() > 0.0f) {
             float spent = Math.min(shield, event.getAmount());
             data.putFloat("shield", shield - spent);
             data.putLong("shieldDelay", player.level().getGameTime() + RpgConfig.SHIELD_DELAY.get());

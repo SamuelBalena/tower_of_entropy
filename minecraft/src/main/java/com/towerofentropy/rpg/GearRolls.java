@@ -99,21 +99,26 @@ public final class GearRolls {
         GATHER(true, .035, true, "Eficiente", null),
         HEALTH_REGEN(false, .07, false, null, "da Renovação"),
         LUCK(false, .020, true, null, "da Sorte"),
-        FIRE_RESIST(false, .018, true, null, "da Brasa"),
-        ICE_RESIST(false, .018, true, null, "da Geada"),
-        LIGHTNING_RESIST(false, .018, true, null, "da Tempestade"),
-        NECROTIC_RESIST(false, .018, true, null, "da Luz"),
-        VENOM_RESIST(false, .018, true, null, "do Antídoto"),
-        BLEED_RESIST(false, .018, true, null, "da Cicatriz"),
+        FIRE_RESIST(false, .066, true, null, "da Brasa"),
+        ICE_RESIST(false, .066, true, null, "da Geada"),
+        LIGHTNING_RESIST(false, .066, true, null, "da Tempestade"),
+        NECROTIC_RESIST(false, .066, true, null, "da Luz"),
+        VENOM_RESIST(false, .066, true, null, "do Antídoto"),
+        BLEED_RESIST(false, .066, true, null, "da Cicatriz"),
         BLOCK_CHANCE(true, .035, true, "Bastião", null),
-        STRENGTH(false, .80, false, null, "do Titã"),
-        DEXTERITY(false, .80, false, null, "do Falcão"),
-        INTELLIGENCE(false, .80, false, null, "do Sábio"),
+        STRENGTH(false, 10.0, false, null, "do Titã"),
+        DEXTERITY(false, 10.0, false, null, "do Falcão"),
+        INTELLIGENCE(false, 10.0, false, null, "do Sábio"),
         CHILL(true, .04, true, "Congelante", null),
         BURN(true, .04, true, "Incandescente", null),
         STUN(true, .03, true, "Esmagador", null),
         EXTRA_PROJECTILE(false, .05, true, null, "da Rajada"),
-        PIERCE(false, .5, false, null, "da Transfixação");
+        PIERCE(false, .5, false, null, "da Transfixação"),
+        ARMOR_PCT(true, .21, true, "Reforçado", null),
+        EVASION_PCT(true, .21, true, "Furtivo", null),
+        SHIELD_PCT(true, .21, true, "Aegis", null),
+        DEFLECT_CHANCE(false, .030, true, null, "da Deflexão"),
+        AILMENT_AVOID(false, .070, true, null, "da Imunidade");
 
         public final boolean prefix;
         public final double unit;
@@ -133,9 +138,9 @@ public final class GearRolls {
     }
 
     private static final List<Stat> ARMOR = List.of(
-            Stat.HEALTH, Stat.ARMOR, Stat.SHIELD, Stat.EVASION, Stat.CAPACITY,
+            Stat.HEALTH, Stat.ARMOR, Stat.ARMOR_PCT, Stat.SHIELD, Stat.SHIELD_PCT, Stat.EVASION, Stat.EVASION_PCT, Stat.CAPACITY,
             Stat.DAMAGE_REDUCTION, Stat.MOVE, Stat.RECOVERY, Stat.HEALTH_REGEN, Stat.XP, Stat.DURABILITY, Stat.LUCK,
-            Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE,
+            Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE, Stat.DEFLECT_CHANCE, Stat.AILMENT_AVOID,
             Stat.FIRE_RESIST, Stat.ICE_RESIST, Stat.LIGHTNING_RESIST, Stat.NECROTIC_RESIST, Stat.VENOM_RESIST, Stat.BLEED_RESIST
     );
     private static final List<Stat> SHIELD_POOL = List.of(
@@ -452,13 +457,21 @@ public final class GearRolls {
     }
 
     static double armor(ServerPlayer player) {
-        double amount = total(player, Stat.ARMOR);
+        double flat = total(player, Stat.ARMOR);
         for (var stack : player.getArmorSlots()) {
             if (stack.getItem() instanceof ArmorItem item) {
-                amount += (base(stack) - 1) * item.getDefense();
+                flat += (base(stack) - 1) * item.getDefense();
             }
         }
-        return Mth.clamp(amount, -8, 16);
+        return CombatDefenseRules.localDefense(flat, total(player, Stat.ARMOR_PCT));
+    }
+
+    static double shield(ServerPlayer player) {
+        return CombatDefenseRules.localDefense(total(player, Stat.SHIELD), total(player, Stat.SHIELD_PCT));
+    }
+
+    static double evasionBonus(ServerPlayer player) {
+        return CombatDefenseRules.localDefense(total(player, Stat.EVASION), total(player, Stat.EVASION_PCT));
     }
 
     public static int wear(ItemStack stack, int damage, RandomSource random) {

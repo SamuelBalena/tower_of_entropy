@@ -23,7 +23,7 @@ public final class GearRules {
     public static final double MAX_BLOCK_CHANCE = 0.50;
     public static final double BLOCK_DAMAGE_MITIGATION = 0.65;
     public static final double MAX_ELEMENTAL_RESIST = 0.75;
-    public static final int MAX_GEAR_ATTR_BONUS = 20;
+    public static final int MAX_GEAR_ATTR_BONUS = 150;
 
     // Combat status caps (chill, burn, stun with DR/immunity, extra projectile, pierce)
     public static final double MAX_CHILL_CHANCE = 0.50;

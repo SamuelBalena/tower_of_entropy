@@ -50,12 +50,12 @@ public final class CharacterStatusServer {
                 + GearRolls.total(player, GearRolls.Stat.RECOVERY));
         double armor = player.getAttributeValue(Attributes.ARMOR);
         double shield = data.getFloat("shield");
-        double maxShield = role == RpgData.Role.MAGE ? RpgData.maxShield(data) : 0.0;
-        double evasion = role == RpgData.Role.ARCHER ? RpgData.evasion(data) : 0.0;
-        double fireRes = GearRolls.total(player, GearRolls.Stat.FIRE_RESIST);
-        double iceRes = GearRolls.total(player, GearRolls.Stat.ICE_RESIST);
-        double lightRes = GearRolls.total(player, GearRolls.Stat.LIGHTNING_RESIST);
-        double necroRes = GearRolls.total(player, GearRolls.Stat.NECROTIC_RESIST);
+        double maxShield = RpgData.maxShield(data);
+        double evasion = CombatDefenseRules.clampEvasionChance(RpgData.evasion(data) + GearRolls.evasionBonus(player));
+        double fireRes = CombatDefenseRules.clampResist(GearRolls.total(player, GearRolls.Stat.FIRE_RESIST));
+        double iceRes = CombatDefenseRules.clampResist(GearRolls.total(player, GearRolls.Stat.ICE_RESIST));
+        double lightRes = CombatDefenseRules.clampResist(GearRolls.total(player, GearRolls.Stat.LIGHTNING_RESIST));
+        double necroRes = CombatDefenseRules.clampResist(GearRolls.total(player, GearRolls.Stat.NECROTIC_RESIST));
         double moveBonus = BuildAttribute.AGILITY.effect(data) + GearRolls.total(player, GearRolls.Stat.MOVE);
         double harvestBonus = GearRolls.total(player, GearRolls.Stat.GATHER);
         double xpBonus = GearRolls.total(player, GearRolls.Stat.XP);
