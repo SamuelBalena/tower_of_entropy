@@ -6,6 +6,8 @@ New-Item -ItemType Directory -Path $out | Out-Null
 $sources = @(
     (Join-Path $root "src\main\java\com\towerofentropy\rpg\CombatDefenseRules.java"),
     (Join-Path $root "src\main\java\com\towerofentropy\rpg\ArpgScale.java"),
+    (Join-Path $root "src\main\java\com\towerofentropy\rpg\GearRules.java"),
+    (Join-Path $root "src\main\java\com\towerofentropy\rpg\GearOrbsRules.java"),
     (Join-Path $root "scripts\tests\CombatDefenseRulesTest.java")
 )
 & javac -d $out $sources

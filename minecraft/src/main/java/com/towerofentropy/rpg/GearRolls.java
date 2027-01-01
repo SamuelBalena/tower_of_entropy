@@ -255,8 +255,11 @@ public final class GearRolls {
             var affix = new CompoundTag();
             affix.putString("Stat", stat.name());
             affix.putInt("Tier", tier);
-            affix.putDouble("Value", stat.unit * GearRules.tierMultiplier(tier)
-                    * ArpgScale.flatAffixScale(stat.name(), itemLevel) * (.85 + random.nextDouble() * .3));
+            double rolled = GearRules.isElementalResistStat(stat.name())
+                    ? GearRules.rollElementalResist(tier, random.nextDouble())
+                    : stat.unit * GearRules.tierMultiplier(tier)
+                    * ArpgScale.flatAffixScale(stat.name(), itemLevel) * (.85 + random.nextDouble() * .3);
+            affix.putDouble("Value", rolled);
             rolls.add(affix);
         }
         data.put("Affixes", rolls);

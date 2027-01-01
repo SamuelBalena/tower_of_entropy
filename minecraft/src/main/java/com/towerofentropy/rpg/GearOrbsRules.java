@@ -321,7 +321,9 @@ public final class GearOrbsRules {
             chosen = candidates.get(rng.nextInt(candidates.size()));
         }
         int tier = GearRules.rollTierInRange(range, rng);
-        double value = chosen.unit() * GearRules.tierMultiplier(tier) * (0.85 + rng.nextDouble() * 0.30);
+        double value = GearRules.isElementalResistStat(chosen.stat())
+                ? GearRules.rollElementalResist(tier, rng.nextDouble())
+                : chosen.unit() * GearRules.tierMultiplier(tier) * (0.85 + rng.nextDouble() * 0.30);
         return new AffixData(chosen.stat(), chosen.prefix(), tier, value, false);
     }
 }

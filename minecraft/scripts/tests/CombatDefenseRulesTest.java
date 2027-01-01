@@ -1,5 +1,9 @@
 import com.towerofentropy.rpg.ArpgScale;
 import com.towerofentropy.rpg.CombatDefenseRules;
+import com.towerofentropy.rpg.GearOrbsRules;
+import com.towerofentropy.rpg.GearRules;
+import java.util.List;
+import java.util.Random;
 
 public final class CombatDefenseRulesTest {
     private static int checks = 0;
@@ -58,6 +62,42 @@ public final class CombatDefenseRulesTest {
         approx(CombatDefenseRules.localDefense(100.0, 0.0), 100.0, 1e-6, "0% increased = flat");
         approx(CombatDefenseRules.localDefense(-10.0, 0.5), 0.0, 1e-6, "negative flat clamped to 0");
 
-        System.out.println("PASS: " + checks + " CombatDefenseRules PoE defense/cap/entropy checks");
+        // 6. Elemental resistance T7 -> T1 curve (0%-baseline, 75% cap, NO penalty) + 21-orb compatibility
+        double[][] expectedRes = {
+                {0.00, 0.00},
+                {0.24, 0.28}, // T1
+                {0.20, 0.23}, // T2
+                {0.16, 0.19}, // T3
+                {0.13, 0.15}, // T4
+                {0.10, 0.12}, // T5
+                {0.07, 0.09}, // T6
+                {0.04, 0.06}, // T7
+        };
+        for (int t = 1; t <= 7; t++) {
+            approx(GearRules.elementalResistMin(t), expectedRes[t][0], 1e-6, "T" + t + " resist min");
+            approx(GearRules.elementalResistMax(t), expectedRes[t][1], 1e-6, "T" + t + " resist max");
+            double low = GearRules.rollElementalResist(t, 0.0);
+            double high = GearRules.rollElementalResist(t, 1.0);
+            approx(low, expectedRes[t][0], 1e-6, "T" + t + " roll(0)");
+            approx(high, expectedRes[t][1], 1e-6, "T" + t + " roll(1)");
+        }
+        check(GearRules.isElementalResistStat("FIRE_RESIST"), "FIRE_RESIST recognized");
+        check(GearRules.isElementalResistStat("ICE_RESIST"), "ICE_RESIST recognized");
+        check(GearRules.isElementalResistStat("LIGHTNING_RESIST"), "LIGHTNING_RESIST recognized");
+        check(GearRules.isElementalResistStat("NECROTIC_RESIST"), "NECROTIC_RESIST recognized");
+        check(!GearRules.isElementalResistStat("ARMOR"), "ARMOR is not elemental resist");
+
+        // Verify GearOrbsRules rolls elemental resist strictly inside T3..T1 bounds for Orb III
+        var resPool = List.of(new GearOrbsRules.PoolStat("FIRE_RESIST", false, 0.066));
+        var orbRes = GearOrbsRules.apply(GearOrbsRules.OrbType.TRANSMUTATION, GearOrbsRules.OrbLevel.III,
+                0, List.of(), resPool, new Random(42L));
+        check(orbRes.applied() && orbRes.newAffixes().size() == 1, "Orb III Transmutation applied");
+        var rolledAffix = orbRes.newAffixes().get(0);
+        check(rolledAffix.tier() >= 1 && rolledAffix.tier() <= 3, "Orb III tier in T1..T3");
+        check(rolledAffix.value() >= GearRules.elementalResistMin(rolledAffix.tier()) - 1e-9
+                && rolledAffix.value() <= GearRules.elementalResistMax(rolledAffix.tier()) + 1e-9,
+                "Orb III elemental resist within exact tier bounds");
+
+        System.out.println("PASS: " + checks + " CombatDefenseRules PoE defense/cap/entropy/resist checks");
     }
 }

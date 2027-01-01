@@ -10,7 +10,7 @@
   - **Armadura (mitigação física):** `A / (A + 5 * D)` com teto rígido de **`80%`**.
   - **Evasão (hits/ataques normais):** teto rígido de **`75%`** com contador determinístico de entropia por UUID (ignora DoTs e magias/AoE).
   - **Deflexão (Spell Suppression — magia, elemental e projéteis):** chance **`0–100%`**, mitigação fixa de **`40%`** (combinada com `75%` de resistência = `15%` do dano original / `85%` mitigado).
-  - **Resistências Elementais (`Fogo`, `Gelo`, `Trovão`, `Necrótico`):** teto rígido de **`75%`** cada. Rolls calibrados para `~33%` em T1 (reduzido em relação ao `46%` do PoE pela ausência atual de penalidade de atos; caso seja adicionada penalidade por andar/dificuldade da Torre no futuro, reajustar `unit` proporcionalmente).
+  - **Resistências Elementais (`Fogo`, `Gelo`, `Trovão`, `Necrótico`):** teto rígido de **`75%`** cada, **sem penalidade de resistência elemental** (base `0%`). Tabela oficial `T7 → T1`: `T7: 4–6%`, `T6: 7–9%`, `T5: 10–12%`, `T4: 13–15%`, `T3: 16–19%`, `T2: 20–23%`, `T1: 24–28%`.
   - **Evitar Aflições Elementais:** **`0–100%`** integrado em `GearAilments` (bloqueia `burn`, `chill`, `venom`/choque).
   - **Arcane Shield / Armadura / Evasão locais:** `flat * (1 + %increased)`.
 - **Acessórios (2 Anéis, 1 Colar, 1 Cinto) `[Concluído]`:** slots nativos em `AccessoryStorage`, 5 tiers de Anéis/Colares com 6 núcleos, Cintos (`leather_belt`, `iron_belt`) e comando `/toe kit starter [warrior|archer|mage]`.

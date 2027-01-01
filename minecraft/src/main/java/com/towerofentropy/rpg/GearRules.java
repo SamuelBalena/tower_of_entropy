@@ -66,6 +66,44 @@ public final class GearRules {
         return 1.0 + (MIN_POWER_TIER - clamped) * (4.0 / 6.0);
     }
 
+    /**
+     * Elemental resistance bounds (0%-baseline, 75% cap, NO resistance penalty in Tower of Entropy).
+     * Indexed by tier (1..7): T7=4-6%, T6=7-9%, T5=10-12%, T4=13-15%, T3=16-19%, T2=20-23%, T1=24-28%.
+     */
+    private static final double[][] ELEMENTAL_RESIST_BOUNDS = {
+            {0.00, 0.00}, // unused 0
+            {0.24, 0.28}, // T1
+            {0.20, 0.23}, // T2
+            {0.16, 0.19}, // T3
+            {0.13, 0.15}, // T4
+            {0.10, 0.12}, // T5
+            {0.07, 0.09}, // T6
+            {0.04, 0.06}, // T7
+    };
+
+    public static boolean isElementalResistStat(String statName) {
+        if (statName == null) return false;
+        return statName.equals("FIRE_RESIST") || statName.equals("ICE_RESIST")
+                || statName.equals("LIGHTNING_RESIST") || statName.equals("NECROTIC_RESIST");
+    }
+
+    public static double elementalResistMin(int tier) {
+        int t = Math.max(MAX_POWER_TIER, Math.min(MIN_POWER_TIER, tier));
+        return ELEMENTAL_RESIST_BOUNDS[t][0];
+    }
+
+    public static double elementalResistMax(int tier) {
+        int t = Math.max(MAX_POWER_TIER, Math.min(MIN_POWER_TIER, tier));
+        return ELEMENTAL_RESIST_BOUNDS[t][1];
+    }
+
+    public static double rollElementalResist(int tier, double roll01) {
+        double min = elementalResistMin(tier);
+        double max = elementalResistMax(tier);
+        double r = Double.isFinite(roll01) ? Math.max(0.0, Math.min(1.0, roll01)) : 0.5;
+        return min + (max - min) * r;
+    }
+
     public static TierRange rangeForRank(int rankOrdinal) {
         int idx = Math.max(0, Math.min(RANK_TIER_RANGES.length - 1, rankOrdinal));
         return RANK_TIER_RANGES[idx];
