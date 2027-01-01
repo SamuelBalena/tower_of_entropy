@@ -61,6 +61,21 @@ public final class AccessoryStorage {
         player.getPersistentData().put(KEY, tag);
     }
 
+    /** Server-authoritative Shift+Click quick-equip into the first free compatible accessory slot. */
+    public static boolean tryQuickEquip(ServerPlayer player, ItemStack stack) {
+        if (player == null || stack.isEmpty()) return false;
+        NonNullList<ItemStack> items = load(player);
+        for (int i = 0; i < AccessoryRules.COUNT; i++) {
+            if (items.get(i).isEmpty() && accepts(i, stack)) {
+                items.set(i, stack.split(1));
+                save(player, items);
+                player.containerMenu.broadcastChanges();
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Server-authoritative swap between the player's carried cursor stack and an accessory slot. */
     public static boolean swapWithCarried(ServerPlayer player, int slotIndex) {
         if (slotIndex < 0 || slotIndex >= AccessoryRules.COUNT) return false;

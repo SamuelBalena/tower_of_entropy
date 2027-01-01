@@ -67,6 +67,12 @@ public final class ClassEquipment {
             return AttributeRequirements.ItemFamily.SWORD;
         }
         if (stack.getItem() instanceof ArmorItem) {
+            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            String path = key == null ? "" : key.getPath();
+            if (path.contains("archer") || path.contains("leather")) return AttributeRequirements.ItemFamily.ARMOR_LIGHT;
+            if (path.contains("mage") || path.contains("golden")) return AttributeRequirements.ItemFamily.ARMOR_MYSTIC;
+            if (path.contains("chainmail")) return AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_DEX;
+            if (path.contains("warrior")) return AttributeRequirements.ItemFamily.ARMOR_HEAVY;
             Role legacy = required(stack);
             if (legacy != null) {
                 return switch (legacy) {
@@ -75,11 +81,6 @@ public final class ClassEquipment {
                     case MAGE -> AttributeRequirements.ItemFamily.ARMOR_MYSTIC;
                 };
             }
-            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
-            String path = key == null ? "" : key.getPath();
-            if (path.contains("leather")) return AttributeRequirements.ItemFamily.ARMOR_LIGHT;
-            if (path.contains("chainmail")) return AttributeRequirements.ItemFamily.ARMOR_HYBRID_STR_DEX;
-            if (path.contains("golden")) return AttributeRequirements.ItemFamily.ARMOR_MYSTIC;
             return AttributeRequirements.ItemFamily.ARMOR_HEAVY;
         }
         return AttributeRequirements.ItemFamily.OTHER;

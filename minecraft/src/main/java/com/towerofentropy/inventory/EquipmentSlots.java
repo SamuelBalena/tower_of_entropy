@@ -106,6 +106,14 @@ public final class EquipmentSlots {
             moveRange(menu, stack, 10, 35);
             moveRange(menu, stack, 46, 49);
         } else {
+            // Shift+Click on Ring / Amulet / Belt -> equip into first free compatible AccessoryStorage slot
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && (stack.is(AccessoryStorage.RING_TAG) || stack.is(AccessoryStorage.AMULET_TAG) || stack.is(AccessoryStorage.BELT_TAG))) {
+                if (AccessoryStorage.tryQuickEquip(sp, stack)) {
+                    source.setChanged();
+                    return original;
+                }
+            }
             int destination = destination(stack);
             if (destination == -1 && net.minecraft.world.entity.Mob.getEquipmentSlotForItem(stack).getType()
                     == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) return null;
