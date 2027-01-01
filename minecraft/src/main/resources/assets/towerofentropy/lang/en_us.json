@@ -515,6 +515,7 @@
   "toe.gear.section.implicit": "Implicit",
   "toe.gear.section.prefixes": "Prefixes",
   "toe.gear.section.suffixes": "Suffixes",
+  "toe.gear.total_damage": "Damage: %s",
   "item.towerofentropy.copper_ring": "Copper Ring",
   "item.towerofentropy.iron_ring": "Iron Ring",
   "item.towerofentropy.gold_ring": "Gold Ring",

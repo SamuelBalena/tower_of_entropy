@@ -379,6 +379,49 @@ public final class GearRolls {
         return out;
     }
 
+    /** Single source of truth for ARPG-scaled base weapon damage (shared by tooltip and server combat). */
+    public static double weaponBaseDamage(ItemStack stack) {
+        if (stack.isEmpty()) return 0.0;
+        int iLvl = Math.max(1, read(stack).getInt("ItemLevel"));
+        double mult = base(stack) * ItemDurability.stackEfficiency(stack);
+        var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        double mat = ArpgScale.materialMultiplier(key == null ? "" : key.getPath());
+        if (stack.is(ClassArsenal.GRIMOIRE.get())) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.GRIMOIRE, mat, mult);
+        }
+        if (stack.getItem() instanceof CrossbowItem) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.CROSSBOW, mat, mult);
+        }
+        if (stack.getItem() instanceof ProjectileWeaponItem) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.BOW_QUICK, mat, mult);
+        }
+        if (stack.getItem() instanceof TridentItem) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.TRIDENT, mat, mult);
+        }
+        if (stack.getItem() instanceof AxeItem) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.AXE, mat, mult);
+        }
+        if (stack.getItem() instanceof SwordItem || WeaponTags.isEquippedWeapon(stack)) {
+            return ArpgScale.weaponDamage(iLvl, ArpgScale.WeaponFamily.SWORD, mat, mult);
+        }
+        return 0.0;
+    }
+
+    /** Total flat damage (base + flat physical/magic + all flat elemental), excluding crit/speed/pen/status. */
+    public static double totalFlatDamage(ItemStack stack) {
+        double baseDmg = weaponBaseDamage(stack);
+        if (baseDmg <= 0.0) return 0.0;
+        boolean magic = stack.is(ClassArsenal.GRIMOIRE.get());
+        return ArpgScale.totalFlatDamage(
+                baseDmg,
+                value(stack, magic ? Stat.MAGIC : Stat.PHYSICAL),
+                value(stack, Stat.FIRE),
+                value(stack, Stat.ICE),
+                value(stack, Stat.LIGHTNING),
+                value(stack, Stat.NECROTIC)
+        );
+    }
+
     public static double value(ItemStack stack, Stat stat) {
         double total = 0;
         for (var imp : implicitsOf(stack)) {
@@ -545,9 +588,9 @@ public final class GearRolls {
             } catch (IllegalArgumentException ignored) {}
         }
 
-        // Descriptive prefix/suffix title while preserving custom anvil names
+        // Descriptive prefix/suffix title while preserving custom anvil names and localized item names
         if (!stack.hasCustomHoverName() && (prefixWord != null || suffixWord != null)) {
-            String baseName = lines.get(0).getString();
+            String baseName = stack.getItem().getDescription().getString();
             StringBuilder full = new StringBuilder();
             if (prefixWord != null) full.append(prefixWord).append(' ');
             full.append(baseName);
@@ -580,23 +623,12 @@ public final class GearRolls {
             }
         }
 
-        // Base weapon damage line (integer, reflects item quality/rank and current durability efficiency)
-        double eff = ItemDurability.stackEfficiency(stack);
-        double baseMult = base(stack) * eff;
-        if (stack.is(ClassArsenal.GRIMOIRE.get())) {
-            long dmg = Math.max(1, Math.round(6.0 * baseMult));
-            lines.add(Component.translatable("toe.gear.base_magic_damage", dmg).withStyle(style -> style.withColor(0xFFB388FF)));
-        } else if (stack.getItem() instanceof ProjectileWeaponItem) {
-            long dmg = Math.max(1, Math.round(6.09 * baseMult));
-            lines.add(Component.translatable("toe.gear.base_physical_damage", dmg).withStyle(style -> style.withColor(0xFFEAD9B7)));
-        } else if (stack.getItem() instanceof SwordItem || stack.getItem() instanceof TridentItem || WeaponTags.isEquippedWeapon(stack)) {
-            double attrDmg = 1.0;
-            for (var mod : stack.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
-                    .get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
-                attrDmg += mod.getAmount();
-            }
-            long dmg = Math.max(1, Math.round(attrDmg * baseMult));
-            lines.add(Component.translatable("toe.gear.base_physical_damage", dmg).withStyle(style -> style.withColor(0xFFEAD9B7)));
+        // Unified ARPG Total Flat Damage line (base + flat physical/magic + all flat elemental)
+        double totalDmg = totalFlatDamage(stack);
+        if (totalDmg > 0.0) {
+            int col = stack.is(ClassArsenal.GRIMOIRE.get()) ? 0xFFB388FF : 0xFFEAD9B7;
+            lines.add(Component.translatable("toe.gear.total_damage", ArpgScale.formatBigInt(totalDmg))
+                    .withStyle(style -> style.withColor(col)));
         }
 
         var prefList = prefixes(stack);

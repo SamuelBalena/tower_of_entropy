@@ -153,21 +153,33 @@ public final class ArpgScale {
         return Math.max(0.0, Math.min(rawHeal, rpgMaxHp * LIFESTEAL_MAX_HP_FRACTION_PER_SEC));
     }
 
-    /** Scales flat affixes with ItemLevel (percentage stats return 1.0 so caps are preserved). */
+    /** Scales flat affixes with ItemLevel in real ARPG numbers (percentage stats return 1.0 so caps are preserved). */
     public static double flatAffixScale(String statName, int itemLevel) {
         if (statName == null) return 1.0;
         int iLvl = clampLevel(itemLevel);
         return switch (statName) {
-            case "PHYSICAL", "MAGIC", "FIRE", "ICE", "LIGHTNING", "NECROTIC", "VENOM", "BLEED" ->
-                    weaponBase(iLvl) / 40.0;
-            case "HEALTH", "HEALTH_REGEN", "SHIELD" ->
-                    playerBaseHp(iLvl) / 250.0;
-            case "ARMOR" ->
-                    mobDmgNormal(iLvl) / 40.0;
-            case "EVASION" ->
-                    mobAccuracy(iLvl) / 100.0;
+            case "PHYSICAL", "MAGIC" -> weaponBase(iLvl) / 6.0;
+            case "FIRE", "ICE", "LIGHTNING", "NECROTIC" -> weaponBase(iLvl) / 7.5;
+            case "VENOM", "BLEED" -> weaponBase(iLvl) / 10.0;
+            case "HEALTH", "HEALTH_REGEN", "SHIELD" -> playerBaseHp(iLvl) / 40.0;
+            case "ARMOR" -> mobDmgNormal(iLvl) / 40.0;
+            case "EVASION" -> mobAccuracy(iLvl) / 100.0;
             default -> 1.0;
         };
+    }
+
+    /**
+     * Computes total flat weapon damage (base weapon damage + flat physical/magic + all flat elemental damages).
+     * Strictly excludes crit chance, crit damage, attack speed, penetration, pierce, and status chances.
+     */
+    public static double totalFlatDamage(double baseWeaponDmg, double flatMain,
+                                         double fire, double ice, double lightning, double necrotic) {
+        return safePos(baseWeaponDmg) + safePos(flatMain)
+                + safePos(fire) + safePos(ice) + safePos(lightning) + safePos(necrotic);
+    }
+
+    private static double safePos(double v) {
+        return Double.isFinite(v) && v > 0.0 ? v : 0.0;
     }
 
     /** Formats big ARPG integers cleanly with dot separators (e.g. 14500 -> "14.500"). */

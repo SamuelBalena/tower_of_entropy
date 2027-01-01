@@ -515,6 +515,7 @@
   "toe.gear.section.implicit": "Implícito",
   "toe.gear.section.prefixes": "Prefixos",
   "toe.gear.section.suffixes": "Sufixos",
+  "toe.gear.total_damage": "Dano: %s",
   "item.towerofentropy.copper_ring": "Anel de Cobre",
   "item.towerofentropy.iron_ring": "Anel de Ferro",
   "item.towerofentropy.gold_ring": "Anel de Ouro",

@@ -63,6 +63,14 @@ public final class ArpgScaleTest {
         check(ArpgScale.formatBigInt(14500.0).equals("14.500"), "formatBigInt 14.500");
         check(ArpgScale.formatBigInt(366066.0).equals("366.066"), "formatBigInt 366.066");
 
+        // 6. Total flat damage sum (50 phys + 50 ice + 50 lightning = 150; excludes crit/speed/pen; safe edge cases)
+        approx(ArpgScale.totalFlatDamage(50.0, 0.0, 0.0, 50.0, 50.0, 0.0), 150.0, 1e-6, "50 phys + 50 ice + 50 lightning = 150");
+        approx(ArpgScale.totalFlatDamage(0.0, -10.0, Double.NaN, 0.0, 0.0, 0.0), 0.0, 1e-6, "Negative/NaN inputs clamp to 0");
+        double epicBowBase = ArpgScale.weaponDamage(1, ArpgScale.WeaponFamily.BOW_QUICK, 1.0, 1.45);
+        check(epicBowBase > 45.0, "Lv1 Epic Bow base damage must be in ARPG scale (> 45, not 9)");
+        double lv50PhysScale = ArpgScale.flatAffixScale("PHYSICAL", 50);
+        check(lv50PhysScale > 50.0, "Lv50 PHYSICAL flatAffixScale produces real ARPG numbers");
+
         System.out.println("PASS: " + checks + " ArpgScale checks");
     }
 }
