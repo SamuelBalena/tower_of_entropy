@@ -108,7 +108,12 @@ public final class GearRolls {
         BLOCK_CHANCE(true, .035, true, "Bastião", null),
         STRENGTH(false, .80, false, null, "do Titã"),
         DEXTERITY(false, .80, false, null, "do Falcão"),
-        INTELLIGENCE(false, .80, false, null, "do Sábio");
+        INTELLIGENCE(false, .80, false, null, "do Sábio"),
+        CHILL(true, .04, true, "Congelante", null),
+        BURN(true, .04, true, "Incandescente", null),
+        STUN(true, .03, true, "Esmagador", null),
+        EXTRA_PROJECTILE(false, .05, true, null, "da Rajada"),
+        PIERCE(false, .5, false, null, "da Transfixação");
 
         public final boolean prefix;
         public final double unit;
@@ -338,17 +343,51 @@ public final class GearRolls {
         }
     }
 
-    public static double value(ItemStack stack, Stat stat) {
-        double total = 0;
+    public static List<ItemImplicitRules.Implicit> implicitsOf(ItemStack stack) {
+        if (stack.isEmpty()) return List.of();
         if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
             var core = JewelryItems.readCore(stack);
             int iLvl = JewelryItems.readItemLevel(stack, ji.tier);
-            total += JewelryRules.implicitValue(ji.kind, ji.tier, core, iLvl, stat.name());
+            List<ItemImplicitRules.Implicit> out = new ArrayList<>();
+            for (var b : JewelryRules.implicits(ji.kind, ji.tier, core, iLvl)) {
+                out.add(new ItemImplicitRules.Implicit(b.statName(), b.value(), b.percent()));
+            }
+            return out;
+        }
+        var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (key == null) return List.of();
+        int iLvl = Math.max(1, read(stack).getInt("ItemLevel"));
+        return ItemImplicitRules.forBaseItem(key.getPath(), iLvl);
+    }
+
+    public static List<CompoundTag> prefixes(ItemStack stack) {
+        return filterAffixes(stack, true);
+    }
+
+    public static List<CompoundTag> suffixes(ItemStack stack) {
+        return filterAffixes(stack, false);
+    }
+
+    private static List<CompoundTag> filterAffixes(ItemStack stack, boolean wantPrefix) {
+        List<CompoundTag> out = new ArrayList<>();
+        for (var tag : read(stack).getList("Affixes", 10)) {
+            if (!(tag instanceof CompoundTag affix)) continue;
+            try {
+                if (Stat.valueOf(affix.getString("Stat")).prefix == wantPrefix) out.add(affix);
+            } catch (IllegalArgumentException ignored) {}
+        }
+        return out;
+    }
+
+    public static double value(ItemStack stack, Stat stat) {
+        double total = 0;
+        for (var imp : implicitsOf(stack)) {
+            if (imp.statName().equals(stat.name())) total += imp.value();
         }
         for (var tag : read(stack).getList("Affixes", 10)) {
             if (tag instanceof CompoundTag affix && affix.getString("Stat").equals(stat.name())) {
                 double value = affix.getDouble("Value");
-                if (Double.isFinite(value)) total += Mth.clamp(value, 0, stat.unit * 6);
+                if (Double.isFinite(value)) total += Mth.clamp(value, 0, stat.unit * 250);
             }
         }
         return total;
@@ -521,19 +560,23 @@ public final class GearRolls {
         lines.add(Component.translatable("toe.gear.rank." + rank.key()).withStyle(style -> style.withColor(rank.color)));
         lines.add(Component.translatable("toe.gear.quality", data.getInt("Quality")));
 
-        if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
-            var core = JewelryItems.readCore(stack);
-            int iLvl = JewelryItems.readItemLevel(stack, ji.tier);
-            lines.add(Component.literal("iLvl " + iLvl + " — ")
-                    .append(Component.translatable("toe.jewelry.core." + core.key))
-                    .withStyle(style -> style.withColor(core.color)));
-            for (var imp : JewelryRules.implicits(ji.kind, ji.tier, core, iLvl)) {
+        // Implicit section (unified for jewelry + weapons/armor/shields/off-hands/belts)
+        var imps = implicitsOf(stack);
+        if (!imps.isEmpty()) {
+            if (stack.getItem() instanceof JewelryItems.JewelryItem ji) {
+                var core = JewelryItems.readCore(stack);
+                int iLvl = JewelryItems.readItemLevel(stack, ji.tier);
+                lines.add(Component.literal("iLvl " + iLvl + " — ")
+                        .append(Component.translatable("toe.jewelry.core." + core.key))
+                        .withStyle(style -> style.withColor(core.color)));
+            }
+            lines.add(Component.translatable("toe.gear.section.implicit").withStyle(style -> style.withColor(0xFF9C8B70)));
+            for (var imp : imps) {
                 String amt = GearRules.formatAffixAmount(imp.value() * (imp.percent() ? 100.0 : 1.0));
                 String statKey = imp.statName().toLowerCase(Locale.ROOT);
-                var impLine = Component.literal("+" + amt + (imp.percent() ? "%" : "") + " ")
+                lines.add(Component.literal(" +" + amt + (imp.percent() ? "%" : "") + " ")
                         .append(Component.translatable("toe.gear.stat." + statKey))
-                        .withStyle(style -> style.withColor(0xFFD8C89E));
-                lines.add(impLine);
+                        .withStyle(style -> style.withColor(0xFFD8C89E)));
             }
         }
 
@@ -556,31 +599,41 @@ public final class GearRolls {
             lines.add(Component.translatable("toe.gear.base_physical_damage", dmg).withStyle(style -> style.withColor(0xFFEAD9B7)));
         }
 
-        for (var tag : affixes) {
-            if (!(tag instanceof CompoundTag affix)) continue;
-            String statName = affix.getString("Stat");
-            String statKey = statName.toLowerCase(Locale.ROOT);
-            boolean percent = true;
-            try {
-                percent = Stat.valueOf(statName).percent;
-            } catch (IllegalArgumentException ignored) {}
-            int tier = affix.getInt("Tier");
-            boolean locked = affix.getBoolean("Locked");
-            String amount = GearRules.formatAffixAmount(affix.getDouble("Value") * (percent ? 100 : 1));
-            int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
-            var line = Component.literal("+" + amount);
-            if (statKey.equals("durability")) {
-                line.append(Component.translatable("toe.gear.stat.durability_suffix"));
-            } else if (percent) {
-                line.append(Component.literal("%"));
-            }
-            line.append(Component.literal(" "))
-                    .append(Component.translatable("toe.gear.stat." + statKey))
-                    .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor)));
-            if (locked) {
-                line.append(Component.literal(" [Fixo]").withStyle(style -> style.withColor(0xFF7CE8E8)));
-            }
-            lines.add(line);
+        var prefList = prefixes(stack);
+        var suffList = suffixes(stack);
+        if (!prefList.isEmpty()) {
+            lines.add(Component.translatable("toe.gear.section.prefixes").withStyle(style -> style.withColor(0xFF8A98A8)));
+            for (var affix : prefList) lines.add(formatAffixLine(affix));
         }
+        if (!suffList.isEmpty()) {
+            lines.add(Component.translatable("toe.gear.section.suffixes").withStyle(style -> style.withColor(0xFF8A98A8)));
+            for (var affix : suffList) lines.add(formatAffixLine(affix));
+        }
+    }
+
+    private static Component formatAffixLine(CompoundTag affix) {
+        String statName = affix.getString("Stat");
+        String statKey = statName.toLowerCase(Locale.ROOT);
+        boolean percent = true;
+        try {
+            percent = Stat.valueOf(statName).percent;
+        } catch (IllegalArgumentException ignored) {}
+        int tier = affix.getInt("Tier");
+        boolean locked = affix.getBoolean("Locked");
+        String amount = GearRules.formatAffixAmount(affix.getDouble("Value") * (percent ? 100 : 1));
+        int tierColor = tier == 1 ? 0xFFFFD866 : tier == 2 ? 0xFF9AD8FF : 0xFFAAB4C4;
+        var line = Component.literal(" +" + amount);
+        if (statKey.equals("durability")) {
+            line.append(Component.translatable("toe.gear.stat.durability_suffix"));
+        } else if (percent) {
+            line.append(Component.literal("%"));
+        }
+        line.append(Component.literal(" "))
+                .append(Component.translatable("toe.gear.stat." + statKey))
+                .append(Component.literal(" [T" + tier + "]").withStyle(style -> style.withColor(tierColor)));
+        if (locked) {
+            line.append(Component.literal(" [Fixo]").withStyle(style -> style.withColor(0xFF7CE8E8)));
+        }
+        return line;
     }
 }

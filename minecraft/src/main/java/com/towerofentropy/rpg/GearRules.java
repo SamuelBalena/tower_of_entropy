@@ -25,6 +25,15 @@ public final class GearRules {
     public static final double MAX_ELEMENTAL_RESIST = 0.75;
     public static final int MAX_GEAR_ATTR_BONUS = 20;
 
+    // Combat status caps (chill, burn, stun with DR/immunity, extra projectile, pierce)
+    public static final double MAX_CHILL_CHANCE = 0.50;
+    public static final double MAX_BURN_CHANCE = 0.50;
+    public static final double MAX_STUN_CHANCE = 0.35;
+    public static final int STUN_DURATION_TICKS = 16;   // 0.8s short interrupt
+    public static final int STUN_IMMUNITY_TICKS = 100;  // 5.0s DR immunity preventing permastun
+    public static final double MAX_EXTRA_PROJECTILE_CHANCE = 0.50;
+    public static final int MAX_PIERCE_LEVEL = 4;
+
     public static final int CURRENT_VERSION = 2;
     public static final int MAX_POWER_TIER = 1; // Strongest (5.00x)
     public static final int MIN_POWER_TIER = 7; // Weakest   (1.00x)

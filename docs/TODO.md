@@ -1,15 +1,13 @@
 # Tower of Entropy — Roadmap & TODO
 
-## Status Atual (Concluído)
-- **3 Árvores de Passivas Exclusivas por Classe** (`tree_warrior.json` 100 nós, `tree_archer.json` 100 nós, `tree_mage.json` 120 nós) com geometria 100% planar (`crossings = 0`), curva Perto / Metade / Longe, bolinhas de tamanho único (`32×32`) com bordas diferenciadas, 8 ícones 8-bit centralizados, busca inteligente com pulso e troca de classe ao vivo (`/toe class <warrior|archer|mage> [equip]`).
-- **Acessórios (2 Anéis, 1 Colar, 1 Cinto):** slots nativos em `AccessoryStorage` / aba Inventory, 5 tiers de Anéis e Colares com 6 núcleos (`TowerGear.Core`), Cintos (`leather_belt`, `iron_belt`), rolagem de `FOR`/`DES`/`INT` e soma autoritativa no servidor.
-- **Comando `/toe kit starter [warrior|archer|mage]`:** funcional em singleplayer (sem exigir argumento obrigatório), entregando armadura, armas, lanterna, bolsinha, 2 Anéis, 1 Colar (`+FOR/+DES/+INT`), 1 Cinto e `21×20` orbes.
-- **Requisitos de Atributo (`FOR` / `DES` / `INT`):** travas duras de classe removidas de equipamentos; requisitos validados contra `base da classe + ganhos por nível + árvore de passivas + equipamentos/acessórios` sem auto-habilitação e sem apagar itens já equipados.
-
----
-
-## Próxima Etapa Prioritária
-- **Itemização (Implícitos por base/material + separação explícita de Prefixos e Sufixos):** consolidar implícitos em todas as bases de armas/armaduras e separar visualmente Prefixos e Sufixos nos tooltips para preparar a integração completa com o sistema de Orbes de Crafting.
+## Status Atual
+- **Árvore de Passivas `[Parcialmente Concluída — finalizar antes da v1.0]`** *(ref. commit `af4a1940`)*:
+  - Implementadas 3 árvores puras exclusivas por classe (`tree_warrior.json`, `tree_archer.json`, `tree_mage.json` — `60` nós cada, `crossings = 0`, zero fallback para 300 nós) + troca de classe ao vivo (`/toe class <warrior|archer|mage> [equip]`).
+  - **Pendências pré-1.0:** revisão visual/balanceamento final das 3 árvores, conferência fina dos ícones, decisão sobre os **120 nós arquivados** em `docs/legacy/passive_tree/` (`feiticeiro`, `universal`, `hibrido`), e futura mesa/itens de respec reutilizando o BFS já pronto em `PassiveTreeRules`/`PassiveTreeData`.
+- **Itemização (Implícitos + Prefixos/Sufixos) `[Em Implementação]`:**
+  - Implícitos dinâmicos por base/material (`ItemImplicitRules`) + separação explícita de `Implícito`, `Prefixos` e `Sufixos` nos tooltips (compatível com os 21 orbes de `GearOrbsRules`) + novos status de combate (`chill`, `burn`, `stun`, `extra projectile`, `pierce`) e escalonamento ARPG de `GearAilments`.
+- **Acessórios (2 Anéis, 1 Colar, 1 Cinto) `[Concluído]`:** slots nativos em `AccessoryStorage`, 5 tiers de Anéis/Colares com 6 núcleos, Cintos (`leather_belt`, `iron_belt`) e comando `/toe kit starter [warrior|archer|mage]`.
+- **Requisitos de Atributo (`FOR` / `DES` / `INT`) `[Concluído]`:** travas duras de classe removidas de equipamentos; validação efetiva sem auto-habilitação.
 
 ---
 
