@@ -37,7 +37,7 @@
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -140
+                                    "y":  -130
                                 }
                 },
                 {
@@ -52,11 +52,11 @@
                     "conexoes":  [
                                      "ARQ_002",
                                      "ARQ_004",
-                                     "ARQ_016"
+                                     "ARQ_015"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  -99
+                                    "x":  91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -72,10 +72,10 @@
                                      "ARQ_001",
                                      "ARQ_003",
                                      "ARQ_006",
-                                     "ARQ_019"
+                                     "ARQ_009"
                                  ],
                     "posicao":  {
-                                    "x":  140,
+                                    "x":  130,
                                     "y":  0
                                 }
                 },
@@ -91,12 +91,12 @@
                     "conexoes":  [
                                      "ARQ_002",
                                      "ARQ_014",
-                                     "ARQ_037",
-                                     "ARQ_041"
+                                     "ARQ_028",
+                                     "ARQ_029"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -290
+                                    "y":  -265
                                 }
                 },
                 {
@@ -111,11 +111,11 @@
                     "conexoes":  [
                                      "ARQ_004",
                                      "ARQ_007",
-                                     "ARQ_022"
+                                     "ARQ_019"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  99
+                                    "x":  91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -131,11 +131,11 @@
                                      "ARQ_001",
                                      "ARQ_006",
                                      "ARQ_008",
-                                     "ARQ_021"
+                                     "ARQ_017"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  140
+                                    "y":  130
                                 }
                 },
                 {
@@ -150,11 +150,11 @@
                     "conexoes":  [
                                      "ARQ_007",
                                      "ARQ_011",
-                                     "ARQ_028"
+                                     "ARQ_023"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  99
+                                    "x":  -91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -167,12 +167,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_004",
                                      "ARQ_016",
-                                     "ARQ_018"
+                                     "ARQ_018",
+                                     "ARQ_035"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  -145
+                                    "x":  265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -185,12 +187,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_012",
-                                     "C20"
+                                     "ARQ_029"
                                  ],
                     "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  -355.6
+                                    "x":  0,
+                                    "y":  -535
                                 }
                 },
                 {
@@ -206,10 +207,10 @@
                                      "ARQ_001",
                                      "ARQ_008",
                                      "ARQ_013",
-                                     "ARQ_031"
+                                     "ARQ_021"
                                  ],
                     "posicao":  {
-                                    "x":  -140,
+                                    "x":  -130,
                                     "y":  0
                                 }
                 },
@@ -223,13 +224,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_010",
-                                     "ARQ_024",
-                                     "HIB_020"
+                                     "ARQ_031"
                                  ],
                     "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  -452.5
+                                    "x":  267.5,
+                                    "y":  -463.3
                                 }
                 },
                 {
@@ -244,11 +243,11 @@
                     "conexoes":  [
                                      "ARQ_002",
                                      "ARQ_011",
-                                     "ARQ_034"
+                                     "ARQ_027"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  -99
+                                    "x":  -91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -265,8 +264,8 @@
                                      "ARQ_015"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  -280.1
+                                    "x":  101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -279,12 +278,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_003",
                                      "ARQ_014",
-                                     "ARQ_016"
+                                     "ARQ_016",
+                                     "ARQ_032"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  -251.1
+                                    "x":  187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -297,14 +298,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_003",
                                      "ARQ_009",
-                                     "ARQ_015",
-                                     "ARQ_045"
+                                     "ARQ_015"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  -205.1
+                                    "x":  244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -317,12 +316,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_007",
                                      "ARQ_020",
-                                     "ARQ_022"
+                                     "ARQ_022",
+                                     "ARQ_045"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  265
                                 }
                 },
                 {
@@ -339,8 +340,8 @@
                                      "ARQ_019"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  -75.1
+                                    "x":  244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -353,14 +354,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_004",
+                                     "ARQ_006",
                                      "ARQ_018",
                                      "ARQ_020",
-                                     "ARQ_053"
+                                     "ARQ_038"
                                  ],
                     "posicao":  {
-                                    "x":  290,
-                                    "y":  0
+                                    "x":  187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -377,8 +378,8 @@
                                      "ARQ_019"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  75.1
+                                    "x":  101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -391,14 +392,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_007",
+                                     "ARQ_011",
                                      "ARQ_025",
                                      "ARQ_026",
-                                     "HIB_005"
+                                     "ARQ_047"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  290
+                                    "x":  -265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -411,14 +412,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_006",
                                      "ARQ_017",
-                                     "ARQ_023",
-                                     "ARQ_057"
+                                     "ARQ_023"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -431,12 +430,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_008",
                                      "ARQ_022",
-                                     "ARQ_025"
+                                     "ARQ_025",
+                                     "ARQ_044"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -449,12 +450,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_012",
-                                     "ARQ_036"
+                                     "ARQ_033"
                                  ],
                     "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  -532.1
+                                    "x":  463.3,
+                                    "y":  -267.5
                                 }
                 },
                 {
@@ -471,8 +471,8 @@
                                      "ARQ_023"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -489,8 +489,8 @@
                                      "ARQ_027"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -503,12 +503,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_013",
                                      "ARQ_026",
-                                     "ARQ_028"
+                                     "ARQ_028",
+                                     "ARQ_050"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -521,14 +523,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_008",
-                                     "ARQ_027",
-                                     "ARQ_029",
-                                     "HIB_010"
+                                     "ARQ_005",
+                                     "ARQ_027"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -541,12 +541,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_028",
-                                     "ARQ_030"
+                                     "ARQ_005",
+                                     "ARQ_010",
+                                     "ARQ_030",
+                                     "ARQ_052"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  -410
                                 }
                 },
                 {
@@ -563,8 +565,8 @@
                                      "ARQ_031"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  75.1
+                                    "x":  106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -577,14 +579,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_011",
+                                     "ARQ_012",
                                      "ARQ_030",
-                                     "ARQ_032",
-                                     "HIB_015"
+                                     "ARQ_032"
                                  ],
                     "posicao":  {
-                                    "x":  -290,
-                                    "y":  0
+                                    "x":  205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -597,12 +598,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_015",
                                      "ARQ_031",
                                      "ARQ_033"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  -75.1
+                                    "x":  289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -615,12 +617,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_024",
                                      "ARQ_032",
                                      "ARQ_034"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  -145
+                                    "x":  355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -633,14 +636,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_013",
                                      "ARQ_033",
-                                     "ARQ_035",
-                                     "HIB_020"
+                                     "ARQ_035"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  -205.1
+                                    "x":  396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -653,12 +654,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_009",
                                      "ARQ_034",
+                                     "ARQ_036",
                                      "ARQ_037"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  -251.1
+                                    "x":  410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -671,12 +674,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_024",
-                                     "ARQ_048"
+                                     "ARQ_035"
                                  ],
                     "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  -591.3
+                                    "x":  535,
+                                    "y":  0
                                 }
                 },
                 {
@@ -689,12 +691,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_005",
-                                     "ARQ_035"
+                                     "ARQ_035",
+                                     "ARQ_041"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  -280.1
+                                    "x":  396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -707,12 +709,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_019",
                                      "ARQ_039",
                                      "ARQ_041"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  -451.2
+                                    "x":  289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -726,11 +729,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "ARQ_038",
-                                     "ARQ_040"
+                                     "ARQ_040",
+                                     "ARQ_060"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  -425
+                                    "x":  205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -747,8 +751,8 @@
                                      "ARQ_045"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  -382.5
+                                    "x":  106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -761,14 +765,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_005",
+                                     "ARQ_037",
                                      "ARQ_038",
-                                     "C07",
-                                     "HIB_008"
+                                     "ARQ_048"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  -460
+                                    "x":  355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -782,11 +785,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "ARQ_043",
-                                     "ARQ_045"
+                                     "ARQ_045",
+                                     "ARQ_054"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  -255.6
+                                    "x":  -106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -803,8 +807,8 @@
                                      "ARQ_044"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  -176
+                                    "x":  -205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -817,12 +821,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_023",
                                      "ARQ_043",
-                                     "ARQ_053"
+                                     "ARQ_053",
+                                     "ARQ_055"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  -89.7
+                                    "x":  -289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -835,14 +841,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_016",
+                                     "ARQ_017",
                                      "ARQ_040",
-                                     "ARQ_042",
-                                     "HIB_012"
+                                     "ARQ_042"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  -325.3
+                                    "x":  0,
+                                    "y":  410
                                 }
                 },
                 {
@@ -856,11 +861,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "ARQ_047",
-                                     "ARQ_053"
+                                     "ARQ_053",
+                                     "ARQ_056"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  89.7
+                                    "x":  -396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -873,12 +879,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_021",
                                      "ARQ_046",
                                      "ARQ_049"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  176
+                                    "x":  -410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -891,12 +898,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_036",
-                                     "C07"
+                                     "ARQ_041"
                                  ],
                     "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  -627.7
+                                    "x":  463.3,
+                                    "y":  267.5
                                 }
                 },
                 {
@@ -910,11 +916,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "ARQ_047",
-                                     "ARQ_057"
+                                     "ARQ_057",
+                                     "ARQ_058"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  255.6
+                                    "x":  -396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -927,12 +934,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "ARQ_027",
                                      "ARQ_051",
-                                     "ARQ_057"
+                                     "ARQ_057",
+                                     "ARQ_059"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  382.5
+                                    "x":  -289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -949,8 +958,8 @@
                                      "ARQ_052"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  425
+                                    "x":  -205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -963,12 +972,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_051",
-                                     "HIB_005"
+                                     "ARQ_029",
+                                     "ARQ_051"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  451.2
+                                    "x":  -106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -981,14 +990,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_019",
                                      "ARQ_044",
-                                     "ARQ_046",
-                                     "HIB_016"
+                                     "ARQ_046"
                                  ],
                     "posicao":  {
-                                    "x":  460,
-                                    "y":  0
+                                    "x":  -355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -1001,12 +1008,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_055",
-                                     "HIB_005"
+                                     "ARQ_042"
                                  ],
                     "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  451.2
+                                    "x":  -138.5,
+                                    "y":  516.8
                                 }
                 },
                 {
@@ -1019,12 +1025,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_054",
-                                     "ARQ_056"
+                                     "ARQ_044"
                                  ],
                     "posicao":  {
-                                    "x":  -176,
-                                    "y":  425
+                                    "x":  -378.3,
+                                    "y":  378.3
                                 }
                 },
                 {
@@ -1037,12 +1042,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_055",
-                                     "HIB_010"
+                                     "ARQ_046"
                                  ],
                     "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  382.5
+                                    "x":  -516.8,
+                                    "y":  138.5
                                 }
                 },
                 {
@@ -1055,14 +1059,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_022",
                                      "ARQ_049",
-                                     "ARQ_050",
-                                     "HIB_019"
+                                     "ARQ_050"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  325.3
+                                    "x":  -355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -1075,12 +1077,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_059",
-                                     "HIB_010"
+                                     "ARQ_049"
                                  ],
                     "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  255.6
+                                    "x":  -516.8,
+                                    "y":  -138.5
                                 }
                 },
                 {
@@ -1093,12 +1094,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "ARQ_058",
-                                     "HIB_001"
+                                     "ARQ_050"
                                  ],
                     "posicao":  {
-                                    "x":  -425,
-                                    "y":  176
+                                    "x":  -378.3,
+                                    "y":  -378.3
                                 }
                 },
                 {
@@ -1111,747 +1111,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "C07"
+                                     "ARQ_039"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  -770
-                                }
-                },
-                {
-                    "id":  "HIB_001",
-                    "nome":  "Ferro e Reflexo",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de guerreiro e arqueiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + arqueiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_059",
-                                     "HIB_015"
-                                 ],
-                    "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  89.7
-                                }
-                },
-                {
-                    "id":  "HIB_002",
-                    "nome":  "Vigilia Cruzada",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de guerreiro e arqueiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + arqueiro",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_003",
-                                     "HIB_015"
-                                 ],
-                    "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  -89.7
-                                }
-                },
-                {
-                    "id":  "HIB_003",
-                    "nome":  "Arco de Guerra",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de guerreiro e arqueiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + arqueiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_002",
-                                     "HIB_004"
-                                 ],
-                    "posicao":  {
-                                    "x":  -425,
-                                    "y":  -176
-                                }
-                },
-                {
-                    "id":  "HIB_004",
-                    "nome":  "Guarda Errante",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de guerreiro e arqueiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + arqueiro",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_003",
-                                     "HIB_020"
-                                 ],
-                    "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  -255.6
-                                }
-                },
-                {
-                    "id":  "HIB_005",
-                    "nome":  "Pele do Duelista",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de guerreiro e arqueiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + arqueiro",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_021",
-                                     "ARQ_052",
-                                     "ARQ_054",
-                                     "C04"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  460
-                                }
-                },
-                {
-                    "id":  "HIB_006",
-                    "nome":  "Sangue do Juramento",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de guerreiro e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + feiticeiro",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_007",
-                                     "HIB_020"
-                                 ],
-                    "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  -382.5
-                                }
-                },
-                {
-                    "id":  "HIB_007",
-                    "nome":  "Pacto Marcial",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de guerreiro e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_006",
-                                     "HIB_008"
-                                 ],
-                    "posicao":  {
-                                    "x":  -176,
-                                    "y":  -425
-                                }
-                },
-                {
-                    "id":  "HIB_008",
-                    "nome":  "Aco Profano",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de guerreiro e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + feiticeiro",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_041",
-                                     "HIB_007"
-                                 ],
-                    "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  -451.2
-                                }
-                },
-                {
-                    "id":  "HIB_009",
-                    "nome":  "Furia Sepulcral",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de guerreiro e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C07",
-                                     "HIB_011"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  -627.7
-                                }
-                },
-                {
-                    "id":  "HIB_010",
-                    "nome":  "Bastiao Maldito",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de guerreiro e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "guerreiro + feiticeiro",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_028",
-                                     "ARQ_056",
-                                     "ARQ_058",
-                                     "C14"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  325.3
-                                }
-                },
-                {
-                    "id":  "HIB_011",
-                    "nome":  "Vento Encantado",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de arqueiro e mago",
-                    "regiao":  "hibrido",
-                    "grupo":  "arqueiro + mago",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C08",
-                                     "HIB_009"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  -591.3
-                                }
-                },
-                {
-                    "id":  "HIB_012",
-                    "nome":  "Mira Arcana",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de arqueiro e mago",
-                    "regiao":  "hibrido",
-                    "grupo":  "arqueiro + mago",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_045",
-                                     "C08",
-                                     "HIB_013"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  -452.5
-                                }
-                },
-                {
-                    "id":  "HIB_013",
-                    "nome":  "Rastro Elemental",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de arqueiro e mago",
-                    "regiao":  "hibrido",
-                    "grupo":  "arqueiro + mago",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C09",
-                                     "HIB_012"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  -355.6
-                                }
-                },
-                {
-                    "id":  "HIB_014",
-                    "nome":  "Passo do Conjurador",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de arqueiro e mago",
-                    "regiao":  "hibrido",
-                    "grupo":  "arqueiro + mago",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C09",
-                                     "HIB_016"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "HIB_015",
-                    "nome":  "Selo do Horizonte",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de arqueiro e mago",
-                    "regiao":  "hibrido",
-                    "grupo":  "arqueiro + mago",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_031",
-                                     "C18",
-                                     "HIB_001",
-                                     "HIB_002"
-                                 ],
-                    "posicao":  {
-                                    "x":  -460,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "HIB_016",
-                    "nome":  "Espirito Condutor",
-                    "efeito":  "+3% dano com ataques basicos; +2% dano a postura",
-                    "regiao":  "hibrido",
-                    "grupo":  "mago + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_053",
-                                     "C10",
-                                     "HIB_014"
-                                 ],
-                    "posicao":  {
-                                    "x":  640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "HIB_017",
-                    "nome":  "Velo Arcano",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de mago e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "mago + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C10",
-                                     "C11",
-                                     "HIB_018"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "HIB_018",
-                    "nome":  "Convergencia Sombria",
-                    "efeito":  "+3% dano com ataques basicos; +2% dano a postura",
-                    "regiao":  "hibrido",
-                    "grupo":  "mago + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_017",
-                                     "HIB_019"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "HIB_019",
-                    "nome":  "Vinculo Etéreo",
-                    "efeito":  "+4% dano basico; +2% dano critico ao usar equipamento com atributos de mago e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "mago + feiticeiro",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_057",
-                                     "C01",
-                                     "HIB_018"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "HIB_020",
-                    "nome":  "Guarda do Eclipse",
-                    "efeito":  "+3% rating defensivo principal; +2% regeneracao do recurso basico ao combinar equipamentos de mago e feiticeiro",
-                    "regiao":  "hibrido",
-                    "grupo":  "mago + feiticeiro",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_012",
-                                     "ARQ_034",
-                                     "HIB_004",
-                                     "HIB_006"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  -325.3
-                                }
-                },
-                {
-                    "id":  "C01",
-                    "nome":  "Constituicao de Ferro",
-                    "efeito":  "+5 Forca",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C02",
-                                     "HIB_019"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "C02",
-                    "nome":  "Instinto Agil",
-                    "efeito":  "+5 Destreza",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C01",
-                                     "C03"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "C03",
-                    "nome":  "Conhecimento Arcano",
-                    "efeito":  "+5 Inteligencia",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C02",
-                                     "C04"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "C04",
-                    "nome":  "Disciplina Marcial",
-                    "efeito":  "+3% dano basico; +2% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C03",
-                                     "C05",
-                                     "HIB_005"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  640
-                                }
-                },
-                {
-                    "id":  "C05",
-                    "nome":  "Corpo Resistente",
-                    "efeito":  "+3% armadura; +3% escudo de energia",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C04",
-                                     "C06"
-                                 ],
-                    "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "C06",
-                    "nome":  "Passos Precisos",
-                    "efeito":  "+3% rating de esquiva; +2% velocidade de movimento",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C05",
-                                     "C13"
-                                 ],
-                    "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "C07",
-                    "nome":  "Ritmo de Combate",
-                    "efeito":  "Alternar ataque basico e esquiva reduz brevemente a recuperacao da proxima acao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_041",
-                                     "ARQ_048",
-                                     "ARQ_060",
-                                     "HIB_009"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  -640
-                                }
-                },
-                {
-                    "id":  "C08",
-                    "nome":  "Segunda Guarda",
-                    "efeito":  "Apos sofrer interrupcao, um segundo golpe fraco nao interrompe durante uma janela curta",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_011",
-                                     "HIB_012"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  -532.1
-                                }
-                },
-                {
-                    "id":  "C09",
-                    "nome":  "Recuperacao Adaptativa",
-                    "efeito":  "Ficar sem gastar recurso basico acelera temporariamente sua regeneracao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_013",
-                                     "HIB_014"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  -244.9
-                                }
-                },
-                {
-                    "id":  "C10",
-                    "nome":  "Pressao Crescente",
-                    "efeito":  "Acertos basicos no mesmo alvo acumulam pressao sobre a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_016",
-                                     "HIB_017"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "C11",
-                    "nome":  "Defesa Invertida",
-                    "efeito":  "Amortece impacto aereo sacrificando protecao e enfraquece defesa terrestre temporariamente",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "HIB_017"
-                                 ],
-                    "posicao":  {
-                                    "x":  711.4,
-                                    "y":  294.7
-                                }
-                },
-                {
-                    "id":  "C12",
-                    "nome":  "Pacto de Equilibrio",
-                    "efeito":  "Menor reserva maxima de recurso basico em troca de regeneracao maior",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C15"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640.2,
-                                    "y":  427.8
-                                }
-                },
-                {
-                    "id":  "C13",
-                    "nome":  "Golpe Calculado",
-                    "efeito":  "+5% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C06",
-                                     "C14"
-                                 ],
-                    "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "C14",
-                    "nome":  "Maos Velozes",
-                    "efeito":  "+3% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C13",
-                                     "C15",
-                                     "HIB_010"
-                                 ],
-                    "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "C15",
-                    "nome":  "Impacto Firme",
-                    "efeito":  "+5% dano a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C12",
-                                     "C14",
-                                     "C16"
-                                 ],
-                    "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "C16",
-                    "nome":  "Tecnica de Combate",
-                    "efeito":  "+3% dano basico; +2% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C15",
-                                     "C17"
-                                 ],
-                    "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "C17",
-                    "nome":  "Olhar Preciso",
-                    "efeito":  "+4% precisao; +2% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C16",
-                                     "C18"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "C18",
-                    "nome":  "Pressao Constante",
-                    "efeito":  "+4% dano a postura; +2% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C17",
-                                     "C19",
-                                     "HIB_015"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "C19",
-                    "nome":  "Corpo Fortificado",
-                    "efeito":  "+4% armadura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C18",
-                                     "C20"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "C20",
-                    "nome":  "Passos Leves",
-                    "efeito":  "+4% rating de esquiva",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "ARQ_010",
-                                     "C19"
-                                 ],
-                    "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  -244.9
+                                    "x":  267.5,
+                                    "y":  463.3
                                 }
                 }
             ],

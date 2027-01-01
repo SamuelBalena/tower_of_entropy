@@ -37,7 +37,7 @@
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -140
+                                    "y":  -130
                                 }
                 },
                 {
@@ -52,11 +52,11 @@
                     "conexoes":  [
                                      "GUE_002",
                                      "GUE_004",
-                                     "GUE_015"
+                                     "GUE_014"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  -99
+                                    "x":  91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -72,10 +72,10 @@
                                      "GUE_001",
                                      "GUE_003",
                                      "GUE_006",
-                                     "GUE_018"
+                                     "GUE_009"
                                  ],
                     "posicao":  {
-                                    "x":  140,
+                                    "x":  130,
                                     "y":  0
                                 }
                 },
@@ -91,12 +91,12 @@
                     "conexoes":  [
                                      "GUE_002",
                                      "GUE_013",
-                                     "GUE_035",
-                                     "GUE_041"
+                                     "GUE_027",
+                                     "GUE_029"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -290
+                                    "y":  -265
                                 }
                 },
                 {
@@ -111,11 +111,11 @@
                     "conexoes":  [
                                      "GUE_004",
                                      "GUE_007",
-                                     "GUE_020"
+                                     "GUE_018"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  99
+                                    "x":  91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -131,11 +131,11 @@
                                      "GUE_001",
                                      "GUE_006",
                                      "GUE_008",
-                                     "GUE_021"
+                                     "GUE_017"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  140
+                                    "y":  130
                                 }
                 },
                 {
@@ -150,11 +150,11 @@
                     "conexoes":  [
                                      "GUE_007",
                                      "GUE_010",
-                                     "GUE_027"
+                                     "GUE_022"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  99
+                                    "x":  -91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -167,12 +167,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_004",
                                      "GUE_015",
-                                     "GUE_016"
+                                     "GUE_016",
+                                     "GUE_034"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  -145
+                                    "x":  265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -188,10 +190,10 @@
                                      "GUE_001",
                                      "GUE_008",
                                      "GUE_011",
-                                     "GUE_030"
+                                     "GUE_021"
                                  ],
                     "posicao":  {
-                                    "x":  -140,
+                                    "x":  -130,
                                     "y":  0
                                 }
                 },
@@ -207,11 +209,11 @@
                     "conexoes":  [
                                      "GUE_002",
                                      "GUE_010",
-                                     "GUE_032"
+                                     "GUE_026"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  -99
+                                    "x":  -91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -224,12 +226,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "C30",
-                                     "GUE_024"
+                                     "GUE_029"
                                  ],
                     "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  -244.9
+                                    "x":  0,
+                                    "y":  -535
                                 }
                 },
                 {
@@ -246,8 +247,8 @@
                                      "GUE_014"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  -280.1
+                                    "x":  101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -260,12 +261,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_003",
                                      "GUE_013",
-                                     "GUE_015"
+                                     "GUE_015",
+                                     "GUE_031"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  -251.1
+                                    "x":  187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -278,14 +281,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_003",
                                      "GUE_009",
-                                     "GUE_014",
-                                     "GUE_045"
+                                     "GUE_014"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  -205.1
+                                    "x":  244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -302,8 +303,8 @@
                                      "GUE_018"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  -75.1
+                                    "x":  244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -316,12 +317,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_007",
                                      "GUE_019",
-                                     "GUE_020"
+                                     "GUE_020",
+                                     "GUE_045"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  265
                                 }
                 },
                 {
@@ -334,14 +337,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_004",
+                                     "GUE_006",
                                      "GUE_016",
                                      "GUE_019",
-                                     "GUE_053"
+                                     "GUE_037"
                                  ],
                     "posicao":  {
-                                    "x":  290,
-                                    "y":  0
+                                    "x":  187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -358,8 +361,8 @@
                                      "GUE_018"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  75.1
+                                    "x":  101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -372,14 +375,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_006",
                                      "GUE_017",
-                                     "GUE_022",
-                                     "GUE_057"
+                                     "GUE_022"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -392,14 +393,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "C07",
-                                     "GUE_007",
+                                     "GUE_010",
                                      "GUE_023",
-                                     "GUE_025"
+                                     "GUE_025",
+                                     "GUE_046"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  290
+                                    "x":  -265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -412,12 +413,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_008",
                                      "GUE_020",
-                                     "GUE_023"
+                                     "GUE_023",
+                                     "GUE_043"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -434,8 +437,8 @@
                                      "GUE_022"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -448,12 +451,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_012",
-                                     "GUE_036"
+                                     "GUE_030"
                                  ],
                     "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  -355.6
+                                    "x":  267.5,
+                                    "y":  -463.3
                                 }
                 },
                 {
@@ -470,8 +472,8 @@
                                      "GUE_026"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -484,12 +486,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_011",
                                      "GUE_025",
-                                     "GUE_027"
+                                     "GUE_027",
+                                     "GUE_049"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -502,14 +506,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C08",
-                                     "GUE_008",
-                                     "GUE_026",
-                                     "GUE_029"
+                                     "GUE_005",
+                                     "GUE_026"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -526,8 +528,8 @@
                                      "GUE_030"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  75.1
+                                    "x":  106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -540,12 +542,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_027",
-                                     "GUE_028"
+                                     "GUE_005",
+                                     "GUE_012",
+                                     "GUE_028",
+                                     "GUE_051"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  -410
                                 }
                 },
                 {
@@ -558,14 +562,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C09",
-                                     "GUE_010",
+                                     "GUE_024",
                                      "GUE_028",
                                      "GUE_031"
                                  ],
                     "posicao":  {
-                                    "x":  -290,
-                                    "y":  0
+                                    "x":  205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -578,12 +581,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_014",
                                      "GUE_030",
                                      "GUE_033"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  -75.1
+                                    "x":  289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -596,14 +600,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C10",
-                                     "GUE_011",
                                      "GUE_033",
                                      "GUE_034"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  -205.1
+                                    "x":  396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -617,11 +619,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "GUE_031",
-                                     "GUE_032"
+                                     "GUE_032",
+                                     "GUE_036"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  -145
+                                    "x":  355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -634,12 +637,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_009",
                                      "GUE_032",
-                                     "GUE_035"
+                                     "GUE_035",
+                                     "GUE_048"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  -251.1
+                                    "x":  410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -652,12 +657,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_005",
-                                     "GUE_034"
+                                     "GUE_034",
+                                     "GUE_041"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  -280.1
+                                    "x":  396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -670,13 +675,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "C10",
-                                     "GUE_024",
-                                     "GUE_048"
+                                     "GUE_033"
                                  ],
                     "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  -452.5
+                                    "x":  463.3,
+                                    "y":  -267.5
                                 }
                 },
                 {
@@ -689,12 +692,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_018",
                                      "GUE_038",
                                      "GUE_041"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  -451.2
+                                    "x":  289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -708,11 +712,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "GUE_037",
-                                     "GUE_039"
+                                     "GUE_039",
+                                     "GUE_052"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  -425
+                                    "x":  205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -729,8 +734,8 @@
                                      "GUE_045"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  -382.5
+                                    "x":  106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -744,11 +749,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "GUE_042",
-                                     "GUE_045"
+                                     "GUE_045",
+                                     "GUE_054"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  -255.6
+                                    "x":  -106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -761,14 +767,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "C06",
-                                     "C31",
-                                     "GUE_005",
-                                     "GUE_037"
+                                     "GUE_035",
+                                     "GUE_037",
+                                     "GUE_060"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  -460
+                                    "x":  355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -785,8 +790,8 @@
                                      "GUE_043"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  -176
+                                    "x":  -205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -799,12 +804,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_022",
                                      "GUE_042",
-                                     "GUE_053"
+                                     "GUE_053",
+                                     "GUE_055"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  -89.7
+                                    "x":  -289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -818,11 +825,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "GUE_046",
-                                     "GUE_053"
+                                     "GUE_053",
+                                     "GUE_056"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  89.7
+                                    "x":  -396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -835,14 +843,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "C15",
-                                     "GUE_015",
+                                     "GUE_017",
                                      "GUE_039",
                                      "GUE_040"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  -325.3
+                                    "x":  0,
+                                    "y":  410
                                 }
                 },
                 {
@@ -855,12 +862,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_021",
                                      "GUE_044",
                                      "GUE_047"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  176
+                                    "x":  -410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -874,11 +882,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "GUE_046",
-                                     "GUE_057"
+                                     "GUE_057",
+                                     "GUE_058"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  255.6
+                                    "x":  -396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -891,12 +900,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_036",
-                                     "GUE_060"
+                                     "GUE_034"
                                  ],
                     "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  -532.1
+                                    "x":  535,
+                                    "y":  0
                                 }
                 },
                 {
@@ -909,12 +917,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "GUE_026",
                                      "GUE_050",
-                                     "GUE_057"
+                                     "GUE_057",
+                                     "GUE_059"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  382.5
+                                    "x":  -289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -931,8 +941,8 @@
                                      "GUE_051"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  425
+                                    "x":  -205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -945,12 +955,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C07",
+                                     "GUE_029",
                                      "GUE_050"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  451.2
+                                    "x":  -106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -963,12 +973,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C07",
-                                     "GUE_054"
+                                     "GUE_038"
                                  ],
                     "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  451.2
+                                    "x":  267.5,
+                                    "y":  463.3
                                 }
                 },
                 {
@@ -981,14 +990,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "C18",
-                                     "GUE_018",
                                      "GUE_043",
                                      "GUE_044"
                                  ],
                     "posicao":  {
-                                    "x":  460,
-                                    "y":  0
+                                    "x":  -355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -1001,12 +1008,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_052",
-                                     "GUE_055"
+                                     "GUE_040"
                                  ],
                     "posicao":  {
-                                    "x":  -176,
-                                    "y":  425
+                                    "x":  -138.5,
+                                    "y":  516.8
                                 }
                 },
                 {
@@ -1019,12 +1025,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C08",
-                                     "GUE_054"
+                                     "GUE_043"
                                  ],
                     "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  382.5
+                                    "x":  -378.3,
+                                    "y":  378.3
                                 }
                 },
                 {
@@ -1037,12 +1042,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C08",
-                                     "GUE_058"
+                                     "GUE_044"
                                  ],
                     "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  255.6
+                                    "x":  -516.8,
+                                    "y":  138.5
                                 }
                 },
                 {
@@ -1055,14 +1059,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "C35",
-                                     "GUE_020",
                                      "GUE_047",
                                      "GUE_049"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  325.3
+                                    "x":  -355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -1075,12 +1077,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "GUE_056",
-                                     "GUE_059"
+                                     "GUE_047"
                                  ],
                     "posicao":  {
-                                    "x":  -425,
-                                    "y":  176
+                                    "x":  -516.8,
+                                    "y":  -138.5
                                 }
                 },
                 {
@@ -1093,12 +1094,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "C09",
-                                     "GUE_058"
+                                     "GUE_049"
                                  ],
                     "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  89.7
+                                    "x":  -378.3,
+                                    "y":  -378.3
                                 }
                 },
                 {
@@ -1111,747 +1111,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "C11",
-                                     "GUE_048"
-                                 ],
-                    "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  -591.3
-                                }
-                },
-                {
-                    "id":  "C01",
-                    "nome":  "Constituicao de Ferro",
-                    "efeito":  "+5 Forca",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C02",
-                                     "C09"
-                                 ],
-                    "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  -89.7
-                                }
-                },
-                {
-                    "id":  "C02",
-                    "nome":  "Instinto Agil",
-                    "efeito":  "+5 Destreza",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C01",
-                                     "C03"
-                                 ],
-                    "posicao":  {
-                                    "x":  -425,
-                                    "y":  -176
-                                }
-                },
-                {
-                    "id":  "C03",
-                    "nome":  "Conhecimento Arcano",
-                    "efeito":  "+5 Inteligencia",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C02",
-                                     "C10"
-                                 ],
-                    "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  -255.6
-                                }
-                },
-                {
-                    "id":  "C04",
-                    "nome":  "Disciplina Marcial",
-                    "efeito":  "+3% dano basico; +2% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C05",
-                                     "C10"
-                                 ],
-                    "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  -382.5
-                                }
-                },
-                {
-                    "id":  "C05",
-                    "nome":  "Corpo Resistente",
-                    "efeito":  "+3% armadura; +3% escudo de energia",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C04",
-                                     "C06"
-                                 ],
-                    "posicao":  {
-                                    "x":  -176,
-                                    "y":  -425
-                                }
-                },
-                {
-                    "id":  "C06",
-                    "nome":  "Passos Precisos",
-                    "efeito":  "+3% rating de esquiva; +2% velocidade de movimento",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C05",
                                      "GUE_041"
                                  ],
                     "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  -451.2
-                                }
-                },
-                {
-                    "id":  "C07",
-                    "nome":  "Ritmo de Combate",
-                    "efeito":  "Alternar ataque basico e esquiva reduz brevemente a recuperacao da proxima acao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C23",
-                                     "GUE_021",
-                                     "GUE_051",
-                                     "GUE_052"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  460
-                                }
-                },
-                {
-                    "id":  "C08",
-                    "nome":  "Segunda Guarda",
-                    "efeito":  "Apos sofrer interrupcao, um segundo golpe fraco nao interrompe durante uma janela curta",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C26",
-                                     "GUE_027",
-                                     "GUE_055",
-                                     "GUE_056"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  325.3
-                                }
-                },
-                {
-                    "id":  "C09",
-                    "nome":  "Recuperacao Adaptativa",
-                    "efeito":  "Ficar sem gastar recurso basico acelera temporariamente sua regeneracao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C01",
-                                     "C29",
-                                     "GUE_030",
-                                     "GUE_059"
-                                 ],
-                    "posicao":  {
-                                    "x":  -460,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "C10",
-                    "nome":  "Pressao Crescente",
-                    "efeito":  "Acertos basicos no mesmo alvo acumulam pressao sobre a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C03",
-                                     "C04",
-                                     "GUE_032",
-                                     "GUE_036"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  -325.3
-                                }
-                },
-                {
-                    "id":  "C11",
-                    "nome":  "Defesa Invertida",
-                    "efeito":  "Amortece impacto aereo sacrificando protecao e enfraquece defesa terrestre temporariamente",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C31",
-                                     "GUE_060"
-                                 ],
-                    "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  -627.7
-                                }
-                },
-                {
-                    "id":  "C12",
-                    "nome":  "Pacto de Equilibrio",
-                    "efeito":  "Menor reserva maxima de recurso basico em troca de regeneracao maior",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C31"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  -770
-                                }
-                },
-                {
-                    "id":  "C13",
-                    "nome":  "Golpe Calculado",
-                    "efeito":  "+5% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C14",
-                                     "C31"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  -627.7
-                                }
-                },
-                {
-                    "id":  "C14",
-                    "nome":  "Maos Velozes",
-                    "efeito":  "+3% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C13",
-                                     "C32"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  -591.3
-                                }
-                },
-                {
-                    "id":  "C15",
-                    "nome":  "Impacto Firme",
-                    "efeito":  "+5% dano a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C16",
-                                     "C32",
-                                     "GUE_045"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  -452.5
-                                }
-                },
-                {
-                    "id":  "C16",
-                    "nome":  "Tecnica de Combate",
-                    "efeito":  "+3% dano basico; +2% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C15",
-                                     "C33"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  -355.6
-                                }
-                },
-                {
-                    "id":  "C17",
-                    "nome":  "Olhar Preciso",
-                    "efeito":  "+4% precisao; +2% dano critico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C18",
-                                     "C33"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "C18",
-                    "nome":  "Pressao Constante",
-                    "efeito":  "+4% dano a postura; +2% velocidade de ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C17",
-                                     "C34",
-                                     "GUE_053"
-                                 ],
-                    "posicao":  {
-                                    "x":  640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "C19",
-                    "nome":  "Corpo Fortificado",
-                    "efeito":  "+4% armadura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C20",
-                                     "C34",
-                                     "C39"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "C20",
-                    "nome":  "Passos Leves",
-                    "efeito":  "+4% rating de esquiva",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C19",
-                                     "C35"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "C21",
-                    "nome":  "Barreira Interior",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C22",
-                                     "C35"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "C22",
-                    "nome":  "Reserva Fisica",
-                    "efeito":  "+4% Folego ou Vigor maximo",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C21",
-                                     "C36"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "C23",
-                    "nome":  "Reserva Arcana",
-                    "efeito":  "+4% Mana maxima",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C07",
-                                     "C24",
-                                     "C36"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  640
-                                }
-                },
-                {
-                    "id":  "C24",
-                    "nome":  "Recuperacao Natural",
-                    "efeito":  "+3% regeneracao do recurso basico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C23",
-                                     "C37"
-                                 ],
-                    "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "C25",
-                    "nome":  "Golpe Oportuno",
-                    "efeito":  "+4% dano contra inimigos em recuperacao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C26",
-                                     "C37"
-                                 ],
-                    "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "C26",
-                    "nome":  "Precisao Ofensiva",
-                    "efeito":  "+3% chance de critico; +2% dano basico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C08",
-                                     "C25",
-                                     "C38"
-                                 ],
-                    "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "C27",
-                    "nome":  "Postura Agressiva",
-                    "efeito":  "+4% dano a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C28",
-                                     "C38"
-                                 ],
-                    "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "C28",
-                    "nome":  "Ritmo Afiado",
-                    "efeito":  "+3% velocidade de ataque; +2% dano a postura",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C27",
-                                     "C29"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "C29",
-                    "nome":  "Defesa Composta",
-                    "efeito":  "+3% armadura; +3% rating de esquiva",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C09",
-                                     "C28",
-                                     "C30"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "C30",
-                    "nome":  "Recuperacao Segura",
-                    "efeito":  "+3% regeneracao do recurso; +2% resistencia a interrupcao",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C29",
-                                     "GUE_012"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "C31",
-                    "nome":  "Golpe de Retorno",
-                    "efeito":  "Errar um ataque basico aumenta o alcance do proximo ataque rapido",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C11",
-                                     "C12",
-                                     "C13",
-                                     "GUE_041"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  -640
-                                }
-                },
-                {
-                    "id":  "C32",
-                    "nome":  "Abertura Exposta",
-                    "efeito":  "Interromper ataque inimigo abre janela para o proximo golpe basico",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C14",
-                                     "C15"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  -532.1
-                                }
-                },
-                {
-                    "id":  "C33",
-                    "nome":  "Cadencia Variavel",
-                    "efeito":  "Alternar ataques basicos leves e pesados reduz recuperacao do proximo ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C16",
-                                     "C17"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  -244.9
-                                }
-                },
-                {
-                    "id":  "C34",
-                    "nome":  "Ruptura de Formacao",
-                    "efeito":  "Atingir varios inimigos aumenta impacto do proximo ataque",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C18",
-                                     "C19"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "C35",
-                    "nome":  "Cacador de Brechas",
-                    "efeito":  "Acertar inimigo em recuperacao aumenta velocidade de ataque temporariamente",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C20",
-                                     "C21",
-                                     "GUE_057"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "C36",
-                    "nome":  "Equilibrio Recuperado",
-                    "efeito":  "Aterrissar de queda reduz vulnerabilidade a interrupcao brevemente",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C22",
-                                     "C23"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "C37",
-                    "nome":  "Guarda em Movimento",
-                    "efeito":  "Esquiva manual bem-sucedida reduz custo da proxima esquiva com limite",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C24",
-                                     "C25"
-                                 ],
-                    "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "C38",
-                    "nome":  "Resistencia Persistente",
-                    "efeito":  "Dois golpes recebidos concedem resistencia a interrupcao temporaria",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C26",
-                                     "C27",
-                                     "C40"
-                                 ],
-                    "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "C39",
-                    "nome":  "Eco Marcial",
-                    "efeito":  "Alternar categorias de ataque basico cria eco de impacto reduzido",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C19"
-                                 ],
-                    "posicao":  {
-                                    "x":  711.4,
-                                    "y":  294.7
-                                }
-                },
-                {
-                    "id":  "C40",
-                    "nome":  "Ruptura Persistente",
-                    "efeito":  "Dano a postura dura mais, mas impacto imediato diminui",
-                    "regiao":  "universal",
-                    "grupo":  "Nucleo Universal",
-                    "foco":  "ataque",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "C38"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640.2,
-                                    "y":  427.8
+                                    "x":  463.3,
+                                    "y":  267.5
                                 }
                 }
             ],

@@ -37,7 +37,7 @@
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -140
+                                    "y":  -130
                                 }
                 },
                 {
@@ -52,11 +52,11 @@
                     "conexoes":  [
                                      "MAG_002",
                                      "MAG_004",
-                                     "MAG_015"
+                                     "MAG_014"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  -99
+                                    "x":  91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -72,10 +72,10 @@
                                      "MAG_001",
                                      "MAG_003",
                                      "MAG_006",
-                                     "MAG_018"
+                                     "MAG_009"
                                  ],
                     "posicao":  {
-                                    "x":  140,
+                                    "x":  130,
                                     "y":  0
                                 }
                 },
@@ -91,12 +91,12 @@
                     "conexoes":  [
                                      "MAG_002",
                                      "MAG_013",
-                                     "MAG_035",
-                                     "MAG_041"
+                                     "MAG_027",
+                                     "MAG_029"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -290
+                                    "y":  -265
                                 }
                 },
                 {
@@ -111,11 +111,11 @@
                     "conexoes":  [
                                      "MAG_004",
                                      "MAG_007",
-                                     "MAG_020"
+                                     "MAG_018"
                                  ],
                     "posicao":  {
-                                    "x":  99,
-                                    "y":  99
+                                    "x":  91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -131,11 +131,11 @@
                                      "MAG_001",
                                      "MAG_006",
                                      "MAG_008",
-                                     "MAG_021"
+                                     "MAG_017"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  140
+                                    "y":  130
                                 }
                 },
                 {
@@ -150,11 +150,11 @@
                     "conexoes":  [
                                      "MAG_007",
                                      "MAG_010",
-                                     "MAG_027"
+                                     "MAG_022"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  99
+                                    "x":  -91.9,
+                                    "y":  91.9
                                 }
                 },
                 {
@@ -167,12 +167,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_004",
                                      "MAG_015",
-                                     "MAG_016"
+                                     "MAG_016",
+                                     "MAG_034"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  -145
+                                    "x":  265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -188,10 +190,10 @@
                                      "MAG_001",
                                      "MAG_008",
                                      "MAG_011",
-                                     "MAG_030"
+                                     "MAG_021"
                                  ],
                     "posicao":  {
-                                    "x":  -140,
+                                    "x":  -130,
                                     "y":  0
                                 }
                 },
@@ -207,11 +209,11 @@
                     "conexoes":  [
                                      "MAG_002",
                                      "MAG_010",
-                                     "MAG_032"
+                                     "MAG_026"
                                  ],
                     "posicao":  {
-                                    "x":  -99,
-                                    "y":  -99
+                                    "x":  -91.9,
+                                    "y":  -91.9
                                 }
                 },
                 {
@@ -224,11 +226,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_029"
+                                     "MAG_029"
                                  ],
                     "posicao":  {
                                     "x":  0,
-                                    "y":  -770
+                                    "y":  -535
                                 }
                 },
                 {
@@ -245,8 +247,8 @@
                                      "MAG_014"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  -280.1
+                                    "x":  101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -259,12 +261,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_003",
                                      "MAG_013",
-                                     "MAG_015"
+                                     "MAG_015",
+                                     "MAG_031"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  -251.1
+                                    "x":  187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -277,14 +281,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_003",
                                      "MAG_009",
-                                     "MAG_014",
-                                     "MAG_045"
+                                     "MAG_014"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  -205.1
+                                    "x":  244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -301,8 +303,8 @@
                                      "MAG_018"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  -75.1
+                                    "x":  244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -315,12 +317,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_007",
                                      "MAG_019",
-                                     "MAG_020"
+                                     "MAG_020",
+                                     "MAG_045"
                                  ],
                     "posicao":  {
-                                    "x":  251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  265
                                 }
                 },
                 {
@@ -333,14 +337,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_004",
+                                     "MAG_006",
                                      "MAG_016",
                                      "MAG_019",
-                                     "MAG_053"
+                                     "MAG_037"
                                  ],
                     "posicao":  {
-                                    "x":  290,
-                                    "y":  0
+                                    "x":  187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -357,8 +361,8 @@
                                      "MAG_018"
                                  ],
                     "posicao":  {
-                                    "x":  280.1,
-                                    "y":  75.1
+                                    "x":  101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -371,14 +375,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_006",
                                      "MAG_017",
-                                     "MAG_022",
-                                     "MAG_057"
+                                     "MAG_022"
                                  ],
                     "posicao":  {
-                                    "x":  205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  244.8
                                 }
                 },
                 {
@@ -391,14 +393,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_005",
-                                     "MAG_007",
+                                     "MAG_010",
                                      "MAG_023",
-                                     "MAG_025"
+                                     "MAG_025",
+                                     "MAG_046"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  290
+                                    "x":  -265,
+                                    "y":  0
                                 }
                 },
                 {
@@ -411,12 +413,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_008",
                                      "MAG_020",
-                                     "MAG_023"
+                                     "MAG_023",
+                                     "MAG_043"
                                  ],
                     "posicao":  {
-                                    "x":  145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  187.4
                                 }
                 },
                 {
@@ -433,8 +437,8 @@
                                      "MAG_022"
                                  ],
                     "posicao":  {
-                                    "x":  75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  101.4
                                 }
                 },
                 {
@@ -447,11 +451,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_008"
+                                     "MAG_030"
                                  ],
                     "posicao":  {
-                                    "x":  150.2,
-                                    "y":  -755.2
+                                    "x":  267.5,
+                                    "y":  -463.3
                                 }
                 },
                 {
@@ -468,8 +472,8 @@
                                      "MAG_026"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  280.1
+                                    "x":  -244.8,
+                                    "y":  -101.4
                                 }
                 },
                 {
@@ -482,12 +486,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_011",
                                      "MAG_025",
-                                     "MAG_027"
+                                     "MAG_027",
+                                     "MAG_049"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  251.1
+                                    "x":  -187.4,
+                                    "y":  -187.4
                                 }
                 },
                 {
@@ -500,14 +506,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_009",
-                                     "MAG_008",
-                                     "MAG_026",
-                                     "MAG_029"
+                                     "MAG_005",
+                                     "MAG_026"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  205.1
+                                    "x":  -101.4,
+                                    "y":  -244.8
                                 }
                 },
                 {
@@ -524,8 +528,8 @@
                                      "MAG_030"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  75.1
+                                    "x":  106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -538,12 +542,14 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_027",
-                                     "MAG_028"
+                                     "MAG_005",
+                                     "MAG_012",
+                                     "MAG_028",
+                                     "MAG_051"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  145
+                                    "x":  0,
+                                    "y":  -410
                                 }
                 },
                 {
@@ -556,14 +562,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_017",
-                                     "MAG_010",
+                                     "MAG_024",
                                      "MAG_028",
                                      "MAG_031"
                                  ],
                     "posicao":  {
-                                    "x":  -290,
-                                    "y":  0
+                                    "x":  205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -576,12 +581,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_014",
                                      "MAG_030",
                                      "MAG_033"
                                  ],
                     "posicao":  {
-                                    "x":  -280.1,
-                                    "y":  -75.1
+                                    "x":  289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -594,14 +600,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_021",
-                                     "MAG_011",
                                      "MAG_033",
                                      "MAG_034"
                                  ],
                     "posicao":  {
-                                    "x":  -205.1,
-                                    "y":  -205.1
+                                    "x":  396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -615,11 +619,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "MAG_031",
-                                     "MAG_032"
+                                     "MAG_032",
+                                     "MAG_036"
                                  ],
                     "posicao":  {
-                                    "x":  -251.1,
-                                    "y":  -145
+                                    "x":  355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -632,12 +637,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_009",
                                      "MAG_032",
-                                     "MAG_035"
+                                     "MAG_035",
+                                     "MAG_048"
                                  ],
                     "posicao":  {
-                                    "x":  -145,
-                                    "y":  -251.1
+                                    "x":  410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -650,12 +657,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_005",
-                                     "MAG_034"
+                                     "MAG_034",
+                                     "MAG_041"
                                  ],
                     "posicao":  {
-                                    "x":  -75.1,
-                                    "y":  -280.1
+                                    "x":  396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -668,11 +675,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_010"
+                                     "MAG_033"
                                  ],
                     "posicao":  {
-                                    "x":  294.7,
-                                    "y":  -711.4
+                                    "x":  463.3,
+                                    "y":  -267.5
                                 }
                 },
                 {
@@ -685,12 +692,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_018",
                                      "MAG_038",
                                      "MAG_041"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  -451.2
+                                    "x":  289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -704,11 +712,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "MAG_037",
-                                     "MAG_039"
+                                     "MAG_039",
+                                     "MAG_052"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  -425
+                                    "x":  205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -725,8 +734,8 @@
                                      "MAG_045"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  -382.5
+                                    "x":  106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -740,11 +749,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "MAG_042",
-                                     "MAG_045"
+                                     "MAG_045",
+                                     "MAG_054"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  -255.6
+                                    "x":  -106.1,
+                                    "y":  396
                                 }
                 },
                 {
@@ -757,14 +767,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_007",
-                                     "FEI_029",
-                                     "MAG_005",
-                                     "MAG_037"
+                                     "MAG_035",
+                                     "MAG_037",
+                                     "MAG_060"
                                  ],
                     "posicao":  {
-                                    "x":  0,
-                                    "y":  -460
+                                    "x":  355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -781,8 +790,8 @@
                                      "MAG_043"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  -176
+                                    "x":  -205,
+                                    "y":  355.1
                                 }
                 },
                 {
@@ -795,12 +804,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_022",
                                      "MAG_042",
-                                     "MAG_053"
+                                     "MAG_053",
+                                     "MAG_055"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  -89.7
+                                    "x":  -289.9,
+                                    "y":  289.9
                                 }
                 },
                 {
@@ -814,11 +825,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "MAG_046",
-                                     "MAG_053"
+                                     "MAG_053",
+                                     "MAG_056"
                                  ],
                     "posicao":  {
-                                    "x":  451.2,
-                                    "y":  89.7
+                                    "x":  -396,
+                                    "y":  106.1
                                 }
                 },
                 {
@@ -831,14 +843,13 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_011",
-                                     "MAG_015",
+                                     "MAG_017",
                                      "MAG_039",
                                      "MAG_040"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  -325.3
+                                    "x":  0,
+                                    "y":  410
                                 }
                 },
                 {
@@ -851,12 +862,13 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_021",
                                      "MAG_044",
                                      "MAG_047"
                                  ],
                     "posicao":  {
-                                    "x":  425,
-                                    "y":  176
+                                    "x":  -410,
+                                    "y":  0
                                 }
                 },
                 {
@@ -870,11 +882,12 @@
                     "custo":  1,
                     "conexoes":  [
                                      "MAG_046",
-                                     "MAG_057"
+                                     "MAG_057",
+                                     "MAG_058"
                                  ],
                     "posicao":  {
-                                    "x":  382.5,
-                                    "y":  255.6
+                                    "x":  -396,
+                                    "y":  -106.1
                                 }
                 },
                 {
@@ -887,11 +900,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_011"
+                                     "MAG_034"
                                  ],
                     "posicao":  {
-                                    "x":  544.5,
-                                    "y":  -544.5
+                                    "x":  535,
+                                    "y":  0
                                 }
                 },
                 {
@@ -904,12 +917,14 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
+                                     "MAG_026",
                                      "MAG_050",
-                                     "MAG_057"
+                                     "MAG_057",
+                                     "MAG_059"
                                  ],
                     "posicao":  {
-                                    "x":  255.6,
-                                    "y":  382.5
+                                    "x":  -289.9,
+                                    "y":  -289.9
                                 }
                 },
                 {
@@ -926,8 +941,8 @@
                                      "MAG_051"
                                  ],
                     "posicao":  {
-                                    "x":  176,
-                                    "y":  425
+                                    "x":  -205,
+                                    "y":  -355.1
                                 }
                 },
                 {
@@ -940,12 +955,12 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_005",
+                                     "MAG_029",
                                      "MAG_050"
                                  ],
                     "posicao":  {
-                                    "x":  89.7,
-                                    "y":  451.2
+                                    "x":  -106.1,
+                                    "y":  -396
                                 }
                 },
                 {
@@ -958,12 +973,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_005",
-                                     "MAG_054"
+                                     "MAG_038"
                                  ],
                     "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  451.2
+                                    "x":  267.5,
+                                    "y":  463.3
                                 }
                 },
                 {
@@ -976,14 +990,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_015",
-                                     "MAG_018",
                                      "MAG_043",
                                      "MAG_044"
                                  ],
                     "posicao":  {
-                                    "x":  460,
-                                    "y":  0
+                                    "x":  -355.1,
+                                    "y":  205
                                 }
                 },
                 {
@@ -996,12 +1008,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_052",
-                                     "MAG_055"
+                                     "MAG_040"
                                  ],
                     "posicao":  {
-                                    "x":  -176,
-                                    "y":  425
+                                    "x":  -138.5,
+                                    "y":  516.8
                                 }
                 },
                 {
@@ -1014,12 +1025,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_009",
-                                     "MAG_054"
+                                     "MAG_043"
                                  ],
                     "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  382.5
+                                    "x":  -378.3,
+                                    "y":  378.3
                                 }
                 },
                 {
@@ -1032,12 +1042,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_009",
-                                     "MAG_058"
+                                     "MAG_044"
                                  ],
                     "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  255.6
+                                    "x":  -516.8,
+                                    "y":  138.5
                                 }
                 },
                 {
@@ -1050,14 +1059,12 @@
                     "tipo":  "notavel",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_053",
-                                     "MAG_020",
                                      "MAG_047",
                                      "MAG_049"
                                  ],
                     "posicao":  {
-                                    "x":  325.3,
-                                    "y":  325.3
+                                    "x":  -355.1,
+                                    "y":  -205
                                 }
                 },
                 {
@@ -1070,12 +1077,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "MAG_056",
-                                     "MAG_059"
+                                     "MAG_047"
                                  ],
                     "posicao":  {
-                                    "x":  -425,
-                                    "y":  176
+                                    "x":  -516.8,
+                                    "y":  -138.5
                                 }
                 },
                 {
@@ -1088,12 +1094,11 @@
                     "tipo":  "menor",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_017",
-                                     "MAG_058"
+                                     "MAG_049"
                                  ],
                     "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  89.7
+                                    "x":  -378.3,
+                                    "y":  -378.3
                                 }
                 },
                 {
@@ -1106,1112 +1111,11 @@
                     "tipo":  "chave",
                     "custo":  1,
                     "conexoes":  [
-                                     "FEI_013"
-                                 ],
-                    "posicao":  {
-                                    "x":  640.2,
-                                    "y":  -427.8
-                                }
-                },
-                {
-                    "id":  "FEI_001",
-                    "nome":  "Primeiro Juramento — Necromante dos Ossos",
-                    "efeito":  "+3% dano necrotico; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_002",
-                                     "FEI_017"
-                                 ],
-                    "posicao":  {
-                                    "x":  -451.2,
-                                    "y":  -89.7
-                                }
-                },
-                {
-                    "id":  "FEI_002",
-                    "nome":  "Rastro do Peregrino — Necromante dos Ossos",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_001",
-                                     "FEI_003"
-                                 ],
-                    "posicao":  {
-                                    "x":  -425,
-                                    "y":  -176
-                                }
-                },
-                {
-                    "id":  "FEI_003",
-                    "nome":  "Disciplina Velada — Necromante dos Ossos",
-                    "efeito":  "+5% dano necrotico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_002",
-                                     "FEI_021"
-                                 ],
-                    "posicao":  {
-                                    "x":  -382.5,
-                                    "y":  -255.6
-                                }
-                },
-                {
-                    "id":  "FEI_004",
-                    "nome":  "Memória de Ferro — Necromante dos Ossos",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_006",
-                                     "FEI_021"
-                                 ],
-                    "posicao":  {
-                                    "x":  -255.6,
-                                    "y":  -382.5
-                                }
-                },
-                {
-                    "id":  "FEI_005",
-                    "nome":  "Ossos Guardiões",
-                    "efeito":  "Parte do Escudo de Energia forma placas ósseas temporárias que absorvem um impacto; menor recuperação do escudo durante o efeito.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_022",
-                                     "MAG_021",
-                                     "MAG_051",
-                                     "MAG_052"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  460
-                                }
-                },
-                {
-                    "id":  "FEI_006",
-                    "nome":  "Caminho das Cinzas — Necromante dos Ossos",
-                    "efeito":  "+5% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_004",
-                                     "FEI_007"
-                                 ],
-                    "posicao":  {
-                                    "x":  -176,
-                                    "y":  -425
-                                }
-                },
-                {
-                    "id":  "FEI_007",
-                    "nome":  "Vigília Partida — Necromante dos Ossos",
-                    "efeito":  "+3% dano necrotico; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_006",
                                      "MAG_041"
                                  ],
                     "posicao":  {
-                                    "x":  -89.7,
-                                    "y":  -451.2
-                                }
-                },
-                {
-                    "id":  "FEI_008",
-                    "nome":  "Limiar Antigo — Necromante dos Ossos",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_010",
-                                     "FEI_029",
-                                     "MAG_024"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  -627.7
-                                }
-                },
-                {
-                    "id":  "FEI_009",
-                    "nome":  "Vigília da Cripta",
-                    "efeito":  "Quando uma proteção óssea se rompe, o próximo ataque básico necrótico causa +10% dano de postura.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_027",
-                                     "MAG_027",
-                                     "MAG_055",
-                                     "MAG_056"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  325.3
-                                }
-                },
-                {
-                    "id":  "FEI_010",
-                    "nome":  "Eco Silencioso — Necromante dos Ossos",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_008",
-                                     "FEI_033",
-                                     "MAG_036"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  -591.3
-                                }
-                },
-                {
-                    "id":  "FEI_011",
-                    "nome":  "Promessa do Ocaso — Necromante dos Ossos",
-                    "efeito":  "+4% dano necrotico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_013",
-                                     "FEI_033",
-                                     "MAG_045",
-                                     "MAG_048"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  -452.5
-                                }
-                },
-                {
-                    "id":  "FEI_012",
-                    "nome":  "Trono de Ossos",
-                    "efeito":  "+25% resistência a interrupção com placas ósseas ativas; -15% regeneração de Mana.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Necromante dos Ossos",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_041"
-                                 ],
-                    "posicao":  {
-                                    "x":  711.4,
-                                    "y":  -294.7
-                                }
-                },
-                {
-                    "id":  "FEI_013",
-                    "nome":  "Primeiro Juramento — Senhor das Maldicoes",
-                    "efeito":  "+3% dano necrotico; +3% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_011",
-                                     "FEI_041",
-                                     "MAG_060"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  -355.6
-                                }
-                },
-                {
-                    "id":  "FEI_014",
-                    "nome":  "Rastro do Peregrino — Senhor das Maldicoes",
-                    "efeito":  "+4% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_015",
-                                     "FEI_041"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "FEI_015",
-                    "nome":  "Disciplina Velada — Senhor das Maldicoes",
-                    "efeito":  "+5% dano necrotico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_014",
-                                     "FEI_024",
-                                     "FEI_045",
-                                     "MAG_053"
-                                 ],
-                    "posicao":  {
-                                    "x":  640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "FEI_016",
-                    "nome":  "Memória de Ferro — Senhor das Maldicoes",
-                    "efeito":  "+3% mana; +3% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_018",
-                                     "FEI_045"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "FEI_017",
-                    "nome":  "Selo da Ruína",
-                    "efeito":  "Ataques básicos contra inimigos amaldiçoados prolongam em 0,5 s a maldição, com limite.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_001",
-                                     "FEI_032",
-                                     "MAG_030",
-                                     "MAG_059"
-                                 ],
-                    "posicao":  {
-                                    "x":  -460,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "FEI_018",
-                    "nome":  "Caminho das Cinzas — Senhor das Maldicoes",
-                    "efeito":  "+5% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_016",
-                                     "FEI_048",
-                                     "FEI_053"
-                                 ],
-                    "posicao":  {
-                                    "x":  532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "FEI_019",
-                    "nome":  "Vigília Partida — Senhor das Maldicoes",
-                    "efeito":  "+3% dano necrotico; +3% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_020",
-                                     "FEI_043",
-                                     "FEI_053"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "FEI_020",
-                    "nome":  "Limiar Antigo — Senhor das Maldicoes",
-                    "efeito":  "+4% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_019",
-                                     "FEI_057"
-                                 ],
-                    "posicao":  {
-                                    "x":  244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "FEI_021",
-                    "nome":  "Eco da Condenação",
-                    "efeito":  "Acertar alvo amaldiçoado causa pequeno eco de dano após atraso; recarga por alvo.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_003",
-                                     "FEI_004",
-                                     "FEI_038",
-                                     "MAG_032"
-                                 ],
-                    "posicao":  {
-                                    "x":  -325.3,
-                                    "y":  -325.3
-                                }
-                },
-                {
-                    "id":  "FEI_022",
-                    "nome":  "Eco Silencioso — Senhor das Maldicoes",
-                    "efeito":  "+3% mana; +3% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_005",
-                                     "FEI_023",
-                                     "FEI_046",
-                                     "FEI_057"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  640
-                                }
-                },
-                {
-                    "id":  "FEI_023",
-                    "nome":  "Promessa do Ocaso — Senhor das Maldicoes",
-                    "efeito":  "+4% dano necrotico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_022",
-                                     "FEI_025"
-                                 ],
-                    "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "FEI_024",
-                    "nome":  "Palavra Irrevogável",
-                    "efeito":  "Maldições duram +30%, mas apenas uma maldição principal pode ficar ativa por alvo.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Senhor das Maldicoes",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_015"
-                                 ],
-                    "posicao":  {
-                                    "x":  770,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "FEI_025",
-                    "nome":  "Primeiro Juramento — Hemomante",
-                    "efeito":  "+3% dano de sangue; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_023",
-                                     "FEI_026",
-                                     "FEI_047"
-                                 ],
-                    "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  591.3
-                                }
-                },
-                {
-                    "id":  "FEI_026",
-                    "nome":  "Rastro do Peregrino — Hemomante",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_025",
-                                     "FEI_027",
-                                     "FEI_049"
-                                 ],
-                    "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  532.1
-                                }
-                },
-                {
-                    "id":  "FEI_027",
-                    "nome":  "Disciplina Velada — Hemomante",
-                    "efeito":  "+5% dano de sangue",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_009",
-                                     "FEI_026",
-                                     "FEI_028",
-                                     "FEI_050"
-                                 ],
-                    "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "FEI_028",
-                    "nome":  "Memória de Ferro — Hemomante",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_027",
-                                     "FEI_030"
-                                 ],
-                    "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  355.6
-                                }
-                },
-                {
-                    "id":  "FEI_029",
-                    "nome":  "Pulso Escarlate",
-                    "efeito":  "Ao perder vida, o próximo ataque básico necrótico ganha +10% dano, com recarga.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_008",
-                                     "FEI_042",
-                                     "MAG_012",
-                                     "MAG_041"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  -640
-                                }
-                },
-                {
-                    "id":  "FEI_030",
-                    "nome":  "Caminho das Cinzas — Hemomante",
-                    "efeito":  "+5% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_028",
-                                     "FEI_031",
-                                     "FEI_051"
-                                 ],
-                    "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  244.9
-                                }
-                },
-                {
-                    "id":  "FEI_031",
-                    "nome":  "Vigília Partida — Hemomante",
-                    "efeito":  "+3% dano de sangue; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_030",
-                                     "FEI_032",
-                                     "FEI_052"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "FEI_032",
-                    "nome":  "Limiar Antigo — Hemomante",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_017",
-                                     "FEI_031",
-                                     "FEI_034"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640,
-                                    "y":  0
-                                }
-                },
-                {
-                    "id":  "FEI_033",
-                    "nome":  "Sangue Emprestado",
-                    "efeito":  "Acertos básicos contra alvo sangrando restauram pequena fração da Mana, com limite por segundo.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_010",
-                                     "FEI_011"
-                                 ],
-                    "posicao":  {
-                                    "x":  355.6,
-                                    "y":  -532.1
-                                }
-                },
-                {
-                    "id":  "FEI_034",
-                    "nome":  "Eco Silencioso — Hemomante",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_032",
-                                     "FEI_035",
-                                     "FEI_054"
-                                 ],
-                    "posicao":  {
-                                    "x":  -627.7,
-                                    "y":  -124.9
-                                }
-                },
-                {
-                    "id":  "FEI_035",
-                    "nome":  "Promessa do Ocaso — Hemomante",
-                    "efeito":  "+4% dano de sangue",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_034",
-                                     "FEI_037",
-                                     "FEI_055"
-                                 ],
-                    "posicao":  {
-                                    "x":  -591.3,
-                                    "y":  -244.9
-                                }
-                },
-                {
-                    "id":  "FEI_036",
-                    "nome":  "Pacto Hemático",
-                    "efeito":  "+22% dano necrótico básico enquanto abaixo de 50% de vida; -12% vida máxima.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Hemomante",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_045"
-                                 ],
-                    "posicao":  {
-                                    "x":  755.2,
-                                    "y":  150.2
-                                }
-                },
-                {
-                    "id":  "FEI_037",
-                    "nome":  "Primeiro Juramento — Pastor das Almas",
-                    "efeito":  "+3% dano espiritual; +3% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_035",
-                                     "FEI_038",
-                                     "FEI_056"
-                                 ],
-                    "posicao":  {
-                                    "x":  -532.1,
-                                    "y":  -355.6
-                                }
-                },
-                {
-                    "id":  "FEI_038",
-                    "nome":  "Rastro do Peregrino — Pastor das Almas",
-                    "efeito":  "+4% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_021",
-                                     "FEI_037",
-                                     "FEI_039"
-                                 ],
-                    "posicao":  {
-                                    "x":  -452.5,
-                                    "y":  -452.5
-                                }
-                },
-                {
-                    "id":  "FEI_039",
-                    "nome":  "Disciplina Velada — Pastor das Almas",
-                    "efeito":  "+5% dano espiritual",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_038",
-                                     "FEI_040",
-                                     "FEI_058"
-                                 ],
-                    "posicao":  {
-                                    "x":  -355.6,
-                                    "y":  -532.1
-                                }
-                },
-                {
-                    "id":  "FEI_040",
-                    "nome":  "Memória de Ferro — Pastor das Almas",
-                    "efeito":  "+3% mana; +3% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_039",
-                                     "FEI_042",
-                                     "FEI_059"
-                                 ],
-                    "posicao":  {
-                                    "x":  -244.9,
-                                    "y":  -591.3
-                                }
-                },
-                {
-                    "id":  "FEI_041",
-                    "nome":  "Sussurro das Almas",
-                    "efeito":  "Abater inimigo com ataque básico concede +6% regeneração de Mana por 4 s.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_012",
-                                     "FEI_013",
-                                     "FEI_014"
-                                 ],
-                    "posicao":  {
-                                    "x":  591.3,
-                                    "y":  -244.9
-                                }
-                },
-                {
-                    "id":  "FEI_042",
-                    "nome":  "Caminho das Cinzas — Pastor das Almas",
-                    "efeito":  "+5% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_029",
-                                     "FEI_040"
-                                 ],
-                    "posicao":  {
-                                    "x":  -124.9,
-                                    "y":  -627.7
-                                }
-                },
-                {
-                    "id":  "FEI_043",
-                    "nome":  "Vigília Partida — Pastor das Almas",
-                    "efeito":  "+3% dano espiritual; +3% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_019"
-                                 ],
-                    "posicao":  {
-                                    "x":  427.8,
-                                    "y":  640.2
-                                }
-                },
-                {
-                    "id":  "FEI_044",
-                    "nome":  "Limiar Antigo — Pastor das Almas",
-                    "efeito":  "+4% mana",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_057"
-                                 ],
-                    "posicao":  {
-                                    "x":  150.2,
-                                    "y":  755.2
-                                }
-                },
-                {
-                    "id":  "FEI_045",
-                    "nome":  "Vínculo Espectral",
-                    "efeito":  "Acertar o mesmo inimigo três vezes com ataques básicos cria uma marca espectral que aumenta dano de postura.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_015",
-                                     "FEI_016",
-                                     "FEI_036"
-                                 ],
-                    "posicao":  {
-                                    "x":  627.7,
-                                    "y":  124.9
-                                }
-                },
-                {
-                    "id":  "FEI_046",
-                    "nome":  "Eco Silencioso — Pastor das Almas",
-                    "efeito":  "+3% mana; +3% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_022"
-                                 ],
-                    "posicao":  {
-                                    "x":  0,
-                                    "y":  770
-                                }
-                },
-                {
-                    "id":  "FEI_047",
-                    "nome":  "Promessa do Ocaso — Pastor das Almas",
-                    "efeito":  "+4% dano espiritual",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_025"
-                                 ],
-                    "posicao":  {
-                                    "x":  -294.7,
-                                    "y":  711.4
-                                }
-                },
-                {
-                    "id":  "FEI_048",
-                    "nome":  "Coro dos Perdidos",
-                    "efeito":  "Após derrotar inimigo marcado, gera uma alma que fortalece o próximo ataque básico; -10% Mana máxima.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Pastor das Almas",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_018"
-                                 ],
-                    "posicao":  {
-                                    "x":  640.2,
-                                    "y":  427.8
-                                }
-                },
-                {
-                    "id":  "FEI_049",
-                    "nome":  "Primeiro Juramento — Arauto da Decomposicao",
-                    "efeito":  "+3% dano degenerativo; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_026"
-                                 ],
-                    "posicao":  {
-                                    "x":  -427.8,
-                                    "y":  640.2
-                                }
-                },
-                {
-                    "id":  "FEI_050",
-                    "nome":  "Rastro do Peregrino — Arauto da Decomposicao",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_027"
-                                 ],
-                    "posicao":  {
-                                    "x":  -544.5,
-                                    "y":  544.5
-                                }
-                },
-                {
-                    "id":  "FEI_051",
-                    "nome":  "Disciplina Velada — Arauto da Decomposicao",
-                    "efeito":  "+5% dano degenerativo",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_030"
-                                 ],
-                    "posicao":  {
-                                    "x":  -711.4,
-                                    "y":  294.7
-                                }
-                },
-                {
-                    "id":  "FEI_052",
-                    "nome":  "Memória de Ferro — Arauto da Decomposicao",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_031"
-                                 ],
-                    "posicao":  {
-                                    "x":  -755.2,
-                                    "y":  150.2
-                                }
-                },
-                {
-                    "id":  "FEI_053",
-                    "nome":  "Carne Corrompida",
-                    "efeito":  "Acertos básicos necróticos estendem em 1 s efeitos de decomposição já ativos.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_018",
-                                     "FEI_019",
-                                     "FEI_060",
-                                     "MAG_057"
-                                 ],
-                    "posicao":  {
-                                    "x":  452.5,
-                                    "y":  452.5
-                                }
-                },
-                {
-                    "id":  "FEI_054",
-                    "nome":  "Caminho das Cinzas — Arauto da Decomposicao",
-                    "efeito":  "+5% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_034"
-                                 ],
-                    "posicao":  {
-                                    "x":  -755.2,
-                                    "y":  -150.2
-                                }
-                },
-                {
-                    "id":  "FEI_055",
-                    "nome":  "Vigília Partida — Arauto da Decomposicao",
-                    "efeito":  "+3% dano degenerativo; +2% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_035"
-                                 ],
-                    "posicao":  {
-                                    "x":  -711.4,
-                                    "y":  -294.7
-                                }
-                },
-                {
-                    "id":  "FEI_056",
-                    "nome":  "Limiar Antigo — Arauto da Decomposicao",
-                    "efeito":  "+4% escudo de energia",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_037"
-                                 ],
-                    "posicao":  {
-                                    "x":  -640.2,
-                                    "y":  -427.8
-                                }
-                },
-                {
-                    "id":  "FEI_057",
-                    "nome":  "Miasma Persistente",
-                    "efeito":  "Alvos sob decomposição sofrem +8% dano de postura de ataques básicos.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "notavel",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_020",
-                                     "FEI_022",
-                                     "FEI_044"
-                                 ],
-                    "posicao":  {
-                                    "x":  124.9,
-                                    "y":  627.7
-                                }
-                },
-                {
-                    "id":  "FEI_058",
-                    "nome":  "Eco Silencioso — Arauto da Decomposicao",
-                    "efeito":  "+3% escudo de energia; +2% regeneracao do recurso basico",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_039"
-                                 ],
-                    "posicao":  {
-                                    "x":  -427.8,
-                                    "y":  -640.2
-                                }
-                },
-                {
-                    "id":  "FEI_059",
-                    "nome":  "Promessa do Ocaso — Arauto da Decomposicao",
-                    "efeito":  "+4% dano degenerativo",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "ataque",
-                    "tipo":  "menor",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_040"
-                                 ],
-                    "posicao":  {
-                                    "x":  -294.7,
-                                    "y":  -711.4
-                                }
-                },
-                {
-                    "id":  "FEI_060",
-                    "nome":  "Fim da Matéria",
-                    "efeito":  "Decomposição dura +30% e pode atingir um alvo próximo ao expirar; -12% dano inicial necrótico.",
-                    "regiao":  "feiticeiro",
-                    "grupo":  "Arauto da Decomposicao",
-                    "foco":  "defesa",
-                    "tipo":  "chave",
-                    "custo":  1,
-                    "conexoes":  [
-                                     "FEI_053"
-                                 ],
-                    "posicao":  {
-                                    "x":  544.5,
-                                    "y":  544.5
+                                    "x":  463.3,
+                                    "y":  267.5
                                 }
                 }
             ],

@@ -44,10 +44,12 @@ final class BuildAttributesScreen extends Screen {
         return new ResourceLocation("towerofentropy", "textures/gui/passive_tree/" + file);
     }
 
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+
     private final Screen parent;
     private int left, top, panelW, panelH;
     private double camX = 0.0, camY = 0.0;
-    private double zoom = 0.38;
+    private double zoom = 0.54;
     private boolean dragging;
     private double dragMoved;
 
@@ -72,7 +74,7 @@ final class BuildAttributesScreen extends Screen {
         int boxW = 118, boxH = 16;
         int boxX = left + panelW - boxW - 22;
         int boxY = top + 7;
-        searchBox = new EditBox(ArcaneFont.get(), boxX + 5, boxY + (boxH - 8) / 2, boxW - 8, 10, Component.literal("Buscar..."));
+        searchBox = new EditBox(ArcaneFont.get(), boxX + 5, boxY + 5, boxW - 8, 10, Component.literal("Buscar..."));
         searchBox.setMaxLength(48);
         searchBox.setBordered(false);
         searchBox.setTextColor(0xFFE6D5B8);
@@ -87,6 +89,12 @@ final class BuildAttributesScreen extends Screen {
         // Discrete +/- zoom buttons in bottom-right corner
         addStyledButton(left + panelW - 42, top + panelH - 22, 16, 16, "+", () -> adjustZoom(1.18));
         addStyledButton(left + panelW - 22, top + panelH - 22, 16, 16, "-", () -> adjustZoom(0.84));
+
+        var role = RpgData.role(playerRpg());
+        String roleKey = role == null ? "none" : role.name().toLowerCase(Locale.ROOT);
+        String file = PassiveTreeData.resourceForRole(role == null ? null : role.name());
+        var g = PassiveTreeData.graphForRole(role == null ? null : role.name());
+        LOGGER.info("[TOE] PassiveTree UI: role={} file={} nodes={}", roleKey, file == null ? "none" : file, g.size());
     }
 
     private Button addStyledButton(int x, int y, int w, int h, String label, Runnable action) {
@@ -108,8 +116,7 @@ final class BuildAttributesScreen extends Screen {
     }
 
     private net.minecraft.nbt.CompoundTag playerRpg() {
-        if (minecraft == null || minecraft.player == null) return new net.minecraft.nbt.CompoundTag();
-        return minecraft.player.getPersistentData().getCompound(RpgData.KEY);
+        return ClientRpg.rawState();
     }
 
     @Override
@@ -237,7 +244,7 @@ final class BuildAttributesScreen extends Screen {
         // Dark-fantasy backdrop behind search box (exact vertical alignment with EditBox)
         if (searchBox != null) {
             int bx = searchBox.getX() - 5;
-            int by = searchBox.getY() - 4;
+            int by = searchBox.getY() - 5;
             int bw = searchBox.getWidth() + 8;
             int bh = 16;
             gui.fill(bx, by, bx + bw, by + bh, 0xE6141317);

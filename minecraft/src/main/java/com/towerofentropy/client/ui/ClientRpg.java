@@ -33,6 +33,7 @@ public final class ClientRpg {
 
     public static void mob(int id, int level, int rarity) { MOBS.put(id, new MobInfo(level, rarity)); }
     public static RpgData.Role role() { return state == null ? null : RpgData.role(state); }
+    static CompoundTag rawState() { return state == null ? new CompoundTag() : state; }
     public static boolean canShoot() { return amount("resource") >= shotCost; }
     static int value(String key) { return state == null ? 0 : state.getInt(key); }
     static float amount(String key) { return state == null ? 0 : state.getFloat(key); }

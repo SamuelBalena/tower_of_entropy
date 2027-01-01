@@ -18,8 +18,8 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Loads the data-driven 300-node Passive Skill Tree from data/towerofentropy/passive_tree/tree.json
- * and manages player NBT persistence, legacy 8-attribute migration, and authoritative allocation/refund.
+ * Loads exclusive per-class Passive Skill Trees (tree_warrior.json, tree_archer.json, tree_mage.json)
+ * and manages per-class player NBT persistence, legacy migration, and authoritative allocation/refund.
  */
 public final class PassiveTreeData {
     public static final String ALLOCATED_KEY = "AllocatedPassiveNodes";
@@ -35,14 +35,19 @@ public final class PassiveTreeData {
     }
 
     public static Map<String, PassiveTreeRules.Node> graphForRole(String roleKey) {
+        String resource = resourceForRole(roleKey);
+        if (resource == null) return Collections.emptyMap();
+        return CLASS_GRAPHS.computeIfAbsent(resource, PassiveTreeData::loadGraph);
+    }
+
+    public static String resourceForRole(String roleKey) {
         String key = roleKey == null ? "" : roleKey.toLowerCase(java.util.Locale.ROOT);
-        String resource = switch (key) {
+        return switch (key) {
             case "warrior" -> "/data/towerofentropy/passive_tree/tree_warrior.json";
             case "archer" -> "/data/towerofentropy/passive_tree/tree_archer.json";
             case "mage" -> "/data/towerofentropy/passive_tree/tree_mage.json";
-            default -> "/data/towerofentropy/passive_tree/tree.json";
+            default -> null;
         };
-        return CLASS_GRAPHS.computeIfAbsent(resource, PassiveTreeData::loadGraph);
     }
 
     private static Map<String, PassiveTreeRules.Node> loadGraph(String resource) {
