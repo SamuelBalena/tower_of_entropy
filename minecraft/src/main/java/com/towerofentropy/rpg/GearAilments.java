@@ -1,61 +1,142 @@
 package com.towerofentropy.rpg;
 
-import java.util.IdentityHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="towerofentropy")
+/**
+ * Server-only combat status & DoT manager (UUID-keyed: zero static Entity/Level references).
+ * Handles scaled Venom (0), Bleed (1), Burn (2), Chill renewal, and Stun with DR immunity.
+ */
+@Mod.EventBusSubscriber(modid = "towerofentropy")
 final class GearAilments {
-    private record Effect(UUID owner,float damage,long expires,long next) {}
-    private static final Map<LivingEntity,Effect[]> ACTIVE=new IdentityHashMap<>();
-    private GearAilments(){}
+    private static final int MAX_TRACKED_TARGETS = 512;
 
-    static void apply(ServerPlayer owner,LivingEntity victim) {
-        update(owner,victim,0,GearRolls.total(owner,GearRolls.Stat.VENOM));
-        update(owner,victim,1,GearRolls.total(owner,GearRolls.Stat.BLEED));
+    private record DotEffect(UUID owner, ResourceKey<Level> dim, float damage, long expires, long next) {}
+
+    // Keyed strictly by victim UUID (never holds static Entity or Level references)
+    private static final Map<UUID, DotEffect[]> ACTIVE = new HashMap<>();
+    private static final Map<UUID, Long> STUN_IMMUNE_UNTIL = new HashMap<>();
+
+    private GearAilments() {}
+
+    static void apply(ServerPlayer owner, LivingEntity victim) {
+        apply(owner, victim, 0.0);
     }
-    private static void update(ServerPlayer owner,LivingEntity victim,int type,double damage) {
-        if(damage<=0 || victim==owner || ACTIVE.size()>=512 && !ACTIVE.containsKey(victim)) return;
-        var effects=ACTIVE.computeIfAbsent(victim,key->new Effect[2]);
-        long now=victim.level().getGameTime();
-        var old=effects[type];
-        if (old!=null && old.damage()>damage && old.expires()>now) return;
-        effects[type]=new Effect(owner.getUUID(),(float)Math.min(2,damage),now+100,old==null?now+20:old.next());
+
+    static void apply(ServerPlayer owner, LivingEntity victim, double hitDamage) {
+        if (owner == null || victim == null || victim == owner || victim.level().isClientSide()) return;
+        int lvl = RpgData.level(RpgData.data(owner));
+        var rng = owner.getRandom();
+
+        // 0 = Venom, 1 = Bleed, 2 = Burn (scaled via ArpgScale, no flat cap of 2)
+        double venom = GearRolls.total(owner, GearRolls.Stat.VENOM);
+        if (venom > 0.0) {
+            double dmg = CombatStatusRules.scaledDotTickDamage(venom, hitDamage, lvl);
+            updateDot(owner, victim, 0, dmg);
+        }
+        double bleed = GearRolls.total(owner, GearRolls.Stat.BLEED);
+        if (bleed > 0.0) {
+            double dmg = CombatStatusRules.scaledDotTickDamage(bleed, hitDamage, lvl);
+            updateDot(owner, victim, 1, dmg);
+        }
+        double burnChance = Math.min(GearRules.MAX_BURN_CHANCE, GearRolls.total(owner, GearRolls.Stat.BURN));
+        if (burnChance > 0.0 && !victim.fireImmune() && rng.nextDouble() < burnChance) {
+            double dmg = CombatStatusRules.scaledDotTickDamage(GearRolls.total(owner, GearRolls.Stat.FIRE), hitDamage, lvl);
+            updateDot(owner, victim, 2, Math.max(1.0, dmg));
+            victim.setSecondsOnFire(2);
+        }
+
+        // Chill: renews short slow duration instead of stacking infinitely
+        double chillChance = Math.min(GearRules.MAX_CHILL_CHANCE, GearRolls.total(owner, GearRolls.Stat.CHILL));
+        if (chillChance > 0.0 && rng.nextDouble() < chillChance) {
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
+        }
+
+        // Stun: brief interrupt with mandatory DR immunity cooldown per target UUID
+        double stunChance = Math.min(GearRules.MAX_STUN_CHANCE, GearRolls.total(owner, GearRolls.Stat.STUN));
+        if (stunChance > 0.0 && rng.nextDouble() < stunChance) {
+            long now = victim.level().getGameTime();
+            long immuneUntil = STUN_IMMUNE_UNTIL.getOrDefault(victim.getUUID(), 0L);
+            if (CombatStatusRules.canApplyStun(now, immuneUntil)) {
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, GearRules.STUN_DURATION_TICKS, 6, false, true));
+                victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, GearRules.STUN_DURATION_TICKS, 1, false, true));
+                if (STUN_IMMUNE_UNTIL.size() > MAX_TRACKED_TARGETS) STUN_IMMUNE_UNTIL.clear();
+                STUN_IMMUNE_UNTIL.put(victim.getUUID(), CombatStatusRules.nextStunImmunityUntil(now));
+            }
+        }
     }
+
+    private static void updateDot(ServerPlayer owner, LivingEntity victim, int type, double damage) {
+        if (damage <= 0.0) return;
+        UUID vid = victim.getUUID();
+        if (ACTIVE.size() >= MAX_TRACKED_TARGETS && !ACTIVE.containsKey(vid)) return;
+        DotEffect[] effects = ACTIVE.computeIfAbsent(vid, k -> new DotEffect[3]);
+        long now = victim.level().getGameTime();
+        DotEffect old = effects[type];
+        if (old != null && old.damage() > damage && old.expires() > now) return;
+        effects[type] = new DotEffect(owner.getUUID(), victim.level().dimension(), (float) damage, now + 100L,
+                old == null ? now + 20L : old.next());
+    }
+
     static final class Periodic extends DamageSource {
         final int kind;
-        Periodic(ServerPlayer owner,int kind) {
-            super(owner.damageSources().thrown(owner,owner).typeHolder(),owner);
-            this.kind=kind;
+        Periodic(ServerPlayer owner, int kind) {
+            super(owner.damageSources().thrown(owner, owner).typeHolder(), owner);
+            this.kind = kind;
         }
     }
-    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
-        if(event.phase!=TickEvent.Phase.END || ACTIVE.isEmpty()) return;
-        var it=ACTIVE.entrySet().iterator();
-        while(it.hasNext()) {
-            var entry=it.next();
-            var victim=entry.getKey();
-            if(!victim.isAlive() || victim.isRemoved() || !(victim.level() instanceof net.minecraft.server.level.ServerLevel level)) {
-                it.remove();continue;
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ACTIVE.isEmpty()) return;
+        MinecraftServer server = event.getServer();
+        if (server == null) return;
+        var it = ACTIVE.entrySet().iterator();
+        while (it.hasNext()) {
+            var entry = it.next();
+            UUID vid = entry.getKey();
+            DotEffect[] effects = entry.getValue();
+            boolean anyActive = false;
+            for (int i = 0; i < effects.length; i++) {
+                DotEffect eff = effects[i];
+                if (eff == null) continue;
+                ServerLevel level = server.getLevel(eff.dim());
+                if (level == null) { effects[i] = null; continue; }
+                long now = level.getGameTime();
+                if (now > eff.expires()) { effects[i] = null; continue; }
+                Entity raw = level.getEntity(vid);
+                if (!(raw instanceof LivingEntity victim) || !victim.isAlive() || victim.isRemoved()) {
+                    effects[i] = null; continue;
+                }
+                anyActive = true;
+                if (now < eff.next()) continue;
+                ServerPlayer owner = server.getPlayerList().getPlayer(eff.owner());
+                if (owner != null && owner.level() == level) {
+                    victim.hurt(new Periodic(owner, i), eff.damage());
+                }
+                effects[i] = new DotEffect(eff.owner(), eff.dim(), eff.damage(), eff.expires(), now + 20L);
             }
-            long now=level.getGameTime();
-            for(int i=0;i<2;i++) {
-                var effect=entry.getValue()[i];
-                if(effect==null) continue;
-                if(now>effect.expires()) {entry.getValue()[i]=null;continue;}
-                if(now<effect.next())continue;
-                var owner=level.getServer().getPlayerList().getPlayer(effect.owner());
-                if(owner!=null && owner.level()==level) victim.hurt(new Periodic(owner,i),effect.damage());
-                entry.getValue()[i]=new Effect(effect.owner(),effect.damage(),effect.expires(),now+20);
-            }
-            if(entry.getValue()[0]==null && entry.getValue()[1]==null) it.remove();
+            if (!anyActive) it.remove();
         }
     }
-    @SubscribeEvent public static void stop(net.minecraftforge.event.server.ServerStoppedEvent event){ACTIVE.clear();}
+
+    @SubscribeEvent
+    public static void stop(net.minecraftforge.event.server.ServerStoppedEvent event) {
+        ACTIVE.clear();
+        STUN_IMMUNE_UNTIL.clear();
+    }
 }

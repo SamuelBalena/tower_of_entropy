@@ -280,7 +280,7 @@ public final class RpgEvents {
                     pdata.putDouble("rpgHp", nextHp);
                     player.setHealth(ArpgScale.vanillaMirrorHealth(nextHp, maxHp));
                 }
-                GearAilments.apply(player,victim);
+                GearAilments.apply(player, victim, applied);
             }
             boolean critical=CRITICAL.remove(event.getSource());
             if (critical && applied>0) Titles.add(player,"crits",1);

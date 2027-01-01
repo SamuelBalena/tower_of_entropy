@@ -215,6 +215,8 @@ public final class RpgBow {
                     net.minecraft.world.item.enchantment.Enchantments.FLAMING_ARROWS, shot.weapon()) > 0) {
                 arrow.setSecondsOnFire(100);
             }
+            int pierce = CombatStatusRules.clampPierceLevel(GearRolls.total(player, GearRolls.Stat.PIERCE));
+            if (pierce > 0) arrow.setPierceLevel((byte) pierce);
             arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
             arrow.getPersistentData().putFloat("TowerBowDamage", multiplier * (1 + data.getInt("dex") * RpgConfig.OFFENSE.get().floatValue()));
             projectile = arrow;
@@ -225,6 +227,19 @@ public final class RpgBow {
         com.towerofentropy.combat.BowAim.shootQuick(projectile, player, speed);
         if (!shot.level().addFreshEntity(projectile)) return false;
         FLIGHTS.add(projectile);
+        if (!shot.fire() && projectile instanceof Arrow mainArrow) {
+            double extraChance = CombatStatusRules.clampExtraProjectileChance(GearRolls.total(player, GearRolls.Stat.EXTRA_PROJECTILE));
+            if (extraChance > 0.0 && player.getRandom().nextDouble() < extraChance) {
+                var extra = new Arrow(shot.level(), player);
+                extra.setBaseDamage(mainArrow.getBaseDamage());
+                extra.setPierceLevel(mainArrow.getPierceLevel());
+                extra.pickup = AbstractArrow.Pickup.CREATIVE_ONLY; // anti-duplication: never farmable
+                extra.getPersistentData().putFloat("TowerBowDamage", mainArrow.getPersistentData().getFloat("TowerBowDamage"));
+                extra.getPersistentData().putDouble("TowerGearBase", GearRolls.base(shot.weapon()));
+                extra.shootFromRotation(player, player.getXRot(), player.getYRot() + 3.5f, 0.0f, speed, 0.5f);
+                if (shot.level().addFreshEntity(extra)) FLIGHTS.add(extra);
+            }
+        }
         data.putFloat("resource", data.getFloat("resource") - cost);
         if (!shot.fire()) ItemDurability.damageItem(shot.weapon(), 1, player);
         RpgNetwork.sync(player);
